@@ -69,6 +69,8 @@ a:hover { color: var(--ambar); }
 .topo { position: sticky; top: 0; z-index: 30; background: rgba(23, 29, 28, .88); backdrop-filter: blur(6px); border-bottom: 1px solid var(--linha); }
 .alto-contraste .topo { background: #000; }
 .topo .faixa { display: flex; align-items: center; gap: 20px; padding-top: 12px; padding-bottom: 12px; }
+.voltar-cf { font: 400 1.05rem/1 var(--display); color: var(--apagado); text-decoration: none; white-space: nowrap; padding: 6px 10px; border: 1px solid var(--linha); border-radius: 2px; }
+.voltar-cf:hover, .voltar-cf:focus-visible { color: var(--grafite); background: var(--fosforo); border-color: var(--fosforo); }
 .marca { font: 400 1.9rem/1 var(--display); color: var(--fosforo); text-decoration: none; text-shadow: var(--brilho); letter-spacing: .02em; }
 .marca .prompt { color: var(--grafite-claro); }
 .marca .ponto { color: var(--ambar); text-shadow: var(--brilho-ambar); }
@@ -295,6 +297,9 @@ html.sem-movimento { scroll-behavior: auto; }
   .monitor { margin-top: 84px; }
   .corvo-palco { width: 160px; top: calc(-160px * 138 / 214 * .925); right: 16px; }
   .botao-painel span:last-child { display: none; }
+  .voltar-cf .vt { display: none; }
+  .topo .faixa { gap: 10px; padding-left: 16px; padding-right: 16px; }
+  .marca { font-size: 1.6rem; }
 }
 
 @media print {
