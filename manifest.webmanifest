@@ -1,0 +1,15 @@
+{
+  "name": "Raven.sh · Code Fauna",
+  "short_name": "Raven.sh",
+  "description": "Linux, Git e DevOps num terminal simulado. Linux, Git and DevOps in a simulated terminal.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#252D2C",
+  "theme_color": "#252D2C",
+  "icons": [
+    { "src": "img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · Raven.sh</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/raven-sh/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/raven-sh/css/raven.css?v=1">
+<style>
+  main { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+  pre { font: 400 1.4rem/1.4 var(--display); color: var(--fosforo); text-shadow: var(--brilho); white-space: pre-wrap; }
+  .aviso { color: var(--ambar); }
+</style>
+</head>
+<body>
+<div class="crt-camada" aria-hidden="true"></div>
+<main>
+  <div>
+    <pre>raven@centro:~$ cd <span id="caminho">/caminho</span>
+<span class="aviso">bash: cd: arquivo ou diretório não encontrado (404)</span>
+<span lang="en">No such file or directory (404)</span>
+
+raven: Inspecione antes de alterar. Volte ao início.</pre>
+    <p><a class="botao primario" href="/raven-sh/">&gt; cd ~/raven-sh</a></p>
+  </div>
+</main>
+<script>document.getElementById('caminho').textContent = location.pathname;</script>
+</body>
+</html>
