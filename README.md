@@ -36,8 +36,8 @@ css/raven.css         tema CRT: paleta do GDD, filtro desligável, alto contrast
 js/i18n.js            troca PT/EN (mesma chave de idioma do hub)
 js/preferencias.js    painel Exibição: CRT, animações, contraste, tamanho do texto
 js/efeitos.js         boot do terminal, digitação, revelar ao rolar, filtro por ato
-img/                  corvo em pixels, favicon, ícone e imagem de compartilhamento
-ferramentas/          gerar_corvo.py (corvo e favicon) e gerar_imagens.mjs (PNG)
+img/                  corvo em traço vetorial, favicon, ícone e imagem de compartilhamento
+ferramentas/          gerar_corvo.py (corvo, favicon e versão animada da página) e gerar_imagens.mjs (PNG)
 testes/verificar.mjs  traduções completas, links locais e manifesto
 ```
 

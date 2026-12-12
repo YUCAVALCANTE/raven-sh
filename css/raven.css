@@ -14,6 +14,7 @@
   --linha: rgba(178, 213, 130, .18);
   --brilho: 0 0 6px rgba(178, 213, 130, .55), 0 0 18px rgba(178, 213, 130, .25);
   --brilho-ambar: 0 0 6px rgba(216, 174, 99, .55);
+  --corvo-corpo: #141B19;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --display: "VT323", var(--mono);
   --escala: 1;
@@ -31,6 +32,7 @@
   --linha: rgba(255, 255, 255, .55);
   --brilho: none;
   --brilho-ambar: none;
+  --corvo-corpo: #000;
 }
 
 * { box-sizing: border-box; }
@@ -112,8 +114,8 @@ h1 {
 .botao { display: inline-flex; gap: 8px; align-items: center; font: 600 1rem var(--mono); text-decoration: none; padding: 12px 18px; border: 1px solid var(--fosforo); }
 .botao.primario { background: var(--fosforo); color: var(--grafite); box-shadow: var(--brilho); }
 .botao.primario:hover { background: var(--ambar); border-color: var(--ambar); color: var(--grafite); }
-.selo { display: inline-flex; gap: 8px; align-items: center; font-size: .85rem; color: var(--apagado); }
-.led { width: 9px; height: 9px; border-radius: 50%; background: var(--ambar); box-shadow: 0 0 8px var(--ambar); animation: led 2.4s ease-in-out infinite; }
+.selo { display: inline-flex; gap: 8px; align-items: flex-start; font-size: .85rem; color: var(--apagado); }
+.led { flex: none; align-self: flex-start; margin-top: .5em; width: 9px; height: 9px; border-radius: 50%; background: var(--ambar); box-shadow: 0 0 8px var(--ambar); animation: led 2.4s ease-in-out infinite; }
 
 /* Efeito glitch discreto no título: acontece de vez em quando, nunca em loop rápido. */
 .glitch::before, .glitch::after {
@@ -141,11 +143,20 @@ h1 {
   animation: varredura 6s linear infinite;
 }
 .sem-crt .monitor-tela::after, .alto-contraste .monitor-tela::after { display: none; }
-.monitor { position: relative; margin-top: 70px; }
-.corvo-palco { position: absolute; right: 36px; top: -86px; width: 150px; z-index: 2; pointer-events: none; }
-.corvo { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 6px rgba(178, 213, 130, .45)); animation: pouso 1.2s cubic-bezier(.2, .9, .3, 1.2) both .2s; transform-origin: bottom center; }
-.sem-crt .corvo, .alto-contraste .corvo { filter: none; }
-.corvo .olho { animation: piscar 5s steps(1) infinite 2.5s; }
+.monitor { position: relative; margin-top: 124px; }
+/* O corvo pousa na borda do monitor: os dedos ficam em 89,1% da altura do desenho
+   e a cauda pende por cima da moldura. */
+.corvo-palco { position: absolute; right: 34px; width: 250px; top: calc(-250px * 138 / 214 * .925); z-index: 2; pointer-events: none; }
+.corvo { width: 100%; height: auto; display: block; overflow: visible; }
+.corvo .ave { transform-box: view-box; transform-origin: 114px 128px; animation: olhar 9s ease-in-out infinite 3.5s; }
+.corvo .tracos path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: tracar 1.6s cubic-bezier(.5, 0, .2, 1) forwards .3s; }
+.corvo .tracos path:nth-child(n+3) { animation-delay: .9s; animation-duration: 1.1s; }
+.corvo .tracos .corpo { fill-opacity: 0; animation: tracar 1.6s cubic-bezier(.5, 0, .2, 1) forwards .3s, preencher .7s ease forwards 1.3s; }
+.corvo .olho { transform-box: fill-box; transform-origin: center; opacity: 0; animation: acender .3s ease forwards 1.9s, piscar 6s steps(1) infinite 4s; }
+.sem-crt .corvo .tracos, .alto-contraste .corvo .tracos { filter: none; }
+.sem-movimento .corvo .tracos path { stroke-dashoffset: 0; }
+.sem-movimento .corvo .tracos .corpo { fill-opacity: 1; }
+.sem-movimento .corvo .olho { opacity: 1; }
 .boot {
   margin: 0; font: 400 1.25rem/1.35 var(--display); color: var(--fosforo); text-shadow: var(--brilho);
   white-space: pre-wrap; position: relative; z-index: 1; max-width: 100%;
@@ -201,9 +212,18 @@ html[lang="en"] .mundo[data-ato="2"] .permissoes::after { content: "act 2"; }
 html[lang="en"] .mundo[data-ato="3"] .permissoes::after { content: "act 3"; }
 html[lang="en"] .mundo[data-ato="4"] .permissoes::after { content: "act 4"; }
 
-.projeto-final { margin-top: 28px; border: 1px solid var(--ambar); padding: 22px 24px; background: rgba(216, 174, 99, .06); }
+.projeto-final { grid-column: 1 / -1; border: 1px solid var(--ambar); padding: 22px 24px; background: linear-gradient(135deg, rgba(216, 174, 99, .10), rgba(216, 174, 99, .02) 60%), var(--grafite-escuro); display: flex; flex-direction: column; justify-content: center; }
+@media (min-width: 1080px) { .projeto-final { grid-column: span 2; } }
 .projeto-final h3 { font: 400 2rem/1.05 var(--display); color: var(--ambar); text-shadow: var(--brilho-ambar); margin: 0 0 10px; }
-.projeto-final p:last-child { margin: 0; color: var(--apagado); max-width: 75ch; }
+.projeto-final p:not(.comando) { margin: 0; color: var(--apagado); max-width: 75ch; }
+.esteira { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; font-size: .82rem; }
+.esteira li { border: 1px solid rgba(216, 174, 99, .55); color: var(--ambar); padding: 3px 10px; position: relative; margin-right: 22px; }
+.esteira li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; color: var(--grafite-claro); }
+.esteira li:last-child { margin-right: 0; }
+.js .projeto-final.visivel .esteira li { animation: etapa .4s ease both; }
+.esteira li:nth-child(2) { animation-delay: .15s !important; } .esteira li:nth-child(3) { animation-delay: .3s !important; }
+.esteira li:nth-child(4) { animation-delay: .45s !important; } .esteira li:nth-child(5) { animation-delay: .6s !important; }
+.esteira li:nth-child(6) { animation-delay: .75s !important; }
 
 /* Grafo de commits dos atos */
 .grafo { list-style: none; margin: 10px 0 0; padding: 0 0 0 34px; position: relative; }
@@ -244,8 +264,12 @@ html[lang="en"] .mundo[data-ato="4"] .permissoes::after { content: "act 4"; }
 @keyframes cursor { 50% { opacity: 0; } }
 @keyframes led { 50% { opacity: .35; } }
 @keyframes varredura { to { top: 110%; } }
-@keyframes piscar { 0%, 96% { opacity: 1; } 97%, 99% { opacity: 0; } }
-@keyframes pouso { from { opacity: 0; transform: translateY(-40px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes piscar { 0%, 95% { transform: none; } 96%, 98% { transform: scaleY(.1); } }
+@keyframes etapa { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes tracar { to { stroke-dashoffset: 0; } }
+@keyframes preencher { to { fill-opacity: 1; } }
+@keyframes acender { to { opacity: 1; } }
+@keyframes olhar { 0%, 80%, 100% { transform: none; } 84%, 90% { transform: rotate(-4deg); } 93% { transform: rotate(1deg); } }
 @keyframes glitch-a { 0%, 95%, 100% { opacity: 0; transform: none; } 96% { opacity: .8; transform: translate(-3px, 1px); clip-path: inset(10% 0 55% 0); } 97% { opacity: .8; transform: translate(3px, -1px); clip-path: inset(60% 0 10% 0); } }
 @keyframes glitch-b { 0%, 95%, 100% { opacity: 0; transform: none; } 96% { opacity: .7; transform: translate(3px, 0); clip-path: inset(40% 0 30% 0); } 98% { opacity: .7; transform: translate(-2px, 1px); clip-path: inset(5% 0 75% 0); } }
 
@@ -268,7 +292,8 @@ html.sem-movimento { scroll-behavior: auto; }
 @media (max-width: 520px) {
   .monitor-tela { min-height: 300px; }
   .boot { font-size: 1.05rem; }
-  .corvo-palco { width: 110px; top: -63px; right: 20px; }
+  .monitor { margin-top: 84px; }
+  .corvo-palco { width: 160px; top: calc(-160px * 138 / 214 * .925); right: 16px; }
   .botao-painel span:last-child { display: none; }
 }
 
