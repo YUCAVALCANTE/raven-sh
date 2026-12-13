@@ -133,7 +133,7 @@ h1 {
 }
 .monitor-barra { display: flex; gap: 6px; align-items: center; padding: 4px 8px 10px; color: var(--grafite-claro); font-size: .78rem; }
 .monitor-barra span { width: 10px; height: 10px; border-radius: 50%; background: #34403e; }
-.monitor-barra b { font-weight: 500; margin-left: 8px; }
+.monitor-barra b { font-weight: 500; margin-left: 8px; color: var(--apagado); }
 .monitor-tela {
   position: relative; border-radius: 10px; background: radial-gradient(ellipse at center, #1e2a26 0%, #101615 85%);
   padding: 18px 20px; min-height: 340px; overflow: hidden;
@@ -185,7 +185,7 @@ h2 small { display: block; font: 600 .78rem var(--mono); color: var(--ambar); te
 .filtros button[aria-pressed="true"] { border-color: var(--fosforo); color: var(--grafite); background: var(--fosforo); }
 .filtros button:hover { border-color: var(--fosforo); }
 
-.mundos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; counter-reset: mundo; }
+.mundos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 18px; counter-reset: mundo; }
 .mundo {
   position: relative; background: linear-gradient(180deg, rgba(178, 213, 130, .05), transparent 40%), var(--grafite-escuro);
   border: 1px solid var(--linha); padding: 18px 20px 20px; transition: border-color .25s, transform .25s, box-shadow .25s;
@@ -296,7 +296,7 @@ html.sem-movimento { scroll-behavior: auto; }
   .boot { font-size: 1.05rem; }
   .monitor { margin-top: 84px; }
   .corvo-palco { width: 160px; top: calc(-160px * 138 / 214 * .925); right: 16px; }
-  .botao-painel span:last-child { display: none; }
+  .botao-painel span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .voltar-cf .vt { display: none; }
   .topo .faixa { gap: 10px; padding-left: 16px; padding-right: 16px; }
   .marca { font-size: 1.6rem; }
@@ -306,3 +306,9 @@ html.sem-movimento { scroll-behavior: auto; }
   .crt-camada, .topo, .monitor, .filtros { display: none; }
   body { background: #fff; color: #000; }
 }
+
+/* Telas de 320 px (auditoria de acessibilidade de 13/12/2026, WCAG 1.4.10): o topo quebra linha em vez de passar da tela. */
+@media (max-width: 380px) { .topo .faixa { flex-wrap: wrap; row-gap: 8px; } }
+/* Títulos longos em fonte monoespaçada quebram a palavra em vez de passar da tela. */
+h1, h2, h3 { overflow-wrap: break-word; }
+.so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
