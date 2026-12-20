@@ -1,0 +1,15 @@
+# Dependabot: avisa quando as ações usadas nos workflows (actions/checkout etc.) ganham
+# versão nova ou correção de segurança. Uma vez por mês, tudo junto num PR só.
+# O site não tem dependências de npm/pip: as bibliotecas do navegador ficam em js/vendor/.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      acoes:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Workflows"
+    labels: []
