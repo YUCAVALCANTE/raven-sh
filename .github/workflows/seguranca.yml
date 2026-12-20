@@ -1,0 +1,12 @@
+# Teste de segurança comum da Code Fauna: chave secreta no código, tabela sem RLS e página sem CSP.
+# A regra fica num lugar só, no hub. Guia: https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/seguranca.md
+name: Segurança
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  seguranca:
+    uses: YUCAVALCANTE/code-fauna/.github/workflows/seguranca-comum.yml@main
