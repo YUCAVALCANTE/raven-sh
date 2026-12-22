@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url>
-    <loc>https://yucavalcante.com/raven-sh/</loc>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/raven-sh/"/>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://yucavalcante.com/raven-sh/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/ementa/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/terminal-pwd-ls-cd/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/arquivos-e-permissoes-linux/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/processos-linux-ps-top-kill/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/shell-script-para-iniciantes/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/git-para-iniciantes-commit/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/git-branch-merge-conflito/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/integracao-continua-ci-testes/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/release-deploy-rollback/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/docker-containers-para-iniciantes/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/kubernetes-estado-desejado/</loc></url>
+  <url><loc>https://yucavalcante.com/raven-sh/aulas/projeto-final-devops/</loc></url>
 </urlset>

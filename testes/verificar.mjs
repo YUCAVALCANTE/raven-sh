@@ -2,13 +2,13 @@
 // 1. Todo texto com data-pt tem data-en (e o mesmo para aria-label).
 // 2. Arquivos locais citados em href/src existem.
 // 3. O manifesto é JSON válido.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const falhas = [];
-const paginas = ['index.html', '404.html'];
+const paginas = ['index.html', '404.html', 'ementa/index.html', 'jogar/index.html', ...readdirSync(join(raiz, 'aulas')).map(d => `aulas/${d}/index.html`)];
 
 for (const pagina of paginas) {
   const html = readFileSync(join(raiz, pagina), 'utf8');
@@ -22,12 +22,13 @@ for (const pagina of paginas) {
       if (vazio) falhas.push(`${pagina}: ${vazio[1]} vazio em ${tag.slice(0, 90)}`);
     }
   }
-  if (pagina === 'index.html') {
-    for (const [, ref] of html.matchAll(/(?:href|src)="([^"#?][^"?#]*)/g)) {
-      if (/^(https?:|mailto:|data:|\/)/.test(ref)) continue;
-      if (!existsSync(join(raiz, ref))) falhas.push(`${pagina}: arquivo não encontrado: ${ref}`);
-    }
+  for (const [, ref] of html.matchAll(/(?:href|src)="([^"#?][^"?#]*)/g)) {
+    if (/^(https?:|mailto:|data:|\/)/.test(ref)) continue;
+    const alvo = join(raiz, dirname(pagina), ref);
+    if (!existsSync(alvo) && !existsSync(join(alvo, 'index.html'))) falhas.push(`${pagina}: arquivo não encontrado: ${ref}`);
   }
+  if (!/http-equiv="Content-Security-Policy"/.test(html)) falhas.push(`${pagina}: sem CSP`);
+  if (pagina !== 'jogar/index.html' && /<script(?![^>]*\ssrc=)[^>]*>(?!\s*<\/script>)/.test(html) && !/sha256-/.test(html) && !/application\/ld\+json/.test(html)) falhas.push(`${pagina}: script embutido sem hash na CSP`);
 }
 
 try { JSON.parse(readFileSync(join(raiz, 'manifest.webmanifest'), 'utf8')); }

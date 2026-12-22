@@ -1,0 +1,389 @@
+{
+ "id": "m01",
+ "mundo": 1,
+ "quem": "raven",
+ "seo": {
+  "slug": "terminal-pwd-ls-cd",
+  "titulo": {
+   "pt": "Terminal Linux para iniciantes: pwd, ls e cd",
+   "en": "Linux terminal for beginners: pwd, ls and cd"
+  },
+  "descricao": {
+   "pt": "Aprenda a se localizar no terminal Linux com pwd, listar arquivos com ls e andar entre pastas com cd, num laboratório simulado no navegador.",
+   "en": "Learn to find your way in the Linux terminal with pwd, list files with ls and move between folders with cd, in a lab simulated in the browser."
+  }
+ },
+ "titulo": {
+  "pt": "O projeto perdido",
+  "en": "The lost project"
+ },
+ "abertura": {
+  "pt": "O centro ficou anos desligado e alguém deixou um projeto importante, o Orion, perdido entre as pastas.\n\nNão tem janela nem ícone: só o terminal. Vamos aprender a perguntar “onde estou?” e a andar entre as pastas.",
+  "en": "The centre was switched off for years and someone left an important project, Orion, lost among the folders.\n\nThere are no windows or icons: just the terminal. Let's learn to ask “where am I?” and to move between folders."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "O terminal é uma conversa: você digita um comando, aperta Enter e o computador responde. A linha antes do cursor, o prompt, mostra quem você é e onde está: `raven@centro:~$`.\n\nAs pastas formam uma árvore. `pwd` mostra o caminho completo da pasta atual, `ls` lista o que tem nela e `cd nome` entra numa pasta. `cd ..` sobe um nível e `cd ~` volta para a sua pasta pessoal (o `~` é o apelido de /home/raven).\n\nUm caminho que começa com / é absoluto (vale de qualquer lugar). Sem /, ele é relativo: parte da pasta onde você está.",
+   "en": "The terminal is a conversation: you type a command, press Enter and the computer answers. The line before the cursor, the prompt, shows who you are and where: `raven@centro:~$`.\n\nFolders form a tree. `pwd` shows the full path of the current folder, `ls` lists what's in it and `cd name` moves into a folder. `cd ..` goes up one level and `cd ~` takes you back to your home folder (`~` is short for /home/raven).\n\nA path that starts with / is absolute (it works from anywhere). Without /, it's relative: it starts from the folder you're in."
+  },
+  "exemplo": {
+   "pt": "$ pwd\n/home/raven\n$ ls\ndocumentos  projetos\n$ cd projetos\n$ pwd\n/home/raven/projetos\n$ cd ..\n# voltou para /home/raven",
+   "en": "$ pwd\n/home/raven\n$ ls\ndocumentos  projetos\n$ cd projetos\n$ pwd\n/home/raven/projetos\n$ cd ..\n# back in /home/raven"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "Você está em /home/raven/projetos e digita `cd ..`. Onde vai parar?",
+    "en": "You're in /home/raven/projetos and type `cd ..`. Where do you end up?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Continua em /home/raven/projetos",
+      "en": "Still in /home/raven/projetos"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O cd muda de pasta; .. aponta para a pasta de cima.",
+      "en": "cd changes folder; .. points to the folder above."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Na raiz /",
+      "en": "At the root /"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Para ir à raiz seria cd /. O .. sobe só um nível.",
+      "en": "To reach the root you'd use cd /. .. goes up just one level."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Em /home/raven",
+      "en": "In /home/raven"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: .. é a pasta de cima.",
+      "en": "Yes: .. is the folder above."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Em /home",
+      "en": "In /home"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Seria se você estivesse em /home/raven. O .. sobe só um nível.",
+      "en": "Only if you were in /home/raven. .. goes up just one level."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "arquivos": {
+   "projetos/orion/LEIAME.txt": "Projeto Orion\nRelatório de temperatura do centro.\nResponsável: Raven\n",
+   "projetos/orion/dados/leituras.csv": "hora,sala,temp\n08:00,A,21\n09:00,A,22\n10:00,B,27\n11:00,B,29\n",
+   "projetos/arquivo-morto/velho.txt": "nada aqui\n",
+   "documentos/boas-vindas.txt": "Bem-vindo ao centro.\n"
+  }
+ },
+ "etapas": [
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Onde estamos?",
+    "en": "Where are we?"
+   },
+   "pedido": {
+    "pt": "Antes de procurar qualquer coisa, a primeira pergunta de quem chega num terminal: onde estou?",
+    "en": "Before looking for anything, the first question anyone asks in a terminal: where am I?"
+   },
+   "comando": "pwd",
+   "pergunta": {
+    "pt": "O que o `pwd` vai mostrar?",
+    "en": "What will `pwd` show?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "`/home/raven`"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "`/`"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "`raven`"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "A lista de arquivos da pasta",
+      "en": "The list of files in the folder"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "pwd (print working directory) mostra o caminho completo da pasta atual. Todo terminal começa na sua pasta pessoal, /home/raven, que o prompt abrevia como ~.",
+    "en": "pwd (print working directory) shows the full path of the current folder. Every terminal starts in your home folder, /home/raven, which the prompt shortens to ~."
+   },
+   "painel": [
+    "arquivos"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Ache o Orion",
+    "en": "Find Orion"
+   },
+   "pedido": {
+    "pt": "O projeto Orion está em algum lugar dentro de projetos. Olhe o que tem em cada pasta e entre na pasta do Orion.",
+    "en": "Project Orion is somewhere inside projetos. Look at what's in each folder and move into Orion's folder."
+   },
+   "objetivos": [
+    {
+     "tipo": "usou",
+     "comando": "ls",
+     "texto": {
+      "pt": "Listar o conteúdo de uma pasta com `ls`",
+      "en": "List a folder's contents with `ls`"
+     }
+    },
+    {
+     "tipo": "cwd",
+     "caminho": "~/projetos/orion",
+     "texto": {
+      "pt": "Estar dentro de ~/projetos/orion",
+      "en": "Be inside ~/projetos/orion"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Comece com `ls` para ver o que tem aqui.",
+     "en": "Start with `ls` to see what's here."
+    },
+    {
+     "pt": "Dá para entrar em duas vezes (`cd projetos`, depois `cd orion`) ou de uma vez só, com um caminho: `cd projetos/orion`.",
+     "en": "You can go in two moves (`cd projetos`, then `cd orion`) or in one, with a path: `cd projetos/orion`."
+    }
+   ],
+   "solucao": [
+    "ls",
+    "cd projetos/orion"
+   ],
+   "sucesso": {
+    "pt": "Achou! Repare como o prompt mudou: agora mostra ~/projetos/orion.",
+    "en": "Found it! Notice how the prompt changed: it now shows ~/projetos/orion."
+   },
+   "painel": [
+    "arquivos"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Leia e volte",
+    "en": "Read and go back"
+   },
+   "pedido": {
+    "pt": "Leia o LEIAME.txt do Orion para saber do que se trata. Depois volte para a sua pasta pessoal.",
+    "en": "Read Orion's LEIAME.txt to find out what it's about. Then go back to your home folder."
+   },
+   "objetivos": [
+    {
+     "tipo": "historicoTem",
+     "re": "^cat\\s+\\S*LEIAME\\.txt",
+     "texto": {
+      "pt": "Mostrar o LEIAME.txt com `cat`",
+      "en": "Show LEIAME.txt with `cat`"
+     }
+    },
+    {
+     "tipo": "cwd",
+     "caminho": "~",
+     "texto": {
+      "pt": "Voltar para ~ (/home/raven)",
+      "en": "Go back to ~ (/home/raven)"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`cat nome-do-arquivo` mostra o conteúdo de um arquivo de texto.",
+     "en": "`cat file-name` shows a text file's contents."
+    },
+    {
+     "pt": "Para voltar à pasta pessoal de qualquer lugar: `cd ~` (ou só `cd`).",
+     "en": "To go back home from anywhere: `cd ~` (or just `cd`)."
+    }
+   ],
+   "solucao": [
+    "cat LEIAME.txt",
+    "cd ~"
+   ],
+   "painel": [
+    "arquivos"
+   ]
+  },
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "Sem sair do lugar",
+    "en": "Without moving"
+   },
+   "pedido": {
+    "pt": "Uma última coisa: dá para olhar outra pasta sem entrar nela.",
+    "en": "One last thing: you can look at another folder without moving into it."
+   },
+   "pergunta": {
+    "pt": "Você está em /home/raven. Qual comando lista as leituras do Orion sem sair daqui?",
+    "en": "You're in /home/raven. Which command lists Orion's readings without leaving?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "`ls dados`"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Não existe pasta dados aqui em /home/raven. Caminhos sem / partem da pasta atual.",
+      "en": "There's no dados folder here in /home/raven. Paths without / start from the current folder."
+     }
+    },
+    {
+     "texto": {
+      "pt": "`cd dados`"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "cd entra na pasta (e aqui ela nem existe). O pedido era olhar sem sair do lugar.",
+      "en": "cd moves into the folder (and it doesn't even exist here). The request was to look without moving."
+     }
+    },
+    {
+     "texto": {
+      "pt": "`ls /dados`"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Com / no começo, o caminho parte da raiz do sistema, não da sua pasta.",
+      "en": "With a leading /, the path starts at the system root, not your folder."
+     }
+    },
+    {
+     "texto": {
+      "pt": "`ls projetos/orion/dados`"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: um caminho relativo, a partir de onde você está.",
+      "en": "Yes: a relative path, starting from where you are."
+     }
+    }
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "O registro do sul",
+   "en": "The southern log"
+  },
+  "cenario": {
+   "arquivos": {
+    "servidores/norte/registro.log": "08:00 norte ok\n09:00 norte ok\n",
+    "servidores/sul/registro.log": "08:00 sul ok\n09:12 sul sem energia\n09:40 sul ok\n",
+    "servidores/LEIAME.txt": "Um registro por servidor.\n"
+   }
+  },
+  "pedido": {
+   "pt": "Um técnico pediu o registro do servidor sul. Vá até a pasta dele e mostre o arquivo registro.log.",
+   "en": "A technician asked for the southern server's log. Go to its folder and show the file registro.log."
+  },
+  "objetivos": [
+   {
+    "tipo": "cwd",
+    "caminho": "~/servidores/sul",
+    "texto": {
+     "pt": "Estar em ~/servidores/sul",
+     "en": "Be in ~/servidores/sul"
+    }
+   },
+   {
+    "tipo": "historicoTem",
+    "re": "^cat\\s+\\S*registro\\.log",
+    "texto": {
+     "pt": "Mostrar o registro.log",
+     "en": "Show registro.log"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Olhe com `ls` e ande com `cd`, como no Orion.",
+    "en": "Look with `ls` and move with `cd`, as with Orion."
+   }
+  ],
+  "solucao": [
+   "cd servidores/sul",
+   "cat registro.log"
+  ],
+  "painel": [
+   "arquivos"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "pwd",
+   "def": {
+    "pt": "Mostra o caminho completo da pasta atual.",
+    "en": "Shows the full path of the current folder."
+   }
+  },
+  {
+   "termo": "ls",
+   "def": {
+    "pt": "Lista o que tem numa pasta (a atual, ou a que você indicar).",
+    "en": "Lists what's in a folder (the current one, or one you name)."
+   }
+  },
+  {
+   "termo": "cd pasta",
+   "def": {
+    "pt": "Entra numa pasta. `cd ..` sobe um nível; `cd ~` volta para casa.",
+    "en": "Moves into a folder. `cd ..` goes up one level; `cd ~` goes home."
+   }
+  },
+  {
+   "termo": "cat arquivo",
+   "def": {
+    "pt": "Mostra o conteúdo de um arquivo de texto.",
+    "en": "Shows a text file's contents."
+   }
+  },
+  {
+   "termo": "/ e ~",
+   "def": {
+    "pt": "Caminho com / no começo é absoluto; sem /, é relativo à pasta atual. ~ é a sua pasta pessoal.",
+    "en": "A path starting with / is absolute; without /, it's relative to the current folder. ~ is your home folder."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "Primeiro console religado. Você já sabe se localizar e andar: o resto do centro começa daqui.",
+  "en": "First console back online. You can find your way and move around: the rest of the centre starts here."
+ }
+}

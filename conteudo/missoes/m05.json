@@ -1,0 +1,478 @@
+{
+ "id": "m05",
+ "mundo": 5,
+ "quem": "patch",
+ "seo": {
+  "slug": "git-para-iniciantes-commit",
+  "titulo": {
+   "pt": "Git para iniciantes: init, add, commit, log e diff",
+   "en": "Git for beginners: init, add, commit, log and diff"
+  },
+  "descricao": {
+   "pt": "Entenda o que é um commit, para que serve a área de preparação (git add) e como ver o histórico e as diferenças com git log e git diff.",
+   "en": "Understand what a commit is, what the staging area (git add) is for and how to see history and differences with git log and git diff."
+  }
+ },
+ "titulo": {
+  "pt": "O primeiro registro",
+  "en": "The first record"
+ },
+ "abertura": {
+  "pt": "Oi, eu sou a Patch. Eu trago mudanças… e às vezes confusão.\n\nO site do centro não tem histórico: se alguém estraga um arquivo, não dá para voltar. Vamos dar memória para ele com o Git.",
+  "en": "Hi, I'm Patch. I bring changes… and sometimes confusion.\n\nThe centre's website has no history: if someone breaks a file, there's no going back. Let's give it a memory with Git."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "O Git guarda o histórico de um projeto em fotos chamadas commits. Cada commit tem uma mensagem, o autor e aponta para o commit anterior.\n\nExistem três lugares: a pasta de trabalho (os arquivos como estão agora), a área de preparação (o que vai na próxima foto) e o histórico. `git add arquivo` põe na preparação; `git commit -m \"mensagem\"` tira a foto do que foi preparado.\n\n`git status` diz o que mudou e o que está preparado. `git diff` mostra as linhas que mudaram. `git log` lista os commits.",
+   "en": "Git keeps a project's history as snapshots called commits. Each commit has a message, an author and points to the previous commit.\n\nThere are three places: the working folder (files as they are now), the staging area (what goes into the next snapshot) and the history. `git add file` puts it in staging; `git commit -m \"message\"` takes the snapshot of what was staged.\n\n`git status` says what changed and what's staged. `git diff` shows the changed lines. `git log` lists the commits."
+  },
+  "exemplo": {
+   "pt": "$ git init\n$ git add LEIAME.txt\n$ git commit -m \"primeira versão\"\n$ git log --oneline\na1b2c3d primeira versão",
+   "en": "$ git init\n$ git add LEIAME.txt\n$ git commit -m \"first version\"\n$ git log --oneline\na1b2c3d first version"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "Você mudou dois arquivos, mas só deu `git add` em um. O que vai no próximo commit?",
+    "en": "You changed two files but only ran `git add` on one. What goes into the next commit?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Os dois, porque ambos mudaram",
+      "en": "Both, because both changed"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Mudar não basta: só o que passou pelo git add entra na foto.",
+      "en": "Changing isn't enough: only what went through git add makes the snapshot."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Nenhum, precisa adicionar todos",
+      "en": "Neither, you must add all"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Dá para fazer commit de parte das mudanças. Isso é útil!",
+      "en": "You can commit part of your changes. That's useful!"
+     }
+    },
+    {
+     "texto": {
+      "pt": "Uma cópia da pasta inteira",
+      "en": "A copy of the whole folder"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O commit não é uma cópia da pasta: é a foto do que foi preparado.",
+      "en": "A commit isn't a copy of the folder: it's a snapshot of what was staged."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Só o arquivo que você adicionou",
+      "en": "Only the file you added"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: o commit leva o que está preparado.",
+      "en": "Yes: the commit takes what's staged."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "cwd": "site",
+  "arquivos": {
+   "site/index.html": "<h1>Centro Raven</h1>\n",
+   "site/estilo.css": "body { color: green; }\n"
+  }
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Dar memória ao site",
+    "en": "Give the site a memory"
+   },
+   "pedido": {
+    "pt": "Transforme a pasta site num repositório Git e peça o estado dele.",
+    "en": "Turn the site folder into a Git repository and ask for its status."
+   },
+   "objetivos": [
+    {
+     "tipo": "repo",
+     "texto": {
+      "pt": "Repositório criado com `git init`",
+      "en": "Repository created with `git init`"
+     }
+    },
+    {
+     "tipo": "usou",
+     "comando": "git status",
+     "texto": {
+      "pt": "Ver o estado com `git status`",
+      "en": "Check the status with `git status`"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git init` cria o repositório na pasta atual.",
+     "en": "`git init` creates the repository in the current folder."
+    }
+   ],
+   "solucao": [
+    "git init",
+    "git status"
+   ],
+   "painel": [
+    "arquivos",
+    "git"
+   ]
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Preparar só um",
+    "en": "Stage just one"
+   },
+   "pedido": {
+    "pt": "Vou preparar só o index.html e pedir o estado.",
+    "en": "I'll stage only index.html and ask for the status."
+   },
+   "comando": "git add index.html && git status",
+   "pergunta": {
+    "pt": "O que o `git status` vai dizer do estilo.css?",
+    "en": "What will `git status` say about estilo.css?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Já está no histórico",
+      "en": "It's already in the history"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Continua fora do Git (untracked): não foi adicionado",
+      "en": "Still outside Git (untracked): it wasn't added"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "Também está preparado, porque está na mesma pasta",
+      "en": "It's staged too, because it's in the same folder"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Foi apagado",
+      "en": "It was deleted"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "Só o que passa pelo git add vai para a preparação. O estilo.css está na pasta, mas o Git ainda não cuida dele.",
+    "en": "Only what goes through git add gets staged. estilo.css is in the folder, but Git isn't tracking it yet."
+   },
+   "painel": [
+    "git"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "A primeira foto",
+    "en": "The first snapshot"
+   },
+   "pedido": {
+    "pt": "Prepare também o estilo.css e faça o primeiro commit, com uma mensagem que diga o que é.",
+    "en": "Stage estilo.css too and make the first commit, with a message that says what it is."
+   },
+   "objetivos": [
+    {
+     "tipo": "commits",
+     "min": 1,
+     "texto": {
+      "pt": "Pelo menos um commit",
+      "en": "At least one commit"
+     }
+    },
+    {
+     "tipo": "commitTem",
+     "arquivo": "estilo.css",
+     "re": "body",
+     "texto": {
+      "pt": "O commit inclui o estilo.css",
+      "en": "The commit includes estilo.css"
+     }
+    },
+    {
+     "tipo": "limpo",
+     "texto": {
+      "pt": "Nada pendente: `git status` limpo",
+      "en": "Nothing pending: clean `git status`"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git add .` prepara tudo o que mudou na pasta.",
+     "en": "`git add .` stages everything that changed in the folder."
+    },
+    {
+     "pt": "A mensagem vai entre aspas: `git commit -m \"primeira versão do site\"`.",
+     "en": "The message goes in quotes: `git commit -m \"first version of the site\"`."
+    }
+   ],
+   "solucao": [
+    "git add .",
+    "git commit -m \"primeira versão do site\""
+   ],
+   "painel": [
+    "git"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O que mudou?",
+    "en": "What changed?"
+   },
+   "preparar": [
+    "echo '<h1>Centro Raven: de volta ao ar</h1>' > index.html"
+   ],
+   "pedido": {
+    "pt": "Enquanto isso, eu mudei o título no index.html. Veja a diferença com `git diff`, registre num segundo commit e confira o histórico com `git log`.",
+    "en": "Meanwhile, I changed the title in index.html. See the difference with `git diff`, record it in a second commit and check the history with `git log`."
+   },
+   "objetivos": [
+    {
+     "tipo": "usou",
+     "comando": "git diff",
+     "texto": {
+      "pt": "Ver a diferença com `git diff`",
+      "en": "See the difference with `git diff`"
+     }
+    },
+    {
+     "tipo": "commits",
+     "min": 2,
+     "texto": {
+      "pt": "Dois commits no histórico",
+      "en": "Two commits in the history"
+     }
+    },
+    {
+     "tipo": "limpo",
+     "texto": {
+      "pt": "Nada pendente",
+      "en": "Nothing pending"
+     }
+    },
+    {
+     "tipo": "usou",
+     "comando": "git log",
+     "texto": {
+      "pt": "Ver o histórico com `git log`",
+      "en": "See the history with `git log`"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "No diff, linhas com - saíram e com + entraram.",
+     "en": "In the diff, lines with - left and lines with + came in."
+    },
+    {
+     "pt": "`git commit -am \"mensagem\"` prepara o que já era do Git e faz o commit de uma vez.",
+     "en": "`git commit -am \"message\"` stages what Git already tracks and commits in one go."
+    }
+   ],
+   "solucao": [
+    "git diff",
+    "git commit -am \"título novo\"",
+    "git log --oneline"
+   ],
+   "painel": [
+    "git"
+   ]
+  },
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "O que é um commit",
+    "en": "What a commit is"
+   },
+   "pedido": {
+    "pt": "Muita gente acha que um commit é uma cópia da pasta. Vamos ver se ficou claro.",
+    "en": "Many people think a commit is a copy of the folder. Let's check it's clear."
+   },
+   "pergunta": {
+    "pt": "O que um commit guarda?",
+    "en": "What does a commit store?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Só as linhas que mudaram, soltas",
+      "en": "Just the changed lines, loose"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O diff mostra as linhas que mudaram, mas o commit é uma foto completa e ligada ao anterior.",
+      "en": "The diff shows changed lines, but a commit is a complete snapshot linked to the previous one."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Uma foto do que estava preparado, com mensagem, autor e o commit anterior",
+      "en": "A snapshot of what was staged, with message, author and the previous commit"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. É essa ligação com o anterior que forma o histórico.",
+      "en": "Yes. That link to the previous one is what makes the history."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Uma cópia da pasta inteira, incluindo o que não foi adicionado",
+      "en": "A copy of the whole folder, including what wasn't added"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O que não foi adicionado fica de fora.",
+      "en": "What wasn't added stays out."
+     }
+    },
+    {
+     "texto": {
+      "pt": "O projeto enviado para a internet",
+      "en": "The project sent to the internet"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O commit é local. Enviar é outro passo (git push), que não entra nesta missão.",
+      "en": "A commit is local. Sending is another step (git push), not part of this mission."
+     }
+    }
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "Só o que importa",
+   "en": "Only what matters"
+  },
+  "cenario": {
+   "cwd": "receitas",
+   "arquivos": {
+    "receitas/bolo.txt": "farinha\novos\n",
+    "receitas/rascunho.txt": "ideia solta\n"
+   },
+   "preparar": [
+    "cd receitas",
+    "git init",
+    "git add bolo.txt",
+    "git commit -m \"bolo\"",
+    "echo 'açúcar' >> bolo.txt"
+   ]
+  },
+  "pedido": {
+   "pt": "No repositório de receitas, o bolo.txt mudou e tem um rascunho.txt solto na pasta. Registre só a mudança do bolo, sem levar o rascunho junto.",
+   "en": "In the recipes repository, bolo.txt changed and there's a loose rascunho.txt in the folder. Record only the change to bolo, without taking the draft along."
+  },
+  "objetivos": [
+   {
+    "tipo": "commits",
+    "min": 2,
+    "texto": {
+     "pt": "Um commit novo",
+     "en": "A new commit"
+    }
+   },
+   {
+    "tipo": "ultimoCommitArquivos",
+    "arquivos": [
+     "bolo.txt"
+    ],
+    "texto": {
+     "pt": "O último commit mudou só o bolo.txt",
+     "en": "The last commit changed only bolo.txt"
+    }
+   },
+   {
+    "tipo": "commitTem",
+    "arquivo": "bolo.txt",
+    "re": "açúcar",
+    "texto": {
+     "pt": "O açúcar está registrado",
+     "en": "The sugar is recorded"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "`git status` mostra o que mudou. Adicione só o arquivo certo, pelo nome.",
+    "en": "`git status` shows what changed. Add only the right file, by name."
+   }
+  ],
+  "solucao": [
+   "git add bolo.txt",
+   "git commit -m \"açúcar no bolo\""
+  ],
+  "painel": [
+   "git"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "git init",
+   "def": {
+    "pt": "Cria um repositório na pasta atual.",
+    "en": "Creates a repository in the current folder."
+   }
+  },
+  {
+   "termo": "git status",
+   "def": {
+    "pt": "Mostra o que mudou e o que está preparado.",
+    "en": "Shows what changed and what's staged."
+   }
+  },
+  {
+   "termo": "git add",
+   "def": {
+    "pt": "Põe uma mudança na área de preparação.",
+    "en": "Puts a change in the staging area."
+   }
+  },
+  {
+   "termo": "git commit -m",
+   "def": {
+    "pt": "Registra uma foto do que foi preparado, com mensagem.",
+    "en": "Records a snapshot of what was staged, with a message."
+   }
+  },
+  {
+   "termo": "git diff / git log",
+   "def": {
+    "pt": "Mostram as linhas que mudaram e a lista de commits.",
+    "en": "Show the changed lines and the list of commits."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "O site tem memória agora. Se alguém estragar algo, dá para ver o que mudou e quando.",
+  "en": "The site has a memory now. If someone breaks something, you can see what changed and when."
+ }
+}

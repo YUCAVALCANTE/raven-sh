@@ -1,0 +1,420 @@
+{
+ "id": "m07",
+ "mundo": 7,
+ "quem": "relay",
+ "seo": {
+  "slug": "integracao-continua-ci-testes",
+  "titulo": {
+   "pt": "Integração contínua (CI) para iniciantes: testes e esteira",
+   "en": "Continuous integration (CI) for beginners: tests and pipeline"
+  },
+  "descricao": {
+   "pt": "Entenda o que é CI: uma esteira que roda os testes a cada mudança, para na primeira falha e nunca entrega sem testar.",
+   "en": "Understand CI: a pipeline that runs the tests on every change, stops at the first failure and never delivers without testing."
+  }
+ },
+ "titulo": {
+  "pt": "A esteira de testes",
+  "en": "The test pipeline"
+ },
+ "abertura": {
+  "pt": "Relay aqui, operador de entregas. Meu trabalho é levar as coisas até as pessoas, e nada me irrita mais que entregar algo quebrado.\n\nA esteira do aplicativo está montada ao contrário e um teste está falhando. Vamos consertar.",
+  "en": "Relay here, delivery operator. My job is getting things to people, and nothing annoys me more than delivering something broken.\n\nThe app's pipeline is set up backwards and a test is failing. Let's fix it."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Integração contínua (CI) é um robô que roda a mesma lista de verificações a cada mudança no projeto. Os testes são essas verificações: “o desconto nunca passa de 50%”, “a moeda está definida”.\n\nA esteira é a sequência de etapas: buscar o código, instalar o que ele precisa, testar, empacotar, entregar. Se uma etapa falha, a esteira para ali e nada depois dela roda. Por isso testar vem antes de entregar.\n\nNo laboratório: `ci test` roda os testes; `ci run` roda a esteira descrita no arquivo esteira.yml.",
+   "en": "Continuous integration (CI) is a robot that runs the same checklist on every change to the project. Tests are those checks: “the discount never goes over 50%”, “the currency is set”.\n\nThe pipeline is the sequence of steps: fetch the code, install what it needs, test, package, deliver. If a step fails, the pipeline stops there and nothing after it runs. That's why testing comes before delivering.\n\nIn the lab: `ci test` runs the tests; `ci run` runs the pipeline described in the esteira.yml file."
+  },
+  "exemplo": {
+   "pt": "$ ci test\nPASS  moeda definida\nFAIL  desconto até 50%\n1 passed, 1 failed\n# corrija o arquivo e rode de novo até tudo passar",
+   "en": "$ ci test\nPASS  moeda definida\nFAIL  desconto até 50%\n1 passed, 1 failed\n# fix the file and run again until everything passes"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "A etapa testar falhou. O que acontece com a etapa entregar, que vem depois?",
+    "en": "The test step failed. What happens to the deliver step that comes after?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Roda só a metade da entrega",
+      "en": "Only half of the delivery runs"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Não existe meia entrega: a esteira para inteira.",
+      "en": "There's no half delivery: the whole pipeline stops."
+     }
+    },
+    {
+     "texto": {
+      "pt": "A esteira apaga os testes",
+      "en": "The pipeline deletes the tests"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Os testes continuam lá, esperando a correção.",
+      "en": "The tests are still there, waiting for the fix."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Não roda: a esteira para na primeira falha",
+      "en": "It doesn't run: the pipeline stops at the first failure"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. É o que protege quem usa o sistema.",
+      "en": "Yes. That's what protects the people using the system."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Roda normalmente, com um aviso",
+      "en": "It runs normally, with a warning"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Se rodasse, entregaria algo quebrado. A esteira para.",
+      "en": "If it ran, it would deliver something broken. The pipeline stops."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "cwd": "app",
+  "arquivos": {
+   "app/config.txt": "desconto=80\nmoeda=BRL\n",
+   "app/esteira.yml": "etapas:\n  - buscar\n  - instalar\n  - entregar\n  - testar\n"
+  },
+  "testes": [
+   {
+    "nome": "desconto até 50%",
+    "arquivo": "config.txt",
+    "regex": "^desconto=([0-9]|[1-4][0-9]|50)$"
+   },
+   {
+    "nome": "moeda definida",
+    "arquivo": "config.txt",
+    "regex": "^moeda=[A-Z]{3}$"
+   }
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Rodar os testes",
+    "en": "Run the tests"
+   },
+   "pedido": {
+    "pt": "Alguém pôs o desconto em 80% no config.txt. Vamos ver o que os testes acham.",
+    "en": "Someone set the discount to 80% in config.txt. Let's see what the tests think."
+   },
+   "comando": "ci test",
+   "pergunta": {
+    "pt": "O que os testes vão dizer?",
+    "en": "What will the tests say?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Um teste falha: desconto até 50%",
+      "en": "One test fails: discount up to 50%"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "Todos passam",
+      "en": "All pass"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Os dois falham",
+      "en": "Both fail"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "O terminal dá erro de comando",
+      "en": "The terminal gives a command error"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "O teste confere o valor do desconto: 80 passa do limite de 50. O outro teste, da moeda, continua passando.",
+    "en": "The test checks the discount value: 80 is over the 50 limit. The other test, for the currency, still passes."
+   },
+   "painel": [
+    "arquivos"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Ponha a esteira verde",
+    "en": "Turn the tests green"
+   },
+   "pedido": {
+    "pt": "Corrija o desconto para 30 no config.txt e rode os testes até todos passarem.",
+    "en": "Fix the discount to 30 in config.txt and run the tests until all of them pass."
+   },
+   "objetivos": [
+    {
+     "tipo": "conteudo",
+     "caminho": "app/config.txt",
+     "re": "^desconto=30$",
+     "texto": {
+      "pt": "desconto=30 no config.txt",
+      "en": "desconto=30 in config.txt"
+     }
+    },
+    {
+     "tipo": "testesPassam",
+     "texto": {
+      "pt": "`ci test` com todos os testes passando",
+      "en": "`ci test` with every test passing"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Abra com `nano config.txt` e troque 80 por 30.",
+     "en": "Open with `nano config.txt` and change 80 to 30."
+    },
+    {
+     "pt": "Depois rode `ci test` de novo.",
+     "en": "Then run `ci test` again."
+    }
+   ],
+   "comentario": {
+    "pt": "sem editor: reescrevendo o arquivo com echo",
+    "en": "without the editor: rewriting the file with echo"
+   },
+   "solucao": [
+    "echo 'desconto=30' > config.txt",
+    "echo 'moeda=BRL' >> config.txt",
+    "ci test"
+   ],
+   "painel": [
+    "arquivos"
+   ]
+  },
+  {
+   "tipo": "ordenar",
+   "titulo": {
+    "pt": "A ordem da esteira",
+    "en": "The pipeline order"
+   },
+   "pedido": {
+    "pt": "O esteira.yml está ao contrário: entrega e só depois testa. Antes de mexer nele, monte a ordem certa.",
+    "en": "esteira.yml is backwards: it delivers and only then tests. Before touching it, work out the right order."
+   },
+   "pergunta": {
+    "pt": "Em que ordem a esteira deve rodar?",
+    "en": "In which order should the pipeline run?"
+   },
+   "itens": [
+    {
+     "pt": "buscar o código",
+     "en": "fetch the code"
+    },
+    {
+     "pt": "instalar as dependências",
+     "en": "install the dependencies"
+    },
+    {
+     "pt": "testar",
+     "en": "test"
+    },
+    {
+     "pt": "empacotar",
+     "en": "package"
+    },
+    {
+     "pt": "entregar",
+     "en": "deliver"
+    }
+   ],
+   "dica": {
+    "pt": "Não dá para testar o que não foi buscado nem instalado. E entregar é sempre o último passo.",
+    "en": "You can't test what hasn't been fetched or installed. And delivering is always the last step."
+   },
+   "fb": {
+    "pt": "Isso: só chega à entrega o que passou nos testes.",
+    "en": "Yes: only what passed the tests reaches delivery."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Testar antes de entregar",
+    "en": "Test before delivering"
+   },
+   "pedido": {
+    "pt": "Arrume o esteira.yml para testar antes de entregar e rode a esteira inteira com `ci run`.",
+    "en": "Fix esteira.yml to test before delivering and run the whole pipeline with `ci run`."
+   },
+   "objetivos": [
+    {
+     "tipo": "esteiraOrdem",
+     "caminho": "app/esteira.yml",
+     "antes": "testar",
+     "depois": "entregar",
+     "texto": {
+      "pt": "testar vem antes de entregar no esteira.yml",
+      "en": "testar comes before entregar in esteira.yml"
+     }
+    },
+    {
+     "tipo": "esteiraVerde",
+     "texto": {
+      "pt": "Uma execução da esteira que testou e entregou",
+      "en": "A pipeline run that tested and delivered"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "No nano, troque a ordem das linhas `- entregar` e `- testar`.",
+     "en": "In nano, swap the `- entregar` and `- testar` lines."
+    },
+    {
+     "pt": "Depois: `ci run`.",
+     "en": "Then: `ci run`."
+    }
+   ],
+   "comentario": {
+    "pt": "sem editor: reescrevendo o arquivo com echo",
+    "en": "without the editor: rewriting the file with echo"
+   },
+   "solucao": [
+    "echo 'etapas:' > esteira.yml",
+    "echo '  - buscar' >> esteira.yml",
+    "echo '  - instalar' >> esteira.yml",
+    "echo '  - testar' >> esteira.yml",
+    "echo '  - entregar' >> esteira.yml",
+    "ci run"
+   ],
+   "painel": [
+    "arquivos"
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "A esteira da API",
+   "en": "The API pipeline"
+  },
+  "cenario": {
+   "cwd": "api",
+   "arquivos": {
+    "api/config.txt": "limite=0\nversao=2\n",
+    "api/esteira.yml": "etapas:\n  - buscar\n  - entregar\n"
+   },
+   "testes": [
+    {
+     "nome": "limite positivo",
+     "arquivo": "config.txt",
+     "regex": "^limite=[1-9][0-9]*$"
+    }
+   ]
+  },
+  "pedido": {
+   "pt": "A esteira da API entrega sem testar nada, e o limite de pedidos está zerado. Ponha a etapa testar antes de entregar, corrija o limite para 100 e deixe a esteira verde.",
+   "en": "The API pipeline delivers without testing anything, and the request limit is zero. Put a test step before delivering, fix the limit to 100 and get the pipeline green."
+  },
+  "objetivos": [
+   {
+    "tipo": "esteiraOrdem",
+    "caminho": "api/esteira.yml",
+    "antes": "testar",
+    "depois": "entregar",
+    "texto": {
+     "pt": "testar antes de entregar",
+     "en": "testar before entregar"
+    }
+   },
+   {
+    "tipo": "conteudo",
+    "caminho": "api/config.txt",
+    "re": "^limite=100$",
+    "texto": {
+     "pt": "limite=100",
+     "en": "limite=100"
+    }
+   },
+   {
+    "tipo": "esteiraVerde",
+    "texto": {
+     "pt": "A esteira passou, testando e entregando",
+     "en": "The pipeline passed, testing and delivering"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Dois arquivos para editar e um comando para rodar.",
+    "en": "Two files to edit and one command to run."
+   }
+  ],
+  "comentario": {
+   "pt": "sem editor: reescrevendo os arquivos com echo",
+   "en": "without the editor: rewriting the files with echo"
+  },
+  "solucao": [
+   "echo 'limite=100' > config.txt",
+   "echo 'versao=2' >> config.txt",
+   "echo 'etapas:' > esteira.yml",
+   "echo '  - buscar' >> esteira.yml",
+   "echo '  - testar' >> esteira.yml",
+   "echo '  - entregar' >> esteira.yml",
+   "ci run"
+  ],
+  "painel": [
+   "arquivos"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "CI",
+   "def": {
+    "pt": "Integração contínua: as mesmas verificações rodam a cada mudança.",
+    "en": "Continuous integration: the same checks run on every change."
+   }
+  },
+  {
+   "termo": "teste",
+   "def": {
+    "pt": "Uma verificação automática que passa ou falha.",
+    "en": "An automatic check that passes or fails."
+   }
+  },
+  {
+   "termo": "esteira (pipeline)",
+   "def": {
+    "pt": "Sequência de etapas; para na primeira falha.",
+    "en": "A sequence of steps; it stops at the first failure."
+   }
+  },
+  {
+   "termo": "ci test / ci run",
+   "def": {
+    "pt": "No laboratório: rodam os testes e a esteira inteira.",
+    "en": "In the lab: run the tests and the whole pipeline."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "Agora nada chega às pessoas sem passar pelos testes. Durmo melhor assim.",
+  "en": "Now nothing reaches people without passing the tests. I sleep better this way."
+ }
+}

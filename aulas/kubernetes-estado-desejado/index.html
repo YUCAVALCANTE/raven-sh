@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes para iniciantes: estado desejado, réplicas e pods · Raven.sh</title>
+<meta name="description" content="Descreva o estado desejado num manifesto, aplique com kubectl apply, aumente réplicas e veja o controlador recriar um pod que caiu.">
+<meta name="theme-color" content="#252D2C">
+<link rel="canonical" href="https://yucavalcante.com/raven-sh/aulas/kubernetes-estado-desejado/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes para iniciantes: estado desejado, réplicas e pods">
+<meta property="og:description" content="Descreva o estado desejado num manifesto, aplique com kubectl apply, aumente réplicas e veja o controlador recriar um pod que caiu.">
+<meta property="og:url" content="https://yucavalcante.com/raven-sh/aulas/kubernetes-estado-desejado/">
+<meta property="og:image" content="https://yucavalcante.com/raven-sh/img/og.png">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Kubernetes para iniciantes: estado desejado, réplicas e pods","description":"Descreva o estado desejado num manifesto, aplique com kubectl apply, aumente réplicas e veja o controlador recriar um pod que caiu.","url":"https://yucavalcante.com/raven-sh/aulas/kubernetes-estado-desejado/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":"Lição interativa","isPartOf":{"@type":"Course","name":"Raven.sh · Linux, Git e DevOps","url":"https://yucavalcante.com/raven-sh/"}}</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="pagina-aula">
+<div class="crt-camada" aria-hidden="true"></div>
+<header id="topo"><div class="envelope topo-linha">
+<a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+<a class="marca" href="../../" aria-label="Raven.sh"><span class="prompt" aria-hidden="true">&gt;_</span><span aria-hidden="true">Raven<b>.sh</b></span></a>
+<nav class="menu" aria-label="Curso"><a href="../../">Jogar</a><a href="../../ementa/">Ementa</a></nav>
+</div></header>
+<main id="conteudo" class="envelope-estreito tela-simples">
+<p class="sobre">Console 10 · Operação · Raven.sh</p>
+<h1>Kubernetes para iniciantes: estado desejado, réplicas e pods</h1>
+<p class="lead">Descreva o estado desejado num manifesto, aplique com kubectl apply, aumente réplicas e veja o controlador recriar um pod que caiu.</p>
+<section class="janela"><div class="janela-barra" aria-hidden="true">missao.txt</div><div class="janela-corpo">
+<h2>O estado desejado</h2>
+<p>Vai ter evento hoje no centro e o site precisa aguentar muita gente. Um container só não dá conta.</p>
+<p>Em vez de ligar e vigiar cada cópia na mão, vamos dizer ao cluster como queremos que as coisas estejam, e deixar ele cuidar do resto.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">a-ideia.txt</div><div class="janela-corpo">
+<h2>A ideia</h2>
+<p>Num cluster (como o Kubernetes), você não dá ordens passo a passo. Você descreve o estado desejado num arquivo, o manifesto: “quero 3 cópias do web, na imagem web:1.0”. <code>kubectl apply -f web.yml</code> entrega o pedido.</p>
+<p>Cada cópia rodando é um pod. Um controlador compara o que existe com o que você pediu, o tempo todo: se um pod cai, ele cria outro; se você mudar o número de réplicas ou a imagem no arquivo e aplicar de novo, ele ajusta.</p>
+<p>Alguns serviços dependem de outros: o web precisa do banco. A ordem importa.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">exemplo-resolvido.sh</div><div class="janela-corpo">
+<h2>Exemplo resolvido</h2>
+<pre class="codigo"><code>$ cat web.yml
+name: web
+replicas: 2
+image: web:1.0
+$ kubectl apply -f web.yml
+deployment.apps/web created
+$ kubectl get pods
+# duas cópias rodando</code></pre>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">caderno.txt</div><div class="janela-corpo">
+<h2>Comandos e ideias desta aula</h2>
+<dl class="resumo">
+<dt><b><code class="cod">manifesto</code></b></dt><dd>Arquivo que descreve o estado desejado: nome, réplicas, imagem.</dd>
+<dt><b><code class="cod">kubectl apply -f</code></b></dt><dd>Entrega o manifesto ao cluster (cria ou ajusta).</dd>
+<dt><b><code class="cod">pod / réplica</code></b></dt><dd>Cada cópia rodando de um serviço.</dd>
+<dt><b><code class="cod">controlador</code></b></dt><dd>Compara o que existe com o desejado e corrige sozinho.</dd>
+</dl>
+</div></section>
+<p class="acoes"><a class="btn primario grande" href="../../#/licao/m10">Jogar esta missão</a> <a class="btn alt" href="../../ementa/">Ver a ementa</a></p>
+<nav class="aula-nav" aria-label="Outras aulas"><a href="../docker-containers-para-iniciantes/">← Caixas que viajam</a><a href="../projeto-final-devops/">Um serviço pronto para operar →</a></nav>
+</main>
+<footer class="rodape-jogo"><div class="envelope">
+<p>Raven.sh faz parte da Code Fauna. Gratuito e open source; código sob AGPL-3.0, conteúdo sob CC BY-NC-SA 4.0.</p>
+<p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/raven-sh">Código</a></p>
+</div></footer>
+</body>
+</html>

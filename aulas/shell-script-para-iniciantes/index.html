@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shell script para iniciantes: chmod +x, $1, if e for · Raven.sh</title>
+<meta name="description" content="Escreva e rode o seu primeiro script de shell: permissão de execução, argumentos com $1, decisões com if e repetições com for.">
+<meta name="theme-color" content="#252D2C">
+<link rel="canonical" href="https://yucavalcante.com/raven-sh/aulas/shell-script-para-iniciantes/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Shell script para iniciantes: chmod +x, $1, if e for">
+<meta property="og:description" content="Escreva e rode o seu primeiro script de shell: permissão de execução, argumentos com $1, decisões com if e repetições com for.">
+<meta property="og:url" content="https://yucavalcante.com/raven-sh/aulas/shell-script-para-iniciantes/">
+<meta property="og:image" content="https://yucavalcante.com/raven-sh/img/og.png">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Shell script para iniciantes: chmod +x, $1, if e for","description":"Escreva e rode o seu primeiro script de shell: permissão de execução, argumentos com $1, decisões com if e repetições com for.","url":"https://yucavalcante.com/raven-sh/aulas/shell-script-para-iniciantes/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":"Lição interativa","isPartOf":{"@type":"Course","name":"Raven.sh · Linux, Git e DevOps","url":"https://yucavalcante.com/raven-sh/"}}</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="pagina-aula">
+<div class="crt-camada" aria-hidden="true"></div>
+<header id="topo"><div class="envelope topo-linha">
+<a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+<a class="marca" href="../../" aria-label="Raven.sh"><span class="prompt" aria-hidden="true">&gt;_</span><span aria-hidden="true">Raven<b>.sh</b></span></a>
+<nav class="menu" aria-label="Curso"><a href="../../">Jogar</a><a href="../../ementa/">Ementa</a></nav>
+</div></header>
+<main id="conteudo" class="envelope-estreito tela-simples">
+<p class="sobre">Console 04 · Scripts · Raven.sh</p>
+<h1>Shell script para iniciantes: chmod +x, $1, if e for</h1>
+<p class="lead">Escreva e rode o seu primeiro script de shell: permissão de execução, argumentos com $1, decisões com if e repetições com for.</p>
+<section class="janela"><div class="janela-barra" aria-hidden="true">missao.txt</div><div class="janela-corpo">
+<h2>A rotina da madrugada</h2>
+<p>Todo dia, de madrugada, alguém copiava o relatório para o cofre, à mão. Esse alguém não existe mais.</p>
+<p>Um script é uma receita de comandos que o computador segue sozinho. Vamos fazer a rotina rodar sem ninguém acordado.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">a-ideia.txt</div><div class="janela-corpo">
+<h2>A ideia</h2>
+<p>Um script é um arquivo de texto com comandos, um por linha. A primeira linha, <code>#!/bin/sh</code>, diz qual programa vai ler a receita.</p>
+<p>Para rodar como programa (<code>./backup.sh</code>), o arquivo precisa da permissão de execução: <code>chmod +x backup.sh</code>. Sem ela, a resposta é Permission denied.</p>
+<p>Dentro do script, <code>$1</code> é o primeiro valor que você passa ao rodar: em <code>./backup.sh notas.txt</code>, <code>$1</code> vale notas.txt. <code>if [ -f &quot;$1&quot; ]</code> testa se o arquivo existe; <code>for x in a b c</code> repete para cada valor.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">exemplo-resolvido.sh</div><div class="janela-corpo">
+<h2>Exemplo resolvido</h2>
+<pre class="codigo"><code>$ cat ola.sh
+#!/bin/sh
+echo &quot;olá, $1&quot;
+$ chmod +x ola.sh
+$ ./ola.sh Patch
+olá, Patch</code></pre>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">caderno.txt</div><div class="janela-corpo">
+<h2>Comandos e ideias desta aula</h2>
+<dl class="resumo">
+<dt><b><code class="cod">#!/bin/sh</code></b></dt><dd>Primeira linha do script: diz quem lê a receita.</dd>
+<dt><b><code class="cod">chmod +x</code></b></dt><dd>Liga a permissão de execução. Sem ela: Permission denied.</dd>
+<dt><b><code class="cod">./script</code></b></dt><dd>Roda o arquivo desta pasta como programa.</dd>
+<dt><b><code class="cod">$1</code></b></dt><dd>O primeiro argumento passado ao script.</dd>
+<dt><b><code class="cod">if [ -f &quot;$1&quot; ]</code></b></dt><dd>Decide: o arquivo existe? then … else … fi.</dd>
+<dt><b><code class="cod">for x in …</code></b></dt><dd>Repete os comandos para cada valor da lista; termina em done.</dd>
+</dl>
+</div></section>
+<p class="acoes"><a class="btn primario grande" href="../../#/licao/m04">Jogar esta missão</a> <a class="btn alt" href="../../ementa/">Ver a ementa</a></p>
+<nav class="aula-nav" aria-label="Outras aulas"><a href="../processos-linux-ps-top-kill/">← O processo faminto</a><a href="../git-para-iniciantes-commit/">O primeiro registro →</a></nav>
+</main>
+<footer class="rodape-jogo"><div class="envelope">
+<p>Raven.sh faz parte da Code Fauna. Gratuito e open source; código sob AGPL-3.0, conteúdo sob CC BY-NC-SA 4.0.</p>
+<p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/raven-sh">Código</a></p>
+</div></footer>
+</body>
+</html>

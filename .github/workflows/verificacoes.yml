@@ -18,6 +18,12 @@ jobs:
           node-version: 20
       - name: Traduções, links locais e manifesto
         run: node testes/verificar.mjs
+      - name: Laboratório (terminal isolado)
+        run: node testes/shell.test.mjs
+      - name: Conteúdo das missões (toda solução cumpre os objetivos)
+        run: node testes/conteudo.test.mjs
+      - name: Páginas geradas em dia (SEO das aulas)
+        run: node ferramentas/gerar_paginas.mjs --conferir
 
   acessibilidade:
     # Abre o jogo no navegador e roda a auditoria de acessibilidade (axe-core WCAG 2.2 AA, reflow em 320 px,
@@ -42,3 +48,5 @@ jobs:
           for i in $(seq 1 20); do curl -fs http://localhost:8000/ >/dev/null && break; sleep 0.5; done
       - name: Acessibilidade
         run: node testes/acessibilidade.mjs http://localhost:8000/
+      - name: Partida completa (os 11 consoles, do começo ao certificado)
+        run: node testes/e2e/jogar.mjs http://localhost:8000/

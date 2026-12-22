@@ -1,0 +1,479 @@
+{
+ "id": "m03",
+ "mundo": 3,
+ "quem": "raven",
+ "seo": {
+  "slug": "processos-linux-ps-top-kill",
+  "titulo": {
+   "pt": "Processos no Linux: ps, top e kill",
+   "en": "Processes in Linux: ps, top and kill"
+  },
+  "descricao": {
+   "pt": "Veja o que está rodando com ps e top, descubra o processo que trava a máquina e encerre com kill, entendendo a diferença entre SIGTERM e SIGKILL.",
+   "en": "See what's running with ps and top, find the process that hogs the machine and stop it with kill, understanding the difference between SIGTERM and SIGKILL."
+  }
+ },
+ "titulo": {
+  "pt": "O processo faminto",
+  "en": "The hungry process"
+ },
+ "abertura": {
+  "pt": "O centro está lento. Algum programa ficou rodando sem parar e está comendo toda a CPU.\n\nVamos ver o que está rodando, achar o culpado e encerrá-lo do jeito certo, sem derrubar o que é dos outros.",
+  "en": "The centre is slow. Some program kept running non-stop and is eating all the CPU.\n\nLet's see what's running, find the culprit and stop it the right way, without bringing down what belongs to others."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Um programa rodando é um processo, e cada processo tem um número, o PID. `ps` lista os processos; `top` mostra os mesmos, ordenados por quem usa mais CPU.\n\n`kill PID` manda um pedido educado para o processo encerrar (o sinal TERM): ele tem a chance de salvar o trabalho e sair. Se ele travou e não obedece, `kill -9 PID` derruba à força (o sinal KILL), sem chance de salvar nada.\n\nCada processo tem dono. Você só encerra os seus; os do root (o administrador) ou de outra pessoa ficam protegidos.",
+   "en": "A running program is a process, and each process has a number, the PID. `ps` lists processes; `top` shows the same ones, sorted by who uses the most CPU.\n\n`kill PID` sends a polite request for the process to stop (the TERM signal): it gets a chance to save its work and exit. If it's stuck and won't obey, `kill -9 PID` forces it down (the KILL signal), with no chance to save anything.\n\nEvery process has an owner. You can only stop your own; root's (the administrator) or someone else's are protected."
+  },
+  "exemplo": {
+   "pt": "$ ps\n  PID USER   %CPU CMD\n  555 raven   1.0 editor\n$ kill 555\n# pede para o editor fechar; ele salva e sai",
+   "en": "$ ps\n  PID USER   %CPU CMD\n  555 raven   1.0 editor\n$ kill 555\n# asks the editor to close; it saves and exits"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "Qual a diferença entre `kill 202` e `kill -9 202`?",
+    "en": "What's the difference between `kill 202` and `kill -9 202`?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Nenhuma: os dois são iguais",
+      "en": "None: they're the same"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Mandam sinais diferentes: TERM (pedido) e KILL (à força).",
+      "en": "They send different signals: TERM (request) and KILL (force)."
+     }
+    },
+    {
+     "texto": {
+      "pt": "O -9 encerra 9 processos de uma vez",
+      "en": "-9 stops 9 processes at once"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O -9 é o número do sinal (KILL), não uma quantidade.",
+      "en": "-9 is the signal number (KILL), not a count."
+     }
+    },
+    {
+     "texto": {
+      "pt": "O -9 só pausa o processo",
+      "en": "-9 only pauses the process"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Pausar é outro sinal. O -9 encerra à força.",
+      "en": "Pausing is another signal. -9 forces it to stop."
+     }
+    },
+    {
+     "texto": {
+      "pt": "O primeiro pede para o processo encerrar; o -9 derruba à força, sem ele poder salvar nada",
+      "en": "The first asks the process to stop; -9 forces it down, without letting it save"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. Por isso se tenta o educado primeiro.",
+      "en": "Right. That's why you try the polite one first."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "processos": [
+   {
+    "pid": 101,
+    "usuario": "raven",
+    "cpu": 2,
+    "mem": 1,
+    "cmd": "monitor-sala"
+   },
+   {
+    "pid": 202,
+    "usuario": "raven",
+    "cpu": 96,
+    "mem": 8,
+    "cmd": "gerador-relatorio --loop"
+   },
+   {
+    "pid": 303,
+    "usuario": "root",
+    "cpu": 1,
+    "mem": 3,
+    "cmd": "servidor-web"
+   },
+   {
+    "pid": 404,
+    "usuario": "raven",
+    "cpu": 41,
+    "mem": 5,
+    "cmd": "backup-antigo",
+    "ignoraTerm": true
+   }
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O que está rodando?",
+    "en": "What's running?"
+   },
+   "pedido": {
+    "pt": "Liste os processos com `ps` e depois veja quem gasta mais CPU com `top`.",
+    "en": "List the processes with `ps` and then see who uses the most CPU with `top`."
+   },
+   "objetivos": [
+    {
+     "tipo": "usou",
+     "comando": "ps",
+     "texto": {
+      "pt": "Listar os processos com `ps`",
+      "en": "List processes with `ps`"
+     }
+    },
+    {
+     "tipo": "usou",
+     "comando": "top",
+     "texto": {
+      "pt": "Ver o ranking de CPU com `top`",
+      "en": "See the CPU ranking with `top`"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "São dois comandos curtos: `ps` e `top`.",
+     "en": "Two short commands: `ps` and `top`."
+    }
+   ],
+   "solucao": [
+    "ps",
+    "top"
+   ],
+   "painel": [
+    "processos"
+   ]
+  },
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "O culpado",
+    "en": "The culprit"
+   },
+   "pedido": {
+    "pt": "Olhando a lista, Raven quer saber quem pôr para dormir.",
+    "en": "Looking at the list, Raven wants to know who to put to sleep."
+   },
+   "pergunta": {
+    "pt": "Qual é o PID do processo que está comendo a CPU?",
+    "en": "What's the PID of the process eating the CPU?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "202"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: o gerador-relatorio com --loop, quase 100% de CPU.",
+      "en": "Yes: gerador-relatorio with --loop, almost 100% CPU."
+     }
+    },
+    {
+     "texto": {
+      "pt": "96"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "96 é a porcentagem de CPU, não o PID. O PID é a primeira coluna.",
+      "en": "96 is the CPU percentage, not the PID. The PID is the first column."
+     }
+    },
+    {
+     "texto": {
+      "pt": "303"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O servidor-web usa só 1% e é do root. Não é ele.",
+      "en": "servidor-web uses just 1% and belongs to root. Not it."
+     }
+    },
+    {
+     "texto": {
+      "pt": "101"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O monitor-sala usa 2%. Está tranquilo.",
+      "en": "monitor-sala uses 2%. It's fine."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Não é seu",
+    "en": "Not yours"
+   },
+   "pedido": {
+    "pt": "Antes de encerrar o culpado, uma curiosidade: o que acontece se você tentar encerrar um processo que é do root?",
+    "en": "Before stopping the culprit, a curiosity: what happens if you try to stop a process owned by root?"
+   },
+   "comando": "kill 303",
+   "pergunta": {
+    "pt": "Você é raven. O que acontece com `kill 303`?",
+    "en": "You're raven. What happens with `kill 303`?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "O terminal pede a senha do root",
+      "en": "The terminal asks for root's password"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Nada aparece, mas ele é encerrado",
+      "en": "Nothing shows, but it's stopped"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "O terminal recusa: Operation not permitted",
+      "en": "The terminal refuses: Operation not permitted"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "O servidor-web é encerrado",
+      "en": "servidor-web is stopped"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "Processos têm dono. Um usuário comum não encerra o que é do root ou de outra pessoa; só o administrador (com sudo) poderia, e só se soubesse o que está fazendo.",
+    "en": "Processes have owners. A regular user can't stop what belongs to root or someone else; only the administrator (with sudo) could, and only knowing what they're doing."
+   },
+   "painel": [
+    "processos"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Do jeito educado",
+    "en": "The polite way"
+   },
+   "pedido": {
+    "pt": "Agora sim: encerre o gerador-relatorio (PID 202) com o pedido educado, sem -9.",
+    "en": "Now then: stop gerador-relatorio (PID 202) with the polite request, no -9."
+   },
+   "objetivos": [
+    {
+     "tipo": "mortoCom",
+     "pid": 202,
+     "sinal": 15,
+     "texto": {
+      "pt": "202 encerrado com o sinal TERM (kill sem -9)",
+      "en": "202 stopped with the TERM signal (kill without -9)"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`kill` seguido do PID. Sem número de sinal, ele manda o TERM.",
+     "en": "`kill` followed by the PID. With no signal number, it sends TERM."
+    }
+   ],
+   "solucao": [
+    "kill 202"
+   ],
+   "painel": [
+    "processos"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O teimoso",
+    "en": "The stubborn one"
+   },
+   "pedido": {
+    "pt": "O backup-antigo (PID 404) também precisa sair. Tente primeiro o pedido educado; se ele ignorar, aí sim use a força.",
+    "en": "backup-antigo (PID 404) has to go too. Try the polite request first; if it ignores you, then use force."
+   },
+   "objetivos": [
+    {
+     "tipo": "historicoTem",
+     "re": "^kill\\s+(-15\\s+|-TERM\\s+)?404\\s*$",
+     "texto": {
+      "pt": "Tentar primeiro `kill 404`",
+      "en": "Try `kill 404` first"
+     }
+    },
+    {
+     "tipo": "processoFora",
+     "pid": 404,
+     "texto": {
+      "pt": "404 fora da lista de processos",
+      "en": "404 off the process list"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Rode `kill 404` e leia a resposta: ele ignorou o pedido?",
+     "en": "Run `kill 404` and read the reply: did it ignore the request?"
+    },
+    {
+     "pt": "Quando o TERM não basta, o -9 manda o KILL: `kill -9 404`.",
+     "en": "When TERM isn't enough, -9 sends KILL: `kill -9 404`."
+    }
+   ],
+   "solucao": [
+    "kill 404",
+    "kill -9 404"
+   ],
+   "painel": [
+    "processos"
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "A máquina da Patch",
+   "en": "Patch's machine"
+  },
+  "cenario": {
+   "processos": [
+    {
+     "pid": 510,
+     "usuario": "raven",
+     "cpu": 3,
+     "mem": 2,
+     "cmd": "editor"
+    },
+    {
+     "pid": 620,
+     "usuario": "raven",
+     "cpu": 99,
+     "mem": 12,
+     "cmd": "conversor-video --sem-fim",
+     "ignoraTerm": true
+    },
+    {
+     "pid": 730,
+     "usuario": "patch",
+     "cpu": 5,
+     "mem": 4,
+     "cmd": "sincronizador"
+    }
+   ]
+  },
+  "pedido": {
+   "pt": "A máquina compartilhada está lenta. Encontre o processo seu que trava a CPU e encerre: primeiro com o pedido educado, depois à força se precisar. Não mexa no que é da Patch nem no seu editor.",
+   "en": "The shared machine is slow. Find your process that's hogging the CPU and stop it: first with the polite request, then by force if needed. Don't touch Patch's process or your editor."
+  },
+  "objetivos": [
+   {
+    "tipo": "historicoTem",
+    "re": "^kill\\s+(-15\\s+|-TERM\\s+)?620\\s*$",
+    "texto": {
+     "pt": "Tentar o pedido educado primeiro",
+     "en": "Try the polite request first"
+    }
+   },
+   {
+    "tipo": "processoFora",
+    "pid": 620,
+    "texto": {
+     "pt": "O processo faminto encerrado",
+     "en": "The hungry process stopped"
+    }
+   },
+   {
+    "tipo": "processoVivo",
+    "pid": 730,
+    "texto": {
+     "pt": "O sincronizador da Patch continua rodando",
+     "en": "Patch's sincronizador still running"
+    }
+   },
+   {
+    "tipo": "processoVivo",
+    "pid": 510,
+    "texto": {
+     "pt": "O seu editor continua aberto",
+     "en": "Your editor still open"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "`top` mostra quem gasta mais.",
+    "en": "`top` shows who uses the most."
+   }
+  ],
+  "solucao": [
+   "top",
+   "kill 620",
+   "kill -9 620"
+  ],
+  "painel": [
+   "processos"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "processo e PID",
+   "def": {
+    "pt": "Um programa rodando, com um número de identificação.",
+    "en": "A running program, with an identification number."
+   }
+  },
+  {
+   "termo": "ps / top",
+   "def": {
+    "pt": "Listam os processos; o top ordena por uso de CPU.",
+    "en": "List processes; top sorts by CPU use."
+   }
+  },
+  {
+   "termo": "kill PID",
+   "def": {
+    "pt": "Pede para encerrar (sinal TERM): o processo pode salvar e sair.",
+    "en": "Asks it to stop (TERM signal): the process can save and exit."
+   }
+  },
+  {
+   "termo": "kill -9 PID",
+   "def": {
+    "pt": "Encerra à força (sinal KILL). Último recurso.",
+    "en": "Forces it to stop (KILL signal). Last resort."
+   }
+  },
+  {
+   "termo": "dono",
+   "def": {
+    "pt": "Cada processo é de um usuário; você só encerra os seus.",
+    "en": "Each process belongs to a user; you only stop your own."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "A CPU respirou. E você aprendeu a pedir com educação antes de usar a força.",
+  "en": "The CPU can breathe. And you learned to ask politely before using force."
+ }
+}
