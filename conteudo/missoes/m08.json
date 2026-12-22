@@ -1,0 +1,431 @@
+{
+ "id": "m08",
+ "mundo": 8,
+ "quem": "relay",
+ "seo": {
+  "slug": "release-deploy-rollback",
+  "titulo": {
+   "pt": "Release, deploy e rollback: versões com git tag",
+   "en": "Release, deploy and rollback: versions with git tag"
+  },
+  "descricao": {
+   "pt": "Marque versões com git tag, entregue com segurança, confira a saúde do serviço e volte para a versão anterior com rollback quando algo falhar.",
+   "en": "Mark versions with git tag, deliver safely, check the service's health and roll back to the previous version when something fails."
+  }
+ },
+ "titulo": {
+  "pt": "A versão que falhou",
+  "en": "The version that failed"
+ },
+ "abertura": {
+  "pt": "O painel do centro está na versão v1.0, estável. A equipe terminou uma página nova e quer entregar.\n\nEntregar é fácil. O que separa um operador tranquilo de um desesperado é saber voltar quando dá errado.",
+  "en": "The centre's dashboard is on version v1.0, stable. The team finished a new page and wants to deliver.\n\nDelivering is easy. What separates a calm operator from a desperate one is knowing how to go back when it goes wrong."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Uma versão (release) é um commit aprovado com um nome fixo, a tag: `git tag v1.1`. O nome segue um padrão: v1.1 é uma melhoria da v1.0; v2.0 seria uma mudança grande.\n\nEntregar (deploy) é pôr uma versão no ar. Depois de entregar, sempre se confere a saúde do serviço (no laboratório, o comando `status`).\n\nSe a versão nova falhar, a primeira coisa é voltar para a última que funcionava (rollback) e só depois investigar com calma. Como cada versão tem tag, voltar é exato e rápido.",
+   "en": "A release is an approved commit with a fixed name, the tag: `git tag v1.1`. The name follows a pattern: v1.1 is an improvement on v1.0; v2.0 would be a big change.\n\nDelivering (deploy) puts a version live. After delivering, you always check the service's health (in the lab, the `status` command).\n\nIf the new version fails, the first thing is to go back to the last one that worked (rollback) and only then investigate calmly. Since each version has a tag, going back is exact and fast."
+  },
+  "exemplo": {
+   "pt": "$ git tag v1.1\n$ deploy v1.1\nv1.1 is live\n$ status\nhealth check: FAIL\n$ rollback v1.0\nv1.0 is live again",
+   "en": "$ git tag v1.1\n$ deploy v1.1\nv1.1 is live\n$ status\nhealth check: FAIL\n$ rollback v1.0\nv1.0 is live again"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "A versão nova está no ar e falhando. Qual é o primeiro passo?",
+    "en": "The new version is live and failing. What's the first step?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Achar o erro no código antes de qualquer coisa",
+      "en": "Find the bug in the code before anything else"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Enquanto você procura, as pessoas ficam sem serviço. Volte primeiro.",
+      "en": "While you search, people are left without service. Roll back first."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Apagar a versão nova do histórico",
+      "en": "Delete the new version from history"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O histórico ajuda a entender a falha. Não apague: volte.",
+      "en": "History helps you understand the failure. Don't delete: roll back."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Entregar de novo a mesma versão",
+      "en": "Deliver the same version again"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "A mesma versão vai falhar do mesmo jeito.",
+      "en": "The same version will fail the same way."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Voltar para a última versão que funcionava",
+      "en": "Roll back to the last version that worked"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: primeiro o serviço volta a funcionar; a investigação vem depois.",
+      "en": "Yes: first the service works again; the investigation comes after."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "cwd": "painel",
+  "arquivos": {
+   "painel/index.html": "<h1>Painel do centro</h1>\n"
+  },
+  "servico": {
+   "nome": "painel",
+   "quebradas": {
+    "v1.1": "erro 500 na página nova"
+   }
+  },
+  "preparar": [
+   "cd painel",
+   "git init",
+   "git add .",
+   "git commit -m \"versão estável\"",
+   "git tag v1.0",
+   "deploy v1.0",
+   "echo '<p>gráficos novos</p>' >> index.html",
+   "git commit -am \"página nova\""
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "Por que uma tag?",
+    "en": "Why a tag?"
+   },
+   "pedido": {
+    "pt": "Antes de entregar, uma pergunta de método.",
+    "en": "Before delivering, a question of method."
+   },
+   "pergunta": {
+    "pt": "Por que marcar o commit com uma tag (v1.1) antes de entregar?",
+    "en": "Why mark the commit with a tag (v1.1) before delivering?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Para criar uma cópia de segurança na internet",
+      "en": "To create a backup on the internet"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "A tag é local, um nome para um commit.",
+      "en": "A tag is local, a name for a commit."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Para ter um nome fixo para aquela versão: dá para entregar, comparar e voltar exatamente para ela",
+      "en": "To have a fixed name for that version: you can deliver, compare and go back to exactly it"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. A tag não anda como a branch: fica presa naquele commit.",
+      "en": "Yes. A tag doesn't move like a branch: it stays pinned to that commit."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Porque o Git não deixa entregar sem tag",
+      "en": "Because Git won't deliver without a tag"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O Git não entrega nada; a tag é uma boa prática que torna a entrega rastreável.",
+      "en": "Git doesn't deliver anything; the tag is a good practice that makes delivery traceable."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Para deixar o código mais rápido",
+      "en": "To make the code faster"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "A tag é só um nome; não muda o código.",
+      "en": "A tag is just a name; it doesn't change the code."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Entregar a v1.1",
+    "en": "Deliver v1.1"
+   },
+   "pedido": {
+    "pt": "Marque o commit atual como v1.1 e entregue.",
+    "en": "Tag the current commit as v1.1 and deliver it."
+   },
+   "objetivos": [
+    {
+     "tipo": "tag",
+     "nome": "v1.1",
+     "texto": {
+      "pt": "Tag v1.1 criada",
+      "en": "Tag v1.1 created"
+     }
+    },
+    {
+     "tipo": "versao",
+     "versao": "v1.1",
+     "texto": {
+      "pt": "v1.1 no ar",
+      "en": "v1.1 live"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git tag v1.1` marca o commit em que você está.",
+     "en": "`git tag v1.1` marks the commit you're on."
+    },
+    {
+     "pt": "Depois `deploy v1.1`.",
+     "en": "Then `deploy v1.1`."
+    }
+   ],
+   "solucao": [
+    "git tag v1.1",
+    "deploy v1.1"
+   ],
+   "painel": [
+    "git",
+    "servico"
+   ]
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Conferir a saúde",
+    "en": "Check the health"
+   },
+   "pedido": {
+    "pt": "Entregou. As mensagens de pessoas reclamando já estão chegando. Vamos conferir.",
+    "en": "Delivered. Messages from people complaining are already arriving. Let's check."
+   },
+   "comando": "status",
+   "pergunta": {
+    "pt": "O que a checagem de saúde vai dizer?",
+    "en": "What will the health check say?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Que a v1.0 está no ar",
+      "en": "That v1.0 is live"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "FAIL: a página nova está com erro",
+      "en": "FAIL: the new page has an error"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "OK: tudo saudável",
+      "en": "OK: all healthy"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Que o serviço não foi entregue",
+      "en": "That the service wasn't delivered"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "A v1.1 está no ar, mas a checagem de saúde falhou. Hora do rollback.",
+    "en": "v1.1 is live, but the health check failed. Time to roll back."
+   },
+   "painel": [
+    "servico"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Voltar",
+    "en": "Go back"
+   },
+   "pedido": {
+    "pt": "Volte para a versão que funcionava e confirme que o serviço ficou saudável.",
+    "en": "Go back to the version that worked and confirm the service is healthy."
+   },
+   "objetivos": [
+    {
+     "tipo": "versao",
+     "versao": "v1.0",
+     "texto": {
+      "pt": "v1.0 no ar de novo",
+      "en": "v1.0 live again"
+     }
+    },
+    {
+     "tipo": "saudavel",
+     "texto": {
+      "pt": "Serviço saudável",
+      "en": "Service healthy"
+     }
+    },
+    {
+     "tipo": "historicoTem",
+     "re": "^status",
+     "texto": {
+      "pt": "Conferir com `status`",
+      "en": "Check with `status`"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`rollback` seguido da tag que funcionava.",
+     "en": "`rollback` followed by the tag that worked."
+    }
+   ],
+   "solucao": [
+    "rollback v1.0",
+    "status"
+   ],
+   "painel": [
+    "git",
+    "servico"
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "A loja fora do ar",
+   "en": "The shop is down"
+  },
+  "cenario": {
+   "cwd": "loja",
+   "arquivos": {
+    "loja/index.html": "<h1>Loja</h1>\n"
+   },
+   "servico": {
+    "nome": "loja",
+    "quebradas": {
+     "v2.1": "tempo esgotado no pagamento"
+    }
+   },
+   "preparar": [
+    "cd loja",
+    "git init",
+    "git add .",
+    "git commit -m \"versão estável\"",
+    "git tag v2.0",
+    "deploy v2.0",
+    "echo '<p>pagamento novo</p>' >> index.html",
+    "git commit -am \"página nova\"",
+    "git tag v2.1",
+    "deploy v2.1"
+   ]
+  },
+  "pedido": {
+   "pt": "A loja está com problema desde a entrega de hoje. Descubra que versão está no ar, volte para a anterior e confirme que ficou saudável.",
+   "en": "The shop has had a problem since today's delivery. Find out which version is live, roll back to the previous one and confirm it's healthy."
+  },
+  "objetivos": [
+   {
+    "tipo": "versao",
+    "versao": "v2.0",
+    "texto": {
+     "pt": "A versão anterior no ar",
+     "en": "The previous version live"
+    }
+   },
+   {
+    "tipo": "voltou",
+    "texto": {
+     "pt": "Feito com rollback",
+     "en": "Done with rollback"
+    }
+   },
+   {
+    "tipo": "saudavel",
+    "texto": {
+     "pt": "Serviço saudável",
+     "en": "Service healthy"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "`status` mostra a versão no ar; `git log --oneline` ou `git tag` mostram as tags.",
+    "en": "`status` shows the live version; `git log --oneline` or `git tag` show the tags."
+   }
+  ],
+  "errosEsperados": true,
+  "solucao": [
+   "status",
+   "git tag",
+   "rollback v2.0",
+   "status"
+  ],
+  "painel": [
+   "git",
+   "servico"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "git tag v1.1",
+   "def": {
+    "pt": "Dá um nome fixo de versão ao commit atual.",
+    "en": "Gives the current commit a fixed version name."
+   }
+  },
+  {
+   "termo": "deploy",
+   "def": {
+    "pt": "Põe uma versão no ar.",
+    "en": "Puts a version live."
+   }
+  },
+  {
+   "termo": "status (health check)",
+   "def": {
+    "pt": "Confere se o serviço está saudável depois da entrega.",
+    "en": "Checks the service is healthy after delivery."
+   }
+  },
+  {
+   "termo": "rollback",
+   "def": {
+    "pt": "Volta para uma versão anterior. Primeiro volta, depois investiga.",
+    "en": "Goes back to an earlier version. Roll back first, investigate later."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "Falhou, voltou, ninguém se desesperou. Isso é operar com segurança.",
+  "en": "It failed, we rolled back, nobody panicked. That's operating safely."
+ }
+}

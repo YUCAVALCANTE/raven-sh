@@ -3,7 +3,7 @@
 Saídas:
 - img/raven.svg     corvo completo, cores fixas (README, imagem de compartilhamento)
 - img/favicon.svg   cabeça do corvo sobre grafite
-- index.html        versão embutida entre <!--CORVO--> e <!--/CORVO-->, que herda as
+- ementa/index.html versão embutida entre <!--CORVO--> e <!--/CORVO-->, que herda as
                     cores do tema e é animada pelo CSS (traço que se desenha, olho que pisca)
 
 Uso: python3 ferramentas/gerar_corvo.py
@@ -79,7 +79,7 @@ def main():
 
     embutido = corvo("var(--fosforo)", "var(--papel)", "var(--ambar)", "var(--corvo-corpo)", animado=True)
     svg = f'<svg class="corvo" viewBox="{VIEWBOX}" aria-hidden="true" focusable="false">{FILTRO}{embutido}</svg>'
-    pagina = RAIZ / "index.html"
+    pagina = RAIZ / "ementa" / "index.html"
     html = pagina.read_text(encoding="utf-8")
     ini, fim = "<!--CORVO-->", "<!--/CORVO-->"
     a, b = html.index(ini) + len(ini), html.index(fim)

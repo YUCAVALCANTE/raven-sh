@@ -1,0 +1,487 @@
+{
+ "id": "m11",
+ "mundo": 11,
+ "quem": "raven",
+ "final": true,
+ "seo": {
+  "slug": "projeto-final-devops",
+  "titulo": {
+   "pt": "Projeto final de DevOps: do merge ao serviço no ar",
+   "en": "DevOps final project: from merge to a live service"
+  },
+  "descricao": {
+   "pt": "Junte tudo: integre uma correção com Git, passe na esteira de testes, marque a versão, entregue, confira a saúde e automatize a verificação com um script.",
+   "en": "Put it all together: merge a fix with Git, pass the test pipeline, tag the version, deliver, check the health and automate the check with a script."
+  }
+ },
+ "titulo": {
+  "pt": "Um serviço pronto para operar",
+  "en": "A service ready to operate"
+ },
+ "abertura": {
+  "pt": "Os dez consoles estão ONLINE. Falta o coração do centro: o Farol, o serviço que avisa a todo mundo se algo está errado.\n\nPatch trouxe uma correção, Relay está pronto para entregar, e eu quero que você cuide de tudo, do começo ao fim.",
+  "en": "All ten consoles are ONLINE. The centre's heart is missing: Farol, the service that warns everyone when something is wrong.\n\nPatch brought a fix, Relay is ready to deliver, and I want you to handle everything, start to finish."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Uma entrega segura junta tudo o que você viu: a correção chega numa branch e é juntada na main; a esteira roda os testes antes de entregar; a versão ganha uma tag; a entrega é conferida com uma checagem de saúde; e, se algo falhar, existe o caminho de volta.\n\nO que se repete vira script, para ninguém esquecer um passo.",
+   "en": "A safe delivery puts together everything you've seen: the fix arrives on a branch and is merged into main; the pipeline runs the tests before delivering; the version gets a tag; the delivery is checked with a health check; and, if something fails, there's a way back.\n\nWhat repeats becomes a script, so nobody forgets a step."
+  },
+  "exemplo": {
+   "pt": "$ git merge correcao\n$ ci run\npipeline passed\n$ git tag v1.0\n$ deploy v1.0\n$ status\nhealth check: OK",
+   "en": "$ git merge correcao\n$ ci run\npipeline passed\n$ git tag v1.0\n$ deploy v1.0\n$ status\nhealth check: OK"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "Qual destas sequências é uma entrega segura?",
+    "en": "Which of these sequences is a safe delivery?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "entregar → testar → juntar",
+      "en": "deliver → test → merge"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Testar depois de entregar é tarde demais.",
+      "en": "Testing after delivering is too late."
+     }
+    },
+    {
+     "texto": {
+      "pt": "juntar → entregar, sem testes para ganhar tempo",
+      "en": "merge → deliver, skipping tests to save time"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O tempo “ganho” volta em dobro quando quebra.",
+      "en": "The time “saved” comes back double when it breaks."
+     }
+    },
+    {
+     "texto": {
+      "pt": "marcar versão → apagar a anterior → entregar",
+      "en": "tag version → delete the previous one → deliver"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Sem a anterior, não há para onde voltar.",
+      "en": "Without the previous one, there's nowhere to go back to."
+     }
+    },
+    {
+     "texto": {
+      "pt": "juntar → testar → marcar versão → entregar → conferir saúde",
+      "en": "merge → test → tag version → deliver → check health"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. Cada passo protege o seguinte.",
+      "en": "Yes. Each step protects the next."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "cwd": "farol",
+  "arquivos": {
+   "farol/config.txt": "porta=8O\nalerta=sim\n",
+   "farol/esteira.yml": "etapas:\n  - buscar\n  - instalar\n  - testar\n  - empacotar\n  - entregar\n"
+  },
+  "testes": [
+   {
+    "nome": "porta válida",
+    "arquivo": "config.txt",
+    "regex": "^porta=(80|443|8080)$"
+   },
+   {
+    "nome": "alerta ligado",
+    "arquivo": "config.txt",
+    "regex": "^alerta=sim$"
+   }
+  ],
+  "servico": {
+   "nome": "farol",
+   "quebradas": {}
+  },
+  "preparar": [
+   "cd farol",
+   "git init",
+   "git add .",
+   "git commit -m \"farol: primeira versão\"",
+   "git switch -c correcao",
+   "echo 'porta=8080' > config.txt",
+   "echo 'alerta=sim' >> config.txt",
+   "git commit -am \"corrige a porta\"",
+   "git switch main"
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "quem": "patch",
+   "titulo": {
+    "pt": "Juntar a correção",
+    "en": "Merge the fix"
+   },
+   "pedido": {
+    "pt": "Achei um erro de digitação na porta (8O com a letra O!) e corrigi na branch correcao. Junte na main.",
+    "en": "I found a typo in the port (8O with the letter O!) and fixed it on the correcao branch. Merge it into main."
+   },
+   "objetivos": [
+    {
+     "tipo": "naBranch",
+     "nome": "main",
+     "texto": {
+      "pt": "Estar na main",
+      "en": "Be on main"
+     }
+    },
+    {
+     "tipo": "mergeFeito",
+     "branch": "correcao",
+     "texto": {
+      "pt": "A correcao juntada na main",
+      "en": "correcao merged into main"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git log --oneline --all` mostra as duas branches. Você já está na main.",
+     "en": "`git log --oneline --all` shows both branches. You're already on main."
+    }
+   ],
+   "solucao": [
+    "git merge correcao"
+   ],
+   "painel": [
+    "git"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "quem": "relay",
+   "titulo": {
+    "pt": "Passar na esteira",
+    "en": "Pass the pipeline"
+   },
+   "pedido": {
+    "pt": "Antes de qualquer entrega, a esteira inteira precisa passar.",
+    "en": "Before any delivery, the whole pipeline has to pass."
+   },
+   "objetivos": [
+    {
+     "tipo": "esteiraVerde",
+     "texto": {
+      "pt": "Esteira verde, testando e entregando",
+      "en": "Green pipeline, testing and delivering"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`ci run`.",
+     "en": "`ci run`."
+    }
+   ],
+   "solucao": [
+    "ci run"
+   ],
+   "painel": [
+    "git",
+    "servico"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "quem": "relay",
+   "titulo": {
+    "pt": "Versão e entrega",
+    "en": "Version and delivery"
+   },
+   "pedido": {
+    "pt": "Marque este commit como v1.0, entregue e confira a saúde.",
+    "en": "Tag this commit as v1.0, deliver it and check the health."
+   },
+   "objetivos": [
+    {
+     "tipo": "tag",
+     "nome": "v1.0",
+     "texto": {
+      "pt": "Tag v1.0",
+      "en": "Tag v1.0"
+     }
+    },
+    {
+     "tipo": "versao",
+     "versao": "v1.0",
+     "texto": {
+      "pt": "v1.0 no ar",
+      "en": "v1.0 live"
+     }
+    },
+    {
+     "tipo": "historicoTem",
+     "re": "^status",
+     "texto": {
+      "pt": "Saúde conferida com `status`",
+      "en": "Health checked with `status`"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Três comandos: tag, deploy, status.",
+     "en": "Three commands: tag, deploy, status."
+    }
+   ],
+   "solucao": [
+    "git tag v1.0",
+    "deploy v1.0",
+    "status"
+   ],
+   "painel": [
+    "git",
+    "servico"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "A ronda automática",
+    "en": "The automatic round"
+   },
+   "pedido": {
+    "pt": "Por fim, a rotina: crie o script verificar.sh que roda o `status`, torne-o executável e rode.",
+    "en": "Finally, the routine: create the verificar.sh script that runs `status`, make it executable and run it."
+   },
+   "objetivos": [
+    {
+     "tipo": "conteudo",
+     "caminho": "farol/verificar.sh",
+     "re": "^status",
+     "texto": {
+      "pt": "verificar.sh com o comando status",
+      "en": "verificar.sh with the status command"
+     }
+    },
+    {
+     "tipo": "modoBits",
+     "caminho": "farol/verificar.sh",
+     "padrao": "??x??????",
+     "texto": {
+      "pt": "verificar.sh executável",
+      "en": "verificar.sh executable"
+     }
+    },
+    {
+     "tipo": "historicoTem",
+     "re": "^\\./verificar\\.sh",
+     "texto": {
+      "pt": "Rodar `./verificar.sh`",
+      "en": "Run `./verificar.sh`"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`nano verificar.sh`: primeira linha `#!/bin/sh`, segunda `status`.",
+     "en": "`nano verificar.sh`: first line `#!/bin/sh`, second `status`."
+    },
+    {
+     "pt": "Depois `chmod +x verificar.sh` e `./verificar.sh`.",
+     "en": "Then `chmod +x verificar.sh` and `./verificar.sh`."
+    }
+   ],
+   "comentario": {
+    "pt": "sem editor: criando o script com echo",
+    "en": "without the editor: creating the script with echo"
+   },
+   "solucao": [
+    "echo '#!/bin/sh' > verificar.sh",
+    "echo 'status' >> verificar.sh",
+    "chmod +x verificar.sh",
+    "./verificar.sh"
+   ],
+   "painel": [
+    "permissoes",
+    "servico"
+   ]
+  },
+  {
+   "tipo": "ordenar",
+   "titulo": {
+    "pt": "O roteiro",
+    "en": "The runbook"
+   },
+   "pedido": {
+    "pt": "Para o manual do centro: escreva o roteiro de uma entrega segura, na ordem.",
+    "en": "For the centre's manual: write the runbook of a safe delivery, in order."
+   },
+   "pergunta": {
+    "pt": "Ponha os passos em ordem.",
+    "en": "Put the steps in order."
+   },
+   "itens": [
+    {
+     "pt": "juntar a correção revisada na main",
+     "en": "merge the reviewed fix into main"
+    },
+    {
+     "pt": "rodar a esteira com os testes",
+     "en": "run the pipeline with the tests"
+    },
+    {
+     "pt": "marcar a versão com uma tag",
+     "en": "tag the version"
+    },
+    {
+     "pt": "entregar a versão",
+     "en": "deliver the version"
+    },
+    {
+     "pt": "conferir a saúde (e voltar com rollback se falhar)",
+     "en": "check the health (and roll back if it fails)"
+    }
+   ],
+   "dica": {
+    "pt": "Pense no que cada passo precisa do anterior: não dá para marcar o que não foi juntado, nem conferir o que não foi entregue.",
+    "en": "Think about what each step needs from the previous one: you can't tag what wasn't merged, nor check what wasn't delivered."
+   },
+   "fb": {
+    "pt": "Esse é o roteiro do centro. Você acabou de fazer cada passo dele.",
+    "en": "That's the centre's runbook. You just did every step of it."
+   }
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "O mural",
+   "en": "The noticeboard"
+  },
+  "cenario": {
+   "cwd": "mural",
+   "arquivos": {
+    "mural/config.txt": "titulo=\ncor=verde\n",
+    "mural/esteira.yml": "etapas:\n  - buscar\n  - testar\n  - entregar\n"
+   },
+   "testes": [
+    {
+     "nome": "título preenchido",
+     "arquivo": "config.txt",
+     "regex": "^titulo=\\S+"
+    }
+   ],
+   "servico": {
+    "nome": "mural",
+    "quebradas": {}
+   },
+   "preparar": [
+    "cd mural",
+    "git init",
+    "git add .",
+    "git commit -m \"mural\""
+   ]
+  },
+  "pedido": {
+   "pt": "Do zero, sem roteiro: a equipe do mural quer a v2.0 no ar, mas os testes estão falhando porque o título está vazio. Corrija, registre num commit, passe na esteira, marque v2.0, entregue e confira a saúde.",
+   "en": "From scratch, no runbook: the noticeboard team wants v2.0 live, but the tests are failing because the title is empty. Fix it, record it in a commit, pass the pipeline, tag v2.0, deliver and check the health."
+  },
+  "objetivos": [
+   {
+    "tipo": "commitTem",
+    "arquivo": "config.txt",
+    "re": "^titulo=\\S+",
+    "texto": {
+     "pt": "Um commit com o título preenchido",
+     "en": "A commit with the title filled in"
+    }
+   },
+   {
+    "tipo": "esteiraVerde",
+    "texto": {
+     "pt": "Esteira verde",
+     "en": "Green pipeline"
+    }
+   },
+   {
+    "tipo": "tag",
+    "nome": "v2.0",
+    "texto": {
+     "pt": "Tag v2.0",
+     "en": "Tag v2.0"
+    }
+   },
+   {
+    "tipo": "versao",
+    "versao": "v2.0",
+    "texto": {
+     "pt": "v2.0 no ar",
+     "en": "v2.0 live"
+    }
+   },
+   {
+    "tipo": "historicoTem",
+    "re": "^status",
+    "texto": {
+     "pt": "Saúde conferida",
+     "en": "Health checked"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Comece por `ci test` para ver o que falha.",
+    "en": "Start with `ci test` to see what fails."
+   }
+  ],
+  "comentario": {
+   "pt": "sem editor: reescrevendo o arquivo com echo",
+   "en": "without the editor: rewriting the file with echo"
+  },
+  "solucao": [
+   "echo 'titulo=Mural do centro' > config.txt",
+   "echo 'cor=verde' >> config.txt",
+   "git commit -am \"título do mural\"",
+   "ci run",
+   "git tag v2.0",
+   "deploy v2.0",
+   "status"
+  ],
+  "painel": [
+   "git",
+   "servico"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "entrega segura",
+   "def": {
+    "pt": "juntar → testar → marcar versão → entregar → conferir saúde.",
+    "en": "merge → test → tag → deliver → check health."
+   }
+  },
+  {
+   "termo": "roteiro (runbook)",
+   "def": {
+    "pt": "Os passos escritos, para ninguém depender da memória.",
+    "en": "The steps written down, so nobody relies on memory."
+   }
+  },
+  {
+   "termo": "automatizar",
+   "def": {
+    "pt": "O que se repete vira script.",
+    "en": "What repeats becomes a script."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "O Farol está aceso. O centro inteiro voltou a operar, e foi você quem religou cada console. Obrigada.",
+  "en": "Farol is lit. The whole centre is operating again, and you brought every console back. Thank you."
+ }
+}

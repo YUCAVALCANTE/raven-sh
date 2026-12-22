@@ -1,0 +1,751 @@
+{
+ "mundos": [
+  {
+   "mundo": 1,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "Qual comando mostra em que pasta você está?",
+      "en": "Which command shows which folder you're in?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "`whoami`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`pwd`"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "`ls`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`cd`"
+       },
+       "ok": false
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "Em /home/raven/a, o que `cd ..` faz?",
+      "en": "In /home/raven/a, what does `cd ..` do?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Lista a pasta de cima",
+        "en": "Lists the folder above"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Vai para /home/raven",
+        "en": "Goes to /home/raven"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Vai para a raiz /",
+        "en": "Goes to the root /"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Apaga a pasta a",
+        "en": "Deletes folder a"
+       },
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mundo": 2,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "Qual comando renomeia velho.txt para novo.txt?",
+      "en": "Which command renames velho.txt to novo.txt?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "`cp velho.txt novo.txt`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`rename velho.txt`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`rm velho.txt novo.txt`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`mv velho.txt novo.txt`"
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "O que `chmod 600 segredo.txt` deixa?",
+      "en": "What does `chmod 600 segredo.txt` leave?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Só o dono lê e escreve",
+        "en": "Only the owner reads and writes"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Todo mundo lê",
+        "en": "Everyone reads"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Ninguém lê, nem o dono",
+        "en": "Nobody reads, not even the owner"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "O arquivo vira executável",
+        "en": "The file becomes executable"
+       },
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mundo": 3,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "Qual a diferença entre `kill 42` e `kill -9 42`?",
+      "en": "What's the difference between `kill 42` and `kill -9 42`?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "O -9 pausa",
+        "en": "-9 pauses"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "O -9 encerra 9 processos",
+        "en": "-9 stops 9 processes"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "O primeiro pede para encerrar; o -9 força",
+        "en": "The first asks it to stop; -9 forces it"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Nenhuma",
+        "en": "None"
+       },
+       "ok": false
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "Qual comando ordena os processos por uso de CPU?",
+      "en": "Which command sorts processes by CPU use?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "`pwd`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`cat`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`top`"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "`ls -l`"
+       },
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mundo": 4,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "Rodar `./rotina.sh` dá Permission denied. O que falta?",
+      "en": "Running `./rotina.sh` gives Permission denied. What's missing?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "`chmod +x rotina.sh`"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "`sudo rm rotina.sh`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`cd rotina.sh`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`mkdir rotina.sh`"
+       },
+       "ok": false
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "Em `./copia.sh foto.png`, o que vale `$1`?",
+      "en": "In `./copia.sh foto.png`, what is `$1`?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "./copia.sh"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "1"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "vazio",
+        "en": "empty"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "foto.png"
+       },
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mundo": 5,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "Você mudou a.txt e b.txt e fez `git add a.txt`. O que vai no commit?",
+      "en": "You changed a.txt and b.txt and ran `git add a.txt`. What goes in the commit?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "A pasta inteira",
+        "en": "The whole folder"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Só o a.txt",
+        "en": "Only a.txt"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Os dois",
+        "en": "Both"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Nenhum",
+        "en": "Neither"
+       },
+       "ok": false
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "Qual comando mostra as linhas que mudaram e ainda não foram preparadas?",
+      "en": "Which command shows the changed lines not yet staged?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "`git tag`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`git diff`"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "`git log`"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "`git init`"
+       },
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mundo": 6,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "O que é uma branch no Git?",
+      "en": "What is a branch in Git?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Uma cópia da pasta",
+        "en": "A copy of the folder"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Um backup na nuvem",
+        "en": "A cloud backup"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Um tipo de arquivo",
+        "en": "A file type"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Um rótulo que aponta para um commit",
+        "en": "A label pointing at a commit"
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "Depois de um conflito, o que fazer com as marcas `<<<<<<<` e `>>>>>>>`?",
+      "en": "After a conflict, what do you do with the `<<<<<<<` and `>>>>>>>` markers?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Escolher o texto final e apagar as marcas antes do commit",
+        "en": "Pick the final text and delete the markers before committing"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Deixar: o Git apaga sozinho",
+        "en": "Leave them: Git deletes them"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Apagar o arquivo",
+        "en": "Delete the file"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Fazer commit com elas",
+        "en": "Commit them"
+       },
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mundo": 7,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "Numa esteira de CI, testar vem…",
+      "en": "In a CI pipeline, testing comes…"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Só se alguém pedir",
+        "en": "Only if someone asks"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "No fim do mês",
+        "en": "At the end of the month"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Antes de entregar",
+        "en": "Before delivering"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Depois de entregar",
+        "en": "After delivering"
+       },
+       "ok": false
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "A etapa testar falhou. O que acontece com as etapas seguintes?",
+      "en": "The test step failed. What happens to the following steps?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Rodam pela metade",
+        "en": "Half of them run"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Rodam duas vezes",
+        "en": "They run twice"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Não rodam",
+        "en": "They don't run"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Rodam com aviso",
+        "en": "They run with a warning"
+       },
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mundo": 8,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "A versão nova está falhando no ar. Qual o primeiro passo?",
+      "en": "The new version is failing live. What's the first step?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Voltar para a anterior (rollback)",
+        "en": "Roll back to the previous one"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Procurar o erro no código",
+        "en": "Search for the bug in the code"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Apagar o histórico",
+        "en": "Delete the history"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Entregar de novo",
+        "en": "Deliver again"
+       },
+       "ok": false
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "Para que serve `git tag v1.2`?",
+      "en": "What is `git tag v1.2` for?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Criar uma branch",
+        "en": "Create a branch"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Enviar para a internet",
+        "en": "Send to the internet"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Apagar a v1.1",
+        "en": "Delete v1.1"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Dar um nome fixo de versão a um commit",
+        "en": "Give a commit a fixed version name"
+       },
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mundo": 9,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "Imagem e container: qual a diferença?",
+      "en": "Image and container: what's the difference?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "A imagem é uma figura",
+        "en": "The image is a picture"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "A imagem é o pacote; o container é ela rodando",
+        "en": "The image is the package; the container is it running"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "São iguais",
+        "en": "They're the same"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "O container é o Dockerfile",
+        "en": "The container is the Dockerfile"
+       },
+       "ok": false
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "Onde guardar dados que precisam sobreviver à troca do container?",
+      "en": "Where should data that must survive a container swap live?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "No Dockerfile",
+        "en": "In the Dockerfile"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Num volume",
+        "en": "In a volume"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Dentro do container",
+        "en": "Inside the container"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Na imagem",
+        "en": "In the image"
+       },
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mundo": 10,
+   "perguntas": [
+    {
+     "pergunta": {
+      "pt": "O manifesto pede 3 réplicas e um pod cai. O que acontece?",
+      "en": "The manifest asks for 3 replicas and a pod dies. What happens?"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Fica com 2 até alguém religar",
+        "en": "It stays at 2 until someone restarts it"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "O manifesto muda para 2",
+        "en": "The manifest changes to 2"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Todos caem",
+        "en": "All go down"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "O controlador cria outro",
+        "en": "The controller creates another"
+       },
+       "ok": true
+      }
+     ]
+    },
+    {
+     "pergunta": {
+      "pt": "Para mudar a imagem de um serviço no cluster, você…",
+      "en": "To change a service's image in the cluster, you…"
+     },
+     "opcoes": [
+      {
+       "texto": {
+        "pt": "Muda o manifesto e aplica de novo",
+        "en": "Change the manifest and apply again"
+       },
+       "ok": true
+      },
+      {
+       "texto": {
+        "pt": "Apaga todos os pods na mão",
+        "en": "Delete every pod by hand"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Reinicia o cluster",
+        "en": "Restart the cluster"
+       },
+       "ok": false
+      },
+      {
+       "texto": {
+        "pt": "Cria um container solto",
+        "en": "Create a loose container"
+       },
+       "ok": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,202 @@
+{
+ "atos": [
+  {
+   "numero": 1,
+   "nome": {
+    "pt": "Reativação",
+    "en": "Reactivation"
+   }
+  },
+  {
+   "numero": 2,
+   "nome": {
+    "pt": "Automação",
+    "en": "Automation"
+   }
+  },
+  {
+   "numero": 3,
+   "nome": {
+    "pt": "Colaboração",
+    "en": "Collaboration"
+   }
+  },
+  {
+   "numero": 4,
+   "nome": {
+    "pt": "Entrega",
+    "en": "Delivery"
+   }
+  },
+  {
+   "numero": 5,
+   "final": true,
+   "nome": {
+    "pt": "O Farol",
+    "en": "The Lighthouse"
+   }
+  }
+ ],
+ "mundos": [
+  {
+   "numero": 1,
+   "ato": 1,
+   "nome": {
+    "pt": "Terminal"
+   },
+   "tema": {
+    "pt": "pwd, ls, cd e caminhos",
+    "en": "pwd, ls, cd and paths"
+   },
+   "missoes": [
+    "m01"
+   ]
+  },
+  {
+   "numero": 2,
+   "ato": 1,
+   "nome": {
+    "pt": "Arquivos",
+    "en": "Files"
+   },
+   "tema": {
+    "pt": "mkdir, mv, cp, rm e permissões",
+    "en": "mkdir, mv, cp, rm and permissions"
+   },
+   "missoes": [
+    "m02"
+   ]
+  },
+  {
+   "numero": 3,
+   "ato": 2,
+   "nome": {
+    "pt": "Processos",
+    "en": "Processes"
+   },
+   "tema": {
+    "pt": "ps, top, kill e sinais",
+    "en": "ps, top, kill and signals"
+   },
+   "missoes": [
+    "m03"
+   ]
+  },
+  {
+   "numero": 4,
+   "ato": 2,
+   "nome": {
+    "pt": "Scripts"
+   },
+   "tema": {
+    "pt": "chmod +x, $1, if e for",
+    "en": "chmod +x, $1, if and for"
+   },
+   "missoes": [
+    "m04"
+   ]
+  },
+  {
+   "numero": 5,
+   "ato": 3,
+   "nome": {
+    "pt": "Histórico",
+    "en": "History"
+   },
+   "tema": {
+    "pt": "git init, add, commit, log, diff",
+    "en": "git init, add, commit, log, diff"
+   },
+   "missoes": [
+    "m05"
+   ]
+  },
+  {
+   "numero": 6,
+   "ato": 3,
+   "nome": {
+    "pt": "Branches"
+   },
+   "tema": {
+    "pt": "switch, merge e conflitos",
+    "en": "switch, merge and conflicts"
+   },
+   "missoes": [
+    "m06"
+   ]
+  },
+  {
+   "numero": 7,
+   "ato": 4,
+   "nome": {
+    "pt": "Build"
+   },
+   "tema": {
+    "pt": "testes e esteira de CI",
+    "en": "tests and CI pipeline"
+   },
+   "missoes": [
+    "m07"
+   ]
+  },
+  {
+   "numero": 8,
+   "ato": 4,
+   "nome": {
+    "pt": "Release"
+   },
+   "tema": {
+    "pt": "tag, deploy e rollback",
+    "en": "tag, deploy and rollback"
+   },
+   "missoes": [
+    "m08"
+   ]
+  },
+  {
+   "numero": 9,
+   "ato": 4,
+   "nome": {
+    "pt": "Containers"
+   },
+   "tema": {
+    "pt": "imagem, container e volume",
+    "en": "image, container and volume"
+   },
+   "missoes": [
+    "m09"
+   ]
+  },
+  {
+   "numero": 10,
+   "ato": 4,
+   "nome": {
+    "pt": "Operação",
+    "en": "Operations"
+   },
+   "tema": {
+    "pt": "estado desejado e réplicas",
+    "en": "desired state and replicas"
+   },
+   "missoes": [
+    "m10"
+   ]
+  },
+  {
+   "numero": 11,
+   "ato": 5,
+   "final": true,
+   "nome": {
+    "pt": "Projeto final",
+    "en": "Final project"
+   },
+   "tema": {
+    "pt": "do merge ao serviço no ar",
+    "en": "from merge to a live service"
+   },
+   "missoes": [
+    "m11"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,401 @@
+{
+ "id": "m10",
+ "mundo": 10,
+ "quem": "relay",
+ "seo": {
+  "slug": "kubernetes-estado-desejado",
+  "titulo": {
+   "pt": "Kubernetes para iniciantes: estado desejado, réplicas e pods",
+   "en": "Kubernetes for beginners: desired state, replicas and pods"
+  },
+  "descricao": {
+   "pt": "Descreva o estado desejado num manifesto, aplique com kubectl apply, aumente réplicas e veja o controlador recriar um pod que caiu.",
+   "en": "Describe the desired state in a manifest, apply it with kubectl apply, scale replicas and watch the controller recreate a pod that went down."
+  }
+ },
+ "titulo": {
+  "pt": "O estado desejado",
+  "en": "The desired state"
+ },
+ "abertura": {
+  "pt": "Vai ter evento hoje no centro e o site precisa aguentar muita gente. Um container só não dá conta.\n\nEm vez de ligar e vigiar cada cópia na mão, vamos dizer ao cluster como queremos que as coisas estejam, e deixar ele cuidar do resto.",
+  "en": "There's an event at the centre today and the site must handle lots of people. A single container won't cope.\n\nInstead of starting and watching each copy by hand, we'll tell the cluster how we want things to be, and let it handle the rest."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Num cluster (como o Kubernetes), você não dá ordens passo a passo. Você descreve o estado desejado num arquivo, o manifesto: “quero 3 cópias do web, na imagem web:1.0”. `kubectl apply -f web.yml` entrega o pedido.\n\nCada cópia rodando é um pod. Um controlador compara o que existe com o que você pediu, o tempo todo: se um pod cai, ele cria outro; se você mudar o número de réplicas ou a imagem no arquivo e aplicar de novo, ele ajusta.\n\nAlguns serviços dependem de outros: o web precisa do banco. A ordem importa.",
+   "en": "In a cluster (like Kubernetes), you don't give step-by-step orders. You describe the desired state in a file, the manifest: “I want 3 copies of web, on image web:1.0”. `kubectl apply -f web.yml` hands over the request.\n\nEach running copy is a pod. A controller compares what exists with what you asked for, all the time: if a pod dies, it creates another; if you change the number of replicas or the image in the file and apply again, it adjusts.\n\nSome services depend on others: web needs the database. Order matters."
+  },
+  "exemplo": {
+   "pt": "$ cat web.yml\nname: web\nreplicas: 2\nimage: web:1.0\n$ kubectl apply -f web.yml\ndeployment.apps/web created\n$ kubectl get pods\n# duas cópias rodando",
+   "en": "$ cat web.yml\nname: web\nreplicas: 2\nimage: web:1.0\n$ kubectl apply -f web.yml\ndeployment.apps/web created\n$ kubectl get pods\n# two copies running"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "O manifesto pede 3 réplicas e um pod cai. O que o controlador faz?",
+    "en": "The manifest asks for 3 replicas and a pod dies. What does the controller do?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Muda o manifesto para 2 réplicas",
+      "en": "Changes the manifest to 2 replicas"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O manifesto é o que você quer; o controlador obedece a ele, não o reescreve.",
+      "en": "The manifest is what you want; the controller obeys it, it doesn't rewrite it."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Derruba todos e começa de novo",
+      "en": "Takes all down and starts over"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Ele só cria o que falta, sem mexer nos que estão bem.",
+      "en": "It only creates what's missing, without touching the healthy ones."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Cria um pod novo para voltar a ter 3",
+      "en": "Creates a new pod to get back to 3"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: ele persegue o estado desejado.",
+      "en": "Yes: it chases the desired state."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Nada: alguém precisa religar na mão",
+      "en": "Nothing: someone must restart it by hand"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "É justamente o trabalho que o controlador faz por você.",
+      "en": "That's exactly the job the controller does for you."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "cwd": "cluster",
+  "arquivos": {
+   "cluster/web.yml": "name: web\nreplicas: 1\nimage: web:1.0\ndependsOn: banco\n",
+   "cluster/banco.yml": "name: banco\nreplicas: 1\nimage: banco:1.0\n"
+  }
+ },
+ "etapas": [
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "A ordem importa",
+    "en": "Order matters"
+   },
+   "pedido": {
+    "pt": "Vamos começar pelo site, que é o que as pessoas veem.",
+    "en": "Let's start with the site, it's what people see."
+   },
+   "comando": "kubectl apply -f web.yml",
+   "pergunta": {
+    "pt": "O web depende do banco, que ainda não está rodando. O que acontece?",
+    "en": "web depends on banco, which isn't running yet. What happens?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "O cluster recusa: é preciso aplicar o banco primeiro",
+      "en": "The cluster refuses: banco must be applied first"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "O web sobe normalmente",
+      "en": "web starts normally"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "O cluster sobe o banco sozinho",
+      "en": "The cluster starts banco by itself"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "O arquivo web.yml é apagado",
+      "en": "web.yml is deleted"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "No laboratório, o cluster confere as dependências antes de aceitar. Primeiro o banco, depois o web.",
+    "en": "In the lab, the cluster checks dependencies before accepting. First banco, then web."
+   },
+   "painel": [
+    "arquivos",
+    "cluster"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Na ordem certa",
+    "en": "In the right order"
+   },
+   "pedido": {
+    "pt": "Suba o banco e depois o web.",
+    "en": "Bring up banco and then web."
+   },
+   "objetivos": [
+    {
+     "tipo": "deployment",
+     "nome": "banco",
+     "texto": {
+      "pt": "banco aplicado",
+      "en": "banco applied"
+     }
+    },
+    {
+     "tipo": "deployment",
+     "nome": "web",
+     "texto": {
+      "pt": "web aplicado",
+      "en": "web applied"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`kubectl apply -f banco.yml`, depois o mesmo com web.yml.",
+     "en": "`kubectl apply -f banco.yml`, then the same with web.yml."
+    }
+   ],
+   "solucao": [
+    "kubectl apply -f banco.yml",
+    "kubectl apply -f web.yml"
+   ],
+   "painel": [
+    "arquivos",
+    "cluster"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Para o evento",
+    "en": "For the event"
+   },
+   "pedido": {
+    "pt": "Deixe o web com 3 réplicas. Não ligue cópias na mão: mude o arquivo e aplique de novo.",
+    "en": "Give web 3 replicas. Don't start copies by hand: change the file and apply it again."
+   },
+   "objetivos": [
+    {
+     "tipo": "conteudo",
+     "caminho": "cluster/web.yml",
+     "re": "^replicas:\\s*3$",
+     "texto": {
+      "pt": "web.yml pede 3 réplicas",
+      "en": "web.yml asks for 3 replicas"
+     }
+    },
+    {
+     "tipo": "replicas",
+     "nome": "web",
+     "n": 3,
+     "texto": {
+      "pt": "3 pods do web rodando",
+      "en": "3 web pods running"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`nano web.yml`, troque replicas: 1 por replicas: 3 e salve.",
+     "en": "`nano web.yml`, change replicas: 1 to replicas: 3 and save."
+    },
+    {
+     "pt": "Depois `kubectl apply -f web.yml` de novo.",
+     "en": "Then `kubectl apply -f web.yml` again."
+    }
+   ],
+   "comentario": {
+    "pt": "sem editor: reescrevendo o manifesto com echo",
+    "en": "without the editor: rewriting the manifest with echo"
+   },
+   "solucao": [
+    "echo 'name: web' > web.yml",
+    "echo 'replicas: 3' >> web.yml",
+    "echo 'image: web:1.0' >> web.yml",
+    "echo 'dependsOn: banco' >> web.yml",
+    "kubectl apply -f web.yml"
+   ],
+   "painel": [
+    "arquivos",
+    "cluster"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Teste a promessa",
+    "en": "Test the promise"
+   },
+   "pedido": {
+    "pt": "Será que o controlador cumpre mesmo? Liste os pods, apague um do web e veja o que acontece.",
+    "en": "Does the controller really keep its word? List the pods, delete one of web's and see what happens."
+   },
+   "objetivos": [
+    {
+     "tipo": "usou",
+     "comando": "kubectl get",
+     "texto": {
+      "pt": "Listar os pods com `kubectl get pods`",
+      "en": "List pods with `kubectl get pods`"
+     }
+    },
+    {
+     "tipo": "recriou",
+     "texto": {
+      "pt": "Um pod apagado e recriado pelo controlador",
+      "en": "A pod deleted and recreated by the controller"
+     }
+    },
+    {
+     "tipo": "replicas",
+     "nome": "web",
+     "n": 3,
+     "texto": {
+      "pt": "O web continua com 3 réplicas",
+      "en": "web still has 3 replicas"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Os nomes dos pods aparecem em `kubectl get pods` (e no painel).",
+     "en": "Pod names show in `kubectl get pods` (and in the panel)."
+    },
+    {
+     "pt": "`kubectl delete pod nome-do-pod` apaga um; `kubectl delete pod -l app=web` apaga todos os do web.",
+     "en": "`kubectl delete pod pod-name` deletes one; `kubectl delete pod -l app=web` deletes all of web's."
+    }
+   ],
+   "solucao": [
+    "kubectl get pods",
+    "kubectl delete pod -l app=web"
+   ],
+   "painel": [
+    "cluster"
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "Atualizar sem derrubar",
+   "en": "Update without downtime"
+  },
+  "cenario": {
+   "cwd": "fila",
+   "arquivos": {
+    "fila/fila.yml": "name: fila\nreplicas: 2\nimage: fila:1.0\n",
+    "fila/api.yml": "name: api\nreplicas: 1\nimage: api:1.0\ndependsOn: fila\n"
+   },
+   "preparar": [
+    "cd fila",
+    "kubectl apply -f fila.yml",
+    "kubectl apply -f api.yml"
+   ]
+  },
+  "pedido": {
+   "pt": "Saiu a api:2.0. Atualize a api para essa imagem e com 2 réplicas, sem apagar nada na mão: só mudando o manifesto e aplicando.",
+   "en": "api:2.0 is out. Update api to that image with 2 replicas, without deleting anything by hand: just change the manifest and apply."
+  },
+  "objetivos": [
+   {
+    "tipo": "replicas",
+    "nome": "api",
+    "n": 2,
+    "imagem": "api:2.0",
+    "texto": {
+     "pt": "2 pods da api, todos na api:2.0",
+     "en": "2 api pods, all on api:2.0"
+    }
+   },
+   {
+    "tipo": "replicas",
+    "nome": "fila",
+    "n": 2,
+    "texto": {
+     "pt": "A fila continua com 2 réplicas",
+     "en": "fila still has 2 replicas"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Duas linhas mudam no api.yml: replicas e image.",
+    "en": "Two lines change in api.yml: replicas and image."
+   }
+  ],
+  "comentario": {
+   "pt": "sem editor: reescrevendo o manifesto com echo",
+   "en": "without the editor: rewriting the manifest with echo"
+  },
+  "solucao": [
+   "echo 'name: api' > api.yml",
+   "echo 'replicas: 2' >> api.yml",
+   "echo 'image: api:2.0' >> api.yml",
+   "echo 'dependsOn: fila' >> api.yml",
+   "kubectl apply -f api.yml"
+  ],
+  "painel": [
+   "arquivos",
+   "cluster"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "manifesto",
+   "def": {
+    "pt": "Arquivo que descreve o estado desejado: nome, réplicas, imagem.",
+    "en": "A file describing the desired state: name, replicas, image."
+   }
+  },
+  {
+   "termo": "kubectl apply -f",
+   "def": {
+    "pt": "Entrega o manifesto ao cluster (cria ou ajusta).",
+    "en": "Hands the manifest to the cluster (creates or adjusts)."
+   }
+  },
+  {
+   "termo": "pod / réplica",
+   "def": {
+    "pt": "Cada cópia rodando de um serviço.",
+    "en": "Each running copy of a service."
+   }
+  },
+  {
+   "termo": "controlador",
+   "def": {
+    "pt": "Compara o que existe com o desejado e corrige sozinho.",
+    "en": "Compares what exists with what's desired and fixes it by itself."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "O site aguentou o evento, e quando um pod caiu, ninguém precisou acordar. O último console está religado.",
+  "en": "The site handled the event, and when a pod died, nobody had to wake up. The last console is back online."
+ }
+}

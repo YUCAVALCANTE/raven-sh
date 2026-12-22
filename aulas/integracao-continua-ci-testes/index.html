@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Integração contínua (CI) para iniciantes: testes e esteira · Raven.sh</title>
+<meta name="description" content="Entenda o que é CI: uma esteira que roda os testes a cada mudança, para na primeira falha e nunca entrega sem testar.">
+<meta name="theme-color" content="#252D2C">
+<link rel="canonical" href="https://yucavalcante.com/raven-sh/aulas/integracao-continua-ci-testes/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Integração contínua (CI) para iniciantes: testes e esteira">
+<meta property="og:description" content="Entenda o que é CI: uma esteira que roda os testes a cada mudança, para na primeira falha e nunca entrega sem testar.">
+<meta property="og:url" content="https://yucavalcante.com/raven-sh/aulas/integracao-continua-ci-testes/">
+<meta property="og:image" content="https://yucavalcante.com/raven-sh/img/og.png">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Integração contínua (CI) para iniciantes: testes e esteira","description":"Entenda o que é CI: uma esteira que roda os testes a cada mudança, para na primeira falha e nunca entrega sem testar.","url":"https://yucavalcante.com/raven-sh/aulas/integracao-continua-ci-testes/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":"Lição interativa","isPartOf":{"@type":"Course","name":"Raven.sh · Linux, Git e DevOps","url":"https://yucavalcante.com/raven-sh/"}}</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="pagina-aula">
+<div class="crt-camada" aria-hidden="true"></div>
+<header id="topo"><div class="envelope topo-linha">
+<a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+<a class="marca" href="../../" aria-label="Raven.sh"><span class="prompt" aria-hidden="true">&gt;_</span><span aria-hidden="true">Raven<b>.sh</b></span></a>
+<nav class="menu" aria-label="Curso"><a href="../../">Jogar</a><a href="../../ementa/">Ementa</a></nav>
+</div></header>
+<main id="conteudo" class="envelope-estreito tela-simples">
+<p class="sobre">Console 07 · Build · Raven.sh</p>
+<h1>Integração contínua (CI) para iniciantes: testes e esteira</h1>
+<p class="lead">Entenda o que é CI: uma esteira que roda os testes a cada mudança, para na primeira falha e nunca entrega sem testar.</p>
+<section class="janela"><div class="janela-barra" aria-hidden="true">missao.txt</div><div class="janela-corpo">
+<h2>A esteira de testes</h2>
+<p>Relay aqui, operador de entregas. Meu trabalho é levar as coisas até as pessoas, e nada me irrita mais que entregar algo quebrado.</p>
+<p>A esteira do aplicativo está montada ao contrário e um teste está falhando. Vamos consertar.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">a-ideia.txt</div><div class="janela-corpo">
+<h2>A ideia</h2>
+<p>Integração contínua (CI) é um robô que roda a mesma lista de verificações a cada mudança no projeto. Os testes são essas verificações: “o desconto nunca passa de 50%”, “a moeda está definida”.</p>
+<p>A esteira é a sequência de etapas: buscar o código, instalar o que ele precisa, testar, empacotar, entregar. Se uma etapa falha, a esteira para ali e nada depois dela roda. Por isso testar vem antes de entregar.</p>
+<p>No laboratório: <code>ci test</code> roda os testes; <code>ci run</code> roda a esteira descrita no arquivo esteira.yml.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">exemplo-resolvido.sh</div><div class="janela-corpo">
+<h2>Exemplo resolvido</h2>
+<pre class="codigo"><code>$ ci test
+PASS  moeda definida
+FAIL  desconto até 50%
+1 passed, 1 failed
+# corrija o arquivo e rode de novo até tudo passar</code></pre>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">caderno.txt</div><div class="janela-corpo">
+<h2>Comandos e ideias desta aula</h2>
+<dl class="resumo">
+<dt><b><code class="cod">CI</code></b></dt><dd>Integração contínua: as mesmas verificações rodam a cada mudança.</dd>
+<dt><b><code class="cod">teste</code></b></dt><dd>Uma verificação automática que passa ou falha.</dd>
+<dt><b><code class="cod">esteira (pipeline)</code></b></dt><dd>Sequência de etapas; para na primeira falha.</dd>
+<dt><b><code class="cod">ci test / ci run</code></b></dt><dd>No laboratório: rodam os testes e a esteira inteira.</dd>
+</dl>
+</div></section>
+<p class="acoes"><a class="btn primario grande" href="../../#/licao/m07">Jogar esta missão</a> <a class="btn alt" href="../../ementa/">Ver a ementa</a></p>
+<nav class="aula-nav" aria-label="Outras aulas"><a href="../git-branch-merge-conflito/">← A entrega interrompida</a><a href="../release-deploy-rollback/">A versão que falhou →</a></nav>
+</main>
+<footer class="rodape-jogo"><div class="envelope">
+<p>Raven.sh faz parte da Code Fauna. Gratuito e open source; código sob AGPL-3.0, conteúdo sob CC BY-NC-SA 4.0.</p>
+<p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/raven-sh">Código</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docker para iniciantes: imagem, container e volume · Raven.sh</title>
+<meta name="description" content="Entenda a diferença entre imagem e container, construa e rode containers e descubra por que os dados somem sem um volume.">
+<meta name="theme-color" content="#252D2C">
+<link rel="canonical" href="https://yucavalcante.com/raven-sh/aulas/docker-containers-para-iniciantes/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Docker para iniciantes: imagem, container e volume">
+<meta property="og:description" content="Entenda a diferença entre imagem e container, construa e rode containers e descubra por que os dados somem sem um volume.">
+<meta property="og:url" content="https://yucavalcante.com/raven-sh/aulas/docker-containers-para-iniciantes/">
+<meta property="og:image" content="https://yucavalcante.com/raven-sh/img/og.png">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Docker para iniciantes: imagem, container e volume","description":"Entenda a diferença entre imagem e container, construa e rode containers e descubra por que os dados somem sem um volume.","url":"https://yucavalcante.com/raven-sh/aulas/docker-containers-para-iniciantes/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":"Lição interativa","isPartOf":{"@type":"Course","name":"Raven.sh · Linux, Git e DevOps","url":"https://yucavalcante.com/raven-sh/"}}</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="pagina-aula">
+<div class="crt-camada" aria-hidden="true"></div>
+<header id="topo"><div class="envelope topo-linha">
+<a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+<a class="marca" href="../../" aria-label="Raven.sh"><span class="prompt" aria-hidden="true">&gt;_</span><span aria-hidden="true">Raven<b>.sh</b></span></a>
+<nav class="menu" aria-label="Curso"><a href="../../">Jogar</a><a href="../../ementa/">Ementa</a></nav>
+</div></header>
+<main id="conteudo" class="envelope-estreito tela-simples">
+<p class="sobre">Console 09 · Containers · Raven.sh</p>
+<h1>Docker para iniciantes: imagem, container e volume</h1>
+<p class="lead">Entenda a diferença entre imagem e container, construa e rode containers e descubra por que os dados somem sem um volume.</p>
+<section class="janela"><div class="janela-barra" aria-hidden="true">missao.txt</div><div class="janela-corpo">
+<h2>Caixas que viajam</h2>
+<p>“Na minha máquina funciona.” Já ouviu? O serviço de pedidos roda bem num computador e quebra no outro.</p>
+<p>Vamos empacotar o serviço numa caixa que leva tudo o que ele precisa: um container. E aprender onde guardar os dados para eles não sumirem.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">a-ideia.txt</div><div class="janela-corpo">
+<h2>A ideia</h2>
+<p>O Dockerfile é a receita: de que base partir, o que copiar, o que rodar. <code>docker build -t nome:versao .</code> segue a receita e gera uma imagem, um pacote pronto.</p>
+<p>Um container é uma imagem rodando, isolada das outras. <code>docker run --name x imagem</code> liga um; da mesma imagem saem quantos containers você quiser. <code>docker ps</code> lista os que estão rodando.</p>
+<p>O que um container grava dentro dele some quando ele é apagado. Para os dados sobreviverem, eles ficam num volume, um espaço guardado fora do container: <code>docker run -v dados:/dados …</code>.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">exemplo-resolvido.sh</div><div class="janela-corpo">
+<h2>Exemplo resolvido</h2>
+<pre class="codigo"><code>$ docker build -t ola:1.0 .
+Successfully tagged ola:1.0
+$ docker run -d --name ola-1 ola:1.0
+$ docker ps
+NAME   IMAGE    STATUS
+ola-1  ola:1.0  Up</code></pre>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">caderno.txt</div><div class="janela-corpo">
+<h2>Comandos e ideias desta aula</h2>
+<dl class="resumo">
+<dt><b><code class="cod">Dockerfile</code></b></dt><dd>A receita do pacote: base, arquivos, comando.</dd>
+<dt><b><code class="cod">imagem</code></b></dt><dd>O pacote pronto, gerado com docker build -t.</dd>
+<dt><b><code class="cod">container</code></b></dt><dd>Uma imagem rodando, isolada. Uma imagem, muitos containers.</dd>
+<dt><b><code class="cod">volume (-v)</code></b></dt><dd>Espaço fora do container onde os dados sobrevivem.</dd>
+</dl>
+</div></section>
+<p class="acoes"><a class="btn primario grande" href="../../#/licao/m09">Jogar esta missão</a> <a class="btn alt" href="../../ementa/">Ver a ementa</a></p>
+<nav class="aula-nav" aria-label="Outras aulas"><a href="../release-deploy-rollback/">← A versão que falhou</a><a href="../kubernetes-estado-desejado/">O estado desejado →</a></nav>
+</main>
+<footer class="rodape-jogo"><div class="envelope">
+<p>Raven.sh faz parte da Code Fauna. Gratuito e open source; código sob AGPL-3.0, conteúdo sob CC BY-NC-SA 4.0.</p>
+<p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/raven-sh">Código</a></p>
+</div></footer>
+</body>
+</html>

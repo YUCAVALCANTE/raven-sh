@@ -1,0 +1,472 @@
+{
+ "id": "m06",
+ "mundo": 6,
+ "quem": "patch",
+ "seo": {
+  "slug": "git-branch-merge-conflito",
+  "titulo": {
+   "pt": "Git branch e merge: como resolver conflitos",
+   "en": "Git branch and merge: how to resolve conflicts"
+  },
+  "descricao": {
+   "pt": "Crie branches para trabalhar em paralelo, junte com git merge e resolva um conflito de verdade, entendendo as marcas <<<<<<< e >>>>>>>.",
+   "en": "Create branches to work in parallel, join them with git merge and resolve a real conflict, understanding the <<<<<<< and >>>>>>> markers."
+  }
+ },
+ "titulo": {
+  "pt": "A entrega interrompida",
+  "en": "The interrupted delivery"
+ },
+ "abertura": {
+  "pt": "A loja do centro vai fazer uma promoção do café, mas o preço não pode mudar antes da hora.\n\nVamos trabalhar numa branch separada e juntar depois. E sim: eu vou mexer na mesma linha ao mesmo tempo. Prepare-se para o conflito.",
+  "en": "The centre's shop is running a coffee promotion, but the price can't change before it starts.\n\nWe'll work on a separate branch and join it later. And yes: I'll touch the same line at the same time. Get ready for a conflict."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Uma branch é um rótulo que aponta para um commit e anda junto quando você faz commits novos. Não é uma cópia da pasta: ao trocar de branch com `git switch`, os arquivos da pasta mudam para a versão daquela branch.\n\n`git switch -c nome` cria uma branch e já muda para ela. `git merge nome` junta o histórico daquela branch na atual.\n\nSe as duas mudaram a mesma linha, o Git não adivinha: marca um conflito no arquivo com `<<<<<<<`, `=======` e `>>>>>>>`. Você escolhe o texto final, apaga as marcas, faz `git add` e `git commit`.",
+   "en": "A branch is a label that points at a commit and moves along as you make new commits. It's not a copy of the folder: when you switch branch with `git switch`, the folder's files change to that branch's version.\n\n`git switch -c name` creates a branch and switches to it. `git merge name` joins that branch's history into the current one.\n\nIf both changed the same line, Git doesn't guess: it marks a conflict in the file with `<<<<<<<`, `=======` and `>>>>>>>`. You choose the final text, delete the markers, run `git add` and `git commit`."
+  },
+  "exemplo": {
+   "pt": "$ git merge promocao\nCONFLICT (content): Merge conflict in precos.txt\n$ cat precos.txt\n<<<<<<< main\ncafe=6\n=======\ncafe=4\n>>>>>>> promocao\n# escolha a linha certa, apague as marcas, depois:\n$ git add precos.txt\n$ git commit -m \"junta promoção\"",
+   "en": "$ git merge promocao\nCONFLICT (content): Merge conflict in precos.txt\n$ cat precos.txt\n<<<<<<< main\ncafe=6\n=======\ncafe=4\n>>>>>>> promocao\n# pick the right line, delete the markers, then:\n$ git add precos.txt\n$ git commit -m \"merge promotion\""
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "Você está na main e cria a branch promocao com `git switch -c promocao`. O que acontece com os arquivos da pasta?",
+    "en": "You're on main and create the promocao branch with `git switch -c promocao`. What happens to the folder's files?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "O Git cria uma cópia da pasta chamada promocao",
+      "en": "Git creates a copy of the folder called promocao"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Branch não é cópia de pasta: é um rótulo que aponta para um commit.",
+      "en": "A branch isn't a folder copy: it's a label pointing at a commit."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Os arquivos são apagados até você fazer commit",
+      "en": "The files are deleted until you commit"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Nada é apagado. A pasta continua igual.",
+      "en": "Nothing is deleted. The folder stays the same."
+     }
+    },
+    {
+     "texto": {
+      "pt": "A main deixa de existir",
+      "en": "main stops existing"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "A main continua lá, apontando para o mesmo commit.",
+      "en": "main is still there, pointing at the same commit."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Nada muda ainda: a branch nova começa no mesmo commit",
+      "en": "Nothing changes yet: the new branch starts at the same commit"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. Ela só se separa quando você fizer commits nela.",
+      "en": "Yes. It only diverges when you commit on it."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "cwd": "loja",
+  "arquivos": {
+   "loja/precos.txt": "cafe=5\npao=2\n",
+   "loja/LEIAME.txt": "Tabela de preços da loja do centro.\n"
+  },
+  "preparar": [
+   "cd loja",
+   "git init",
+   "git add .",
+   "git commit -m \"tabela de preços\""
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Uma branch para a promoção",
+    "en": "A branch for the promotion"
+   },
+   "pedido": {
+    "pt": "Crie a branch promocao, mude para ela e, lá, baixe o café para 4 (cafe=4) num commit.",
+    "en": "Create the promocao branch, switch to it and, there, lower the coffee to 4 (cafe=4) in a commit."
+   },
+   "objetivos": [
+    {
+     "tipo": "naBranch",
+     "nome": "promocao",
+     "texto": {
+      "pt": "Estar na branch promocao",
+      "en": "Be on the promocao branch"
+     }
+    },
+    {
+     "tipo": "commitTem",
+     "arquivo": "precos.txt",
+     "re": "^cafe=4$",
+     "texto": {
+      "pt": "Um commit com cafe=4",
+      "en": "A commit with cafe=4"
+     }
+    },
+    {
+     "tipo": "limpo",
+     "texto": {
+      "pt": "Nada pendente",
+      "en": "Nothing pending"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git switch -c promocao` cria e muda de uma vez.",
+     "en": "`git switch -c promocao` creates and switches at once."
+    },
+    {
+     "pt": "Edite com `nano precos.txt`, troque 5 por 4 e salve. Depois `git commit -am \"promoção do café\"`.",
+     "en": "Edit with `nano precos.txt`, change 5 to 4 and save. Then `git commit -am \"coffee promotion\"`."
+    }
+   ],
+   "comentario": {
+    "pt": "sem editor: reescrevendo o arquivo com echo",
+    "en": "without the editor: rewriting the file with echo"
+   },
+   "solucao": [
+    "git switch -c promocao",
+    "echo 'cafe=4' > precos.txt",
+    "echo 'pao=2' >> precos.txt",
+    "git commit -am \"promoção do café\""
+   ],
+   "painel": [
+    "git"
+   ]
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "De volta à main",
+    "en": "Back to main"
+   },
+   "pedido": {
+    "pt": "Agora volte para a main e olhe o arquivo de preços.",
+    "en": "Now go back to main and look at the price file."
+   },
+   "comando": "git switch main && cat precos.txt",
+   "pergunta": {
+    "pt": "O que o precos.txt mostra na main?",
+    "en": "What does precos.txt show on main?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "cafe=5: a mudança está guardada na branch promocao",
+      "en": "cafe=5: the change is kept on the promocao branch"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "cafe=4: a mudança vale para todas as branches",
+      "en": "cafe=4: the change applies to every branch"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "O arquivo some",
+      "en": "The file disappears"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "As duas linhas, cafe=5 e cafe=4",
+      "en": "Both lines, cafe=5 and cafe=4"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "Trocar de branch troca a versão dos arquivos na pasta. A promoção existe só na branch promocao até ser juntada.",
+    "en": "Switching branch switches the files' version in the folder. The promotion only exists on promocao until it's merged."
+   },
+   "painel": [
+    "git"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O conflito",
+    "en": "The conflict"
+   },
+   "preparar": [
+    "echo 'cafe=6' > precos.txt",
+    "echo 'pao=2' >> precos.txt",
+    "git commit -am \"café subiu\""
+   ],
+   "pedido": {
+    "pt": "Confesso: enquanto isso, eu subi o café para 6 na main. Agora junte a promocao na main. Vai dar conflito na mesma linha: a promoção vence, o café fica 4.",
+    "en": "I confess: meanwhile, I raised coffee to 6 on main. Now merge promocao into main. There'll be a conflict on the same line: the promotion wins, coffee stays at 4."
+   },
+   "objetivos": [
+    {
+     "tipo": "commitDeMerge",
+     "texto": {
+      "pt": "Um commit de merge (com dois pais)",
+      "en": "A merge commit (with two parents)"
+     }
+    },
+    {
+     "tipo": "commitTem",
+     "arquivo": "precos.txt",
+     "re": "^cafe=4$",
+     "texto": {
+      "pt": "O preço final é cafe=4",
+      "en": "The final price is cafe=4"
+     }
+    },
+    {
+     "tipo": "commitTem",
+     "arquivo": "precos.txt",
+     "re": "<<<<<<<|>>>>>>>|=======",
+     "deve": false,
+     "texto": {
+      "pt": "Sem marcas de conflito no arquivo",
+      "en": "No conflict markers in the file"
+     }
+    },
+    {
+     "tipo": "limpo",
+     "texto": {
+      "pt": "Nada pendente",
+      "en": "Nothing pending"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Comece com `git merge promocao` e leia a mensagem. Depois `cat precos.txt` mostra as marcas.",
+     "en": "Start with `git merge promocao` and read the message. Then `cat precos.txt` shows the markers."
+    },
+    {
+     "pt": "Abra com `nano precos.txt`, deixe só cafe=4 e pao=2, sem as linhas <<<<<<<, ======= e >>>>>>>. Depois `git add precos.txt` e `git commit -m \"junta promoção\"`.",
+     "en": "Open with `nano precos.txt`, keep only cafe=4 and pao=2, without the <<<<<<<, ======= and >>>>>>> lines. Then `git add precos.txt` and `git commit -m \"merge promotion\"`."
+    }
+   ],
+   "comentario": {
+    "pt": "sem editor: reescrevendo o arquivo resolvido com echo",
+    "en": "without the editor: rewriting the resolved file with echo"
+   },
+   "errosEsperados": true,
+   "solucao": [
+    "git merge promocao",
+    "echo 'cafe=4' > precos.txt",
+    "echo 'pao=2' >> precos.txt",
+    "git add precos.txt",
+    "git commit -m \"junta promoção\""
+   ],
+   "painel": [
+    "git"
+   ]
+  },
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "O que é uma branch",
+    "en": "What a branch is"
+   },
+   "pedido": {
+    "pt": "Para fechar, a pergunta que separa quem decorou de quem entendeu.",
+    "en": "To close, the question that separates memorising from understanding."
+   },
+   "pergunta": {
+    "pt": "O que é uma branch no Git?",
+    "en": "What is a branch in Git?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Um backup na internet",
+      "en": "A backup on the internet"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Branches são locais; enviar para a internet é outro passo.",
+      "en": "Branches are local; sending to the internet is another step."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Um arquivo com a lista de mudanças",
+      "en": "A file listing the changes"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "As mudanças estão nos commits; a branch só aponta para um deles.",
+      "en": "Changes live in commits; a branch just points at one of them."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Um rótulo que aponta para um commit e avança com os commits novos",
+      "en": "A label that points at a commit and moves forward with new commits"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. Por isso criar branch é instantâneo.",
+      "en": "Yes. That's why creating a branch is instant."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Uma cópia da pasta do projeto",
+      "en": "A copy of the project folder"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Esse é o engano mais comum. Não há cópia de pasta.",
+      "en": "That's the most common mistake. There's no folder copy."
+     }
+    }
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "O manual",
+   "en": "The manual"
+  },
+  "cenario": {
+   "cwd": "manual",
+   "arquivos": {
+    "manual/manual.txt": "passo1: ligar\npasso2: esperar\n"
+   },
+   "preparar": [
+    "cd manual",
+    "git init",
+    "git add .",
+    "git commit -m \"manual\"",
+    "git switch -c revisao",
+    "echo 'passo1: ligar' > manual.txt",
+    "echo 'passo2: esperar 30s' >> manual.txt",
+    "git commit -am \"tempo de espera\"",
+    "git switch main",
+    "echo 'passo1: ligar' > manual.txt",
+    "echo 'passo2: aguardar' >> manual.txt",
+    "git commit -am \"troca palavra\""
+   ]
+  },
+  "pedido": {
+   "pt": "Deixei a branch revisao pronta, mas a main também mudou a mesma linha do manual. Junte revisao na main e fique com a versão “passo2: esperar 30s”.",
+   "en": "I left the revisao branch ready, but main also changed the same line of the manual. Merge revisao into main and keep the version “passo2: esperar 30s”."
+  },
+  "objetivos": [
+   {
+    "tipo": "commitDeMerge",
+    "texto": {
+     "pt": "Um commit de merge",
+     "en": "A merge commit"
+    }
+   },
+   {
+    "tipo": "commitTem",
+    "arquivo": "manual.txt",
+    "re": "^passo2: esperar 30s$",
+    "texto": {
+     "pt": "Fica “passo2: esperar 30s”",
+     "en": "Keeps “passo2: esperar 30s”"
+    }
+   },
+   {
+    "tipo": "commitTem",
+    "arquivo": "manual.txt",
+    "re": "<<<<<<<|>>>>>>>|=======",
+    "deve": false,
+    "texto": {
+     "pt": "Sem marcas de conflito",
+     "en": "No conflict markers"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Os mesmos passos do conflito da loja: merge, editar, add, commit.",
+    "en": "The same steps as the shop conflict: merge, edit, add, commit."
+   }
+  ],
+  "comentario": {
+   "pt": "sem editor: reescrevendo o arquivo resolvido com echo",
+   "en": "without the editor: rewriting the resolved file with echo"
+  },
+  "errosEsperados": true,
+  "solucao": [
+   "git merge revisao",
+   "echo 'passo1: ligar' > manual.txt",
+   "echo 'passo2: esperar 30s' >> manual.txt",
+   "git add manual.txt",
+   "git commit -m \"junta revisão\""
+  ],
+  "painel": [
+   "git"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "branch",
+   "def": {
+    "pt": "Rótulo que aponta para um commit; não é cópia da pasta.",
+    "en": "A label pointing at a commit; not a folder copy."
+   }
+  },
+  {
+   "termo": "git switch -c",
+   "def": {
+    "pt": "Cria uma branch e muda para ela.",
+    "en": "Creates a branch and switches to it."
+   }
+  },
+  {
+   "termo": "git merge",
+   "def": {
+    "pt": "Junta o histórico de outra branch na atual.",
+    "en": "Joins another branch's history into the current one."
+   }
+  },
+  {
+   "termo": "conflito",
+   "def": {
+    "pt": "As duas branches mudaram a mesma linha: você decide o texto final.",
+    "en": "Both branches changed the same line: you decide the final text."
+   }
+  },
+  {
+   "termo": "<<<<<<< ======= >>>>>>>",
+   "def": {
+    "pt": "Marcas do conflito; precisam sair antes do commit.",
+    "en": "Conflict markers; they must go before the commit."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "Conflito resolvido sem drama. A promoção saiu, e o histórico conta direitinho como chegamos lá.",
+  "en": "Conflict resolved without drama. The promotion is out, and the history tells exactly how we got there."
+ }
+}

@@ -1,0 +1,407 @@
+{
+ "id": "m04",
+ "mundo": 4,
+ "quem": "raven",
+ "seo": {
+  "slug": "shell-script-para-iniciantes",
+  "titulo": {
+   "pt": "Shell script para iniciantes: chmod +x, $1, if e for",
+   "en": "Shell scripting for beginners: chmod +x, $1, if and for"
+  },
+  "descricao": {
+   "pt": "Escreva e rode o seu primeiro script de shell: permissão de execução, argumentos com $1, decisões com if e repetições com for.",
+   "en": "Write and run your first shell script: execute permission, arguments with $1, decisions with if and loops with for."
+  }
+ },
+ "titulo": {
+  "pt": "A rotina da madrugada",
+  "en": "The overnight routine"
+ },
+ "abertura": {
+  "pt": "Todo dia, de madrugada, alguém copiava o relatório para o cofre, à mão. Esse alguém não existe mais.\n\nUm script é uma receita de comandos que o computador segue sozinho. Vamos fazer a rotina rodar sem ninguém acordado.",
+  "en": "Every day, overnight, someone copied the report to the vault by hand. That someone is gone.\n\nA script is a recipe of commands the computer follows on its own. Let's get the routine running with nobody awake."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Um script é um arquivo de texto com comandos, um por linha. A primeira linha, `#!/bin/sh`, diz qual programa vai ler a receita.\n\nPara rodar como programa (`./backup.sh`), o arquivo precisa da permissão de execução: `chmod +x backup.sh`. Sem ela, a resposta é Permission denied.\n\nDentro do script, `$1` é o primeiro valor que você passa ao rodar: em `./backup.sh notas.txt`, `$1` vale notas.txt. `if [ -f \"$1\" ]` testa se o arquivo existe; `for x in a b c` repete para cada valor.",
+   "en": "A script is a text file with commands, one per line. The first line, `#!/bin/sh`, says which program reads the recipe.\n\nTo run it as a program (`./backup.sh`), the file needs execute permission: `chmod +x backup.sh`. Without it, the answer is Permission denied.\n\nInside the script, `$1` is the first value you pass when running: in `./backup.sh notas.txt`, `$1` is notas.txt. `if [ -f \"$1\" ]` tests whether the file exists; `for x in a b c` repeats for each value."
+  },
+  "exemplo": {
+   "pt": "$ cat ola.sh\n#!/bin/sh\necho \"olá, $1\"\n$ chmod +x ola.sh\n$ ./ola.sh Patch\nolá, Patch",
+   "en": "$ cat ola.sh\n#!/bin/sh\necho \"hello, $1\"\n$ chmod +x ola.sh\n$ ./ola.sh Patch\nhello, Patch"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "Em `./backup.sh relatorio.txt`, quanto vale `$1` dentro do script?",
+    "en": "In `./backup.sh relatorio.txt`, what is `$1` inside the script?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "1"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O $1 não é o número 1: é o primeiro argumento.",
+      "en": "$1 isn't the number 1: it's the first argument."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Fica vazio",
+      "en": "It's empty"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Só ficaria vazio se você não passasse nada depois do nome.",
+      "en": "It would only be empty if you passed nothing after the name."
+     }
+    },
+    {
+     "texto": {
+      "pt": "relatorio.txt"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: o primeiro valor depois do nome do script.",
+      "en": "Yes: the first value after the script's name."
+     }
+    },
+    {
+     "texto": {
+      "pt": "./backup.sh"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O nome do próprio script é o $0.",
+      "en": "The script's own name is $0."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "cwd": "rotina",
+  "dirs": [
+   "/tmp/cofre"
+  ],
+  "arquivos": {
+   "rotina/backup.sh": "#!/bin/sh\n# copia o relatório para o cofre\ncp relatorio.txt /tmp/cofre/\necho \"backup feito\"\n",
+   "rotina/relatorio.txt": "temperatura ok\n",
+   "rotina/notas.txt": "trocar filtro do ar\n"
+  }
+ },
+ "etapas": [
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Rodar a receita",
+    "en": "Run the recipe"
+   },
+   "pedido": {
+    "pt": "O script backup.sh já existe. Vamos tentar rodá-lo como programa.",
+    "en": "The backup.sh script already exists. Let's try running it as a program."
+   },
+   "comando": "./backup.sh",
+   "pergunta": {
+    "pt": "O que acontece?",
+    "en": "What happens?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Permission denied: falta a permissão de execução",
+      "en": "Permission denied: execute permission is missing"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "Aparece “backup feito”",
+      "en": "“backup feito” appears"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "command not found",
+      "en": "command not found"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "O conteúdo do script aparece na tela",
+      "en": "The script's contents show up"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "Arquivos novos nascem sem o x (executar). Veja no painel: rw-r--r--. Um arquivo só roda como programa depois de chmod +x.",
+    "en": "New files are born without x (execute). See the panel: rw-r--r--. A file only runs as a program after chmod +x."
+   },
+   "painel": [
+    "permissoes"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Ligar o x",
+    "en": "Turn on x"
+   },
+   "pedido": {
+    "pt": "Dê ao script a permissão de execução e rode de novo.",
+    "en": "Give the script execute permission and run it again."
+   },
+   "objetivos": [
+    {
+     "tipo": "modoBits",
+     "caminho": "rotina/backup.sh",
+     "padrao": "??x??????",
+     "texto": {
+      "pt": "backup.sh executável (x para o dono)",
+      "en": "backup.sh executable (x for the owner)"
+     }
+    },
+    {
+     "tipo": "existe",
+     "caminho": "/tmp/cofre/relatorio.txt",
+     "texto": {
+      "pt": "Relatório copiado para /tmp/cofre",
+      "en": "Report copied to /tmp/cofre"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`chmod +x backup.sh` liga o x.",
+     "en": "`chmod +x backup.sh` turns x on."
+    },
+    {
+     "pt": "Depois rode com `./backup.sh` (o ./ diz “o arquivo desta pasta”).",
+     "en": "Then run it with `./backup.sh` (./ means “the file in this folder”)."
+    }
+   ],
+   "solucao": [
+    "chmod +x backup.sh",
+    "./backup.sh"
+   ],
+   "painel": [
+    "permissoes"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Uma receita para qualquer arquivo",
+    "en": "A recipe for any file"
+   },
+   "pedido": {
+    "pt": "O script só sabe copiar o relatorio.txt. Abra com `nano backup.sh`, troque relatorio.txt por \"$1\" e rode `./backup.sh notas.txt`.",
+    "en": "The script only knows how to copy relatorio.txt. Open it with `nano backup.sh`, replace relatorio.txt with \"$1\" and run `./backup.sh notas.txt`."
+   },
+   "objetivos": [
+    {
+     "tipo": "conteudo",
+     "caminho": "rotina/backup.sh",
+     "re": "cp\\s+\"?\\$1\"?",
+     "texto": {
+      "pt": "O cp do script usa \"$1\"",
+      "en": "The script's cp uses \"$1\""
+     }
+    },
+    {
+     "tipo": "existe",
+     "caminho": "/tmp/cofre/notas.txt",
+     "texto": {
+      "pt": "notas.txt copiado para o cofre",
+      "en": "notas.txt copied to the vault"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "No editor, a linha fica: `cp \"$1\" /tmp/cofre/`. Salve com o botão Salvar (ou Ctrl+S).",
+     "en": "In the editor, the line becomes: `cp \"$1\" /tmp/cofre/`. Save with the Save button (or Ctrl+S)."
+    },
+    {
+     "pt": "Rode passando o arquivo: `./backup.sh notas.txt`. O $1 vira notas.txt.",
+     "en": "Run it passing the file: `./backup.sh notas.txt`. $1 becomes notas.txt."
+    }
+   ],
+   "comentario": {
+    "pt": "sem editor: reescrevendo o script com echo",
+    "en": "without the editor: rewriting the script with echo"
+   },
+   "solucao": [
+    "echo '#!/bin/sh' > backup.sh",
+    "echo 'cp \"$1\" /tmp/cofre/' >> backup.sh",
+    "echo 'echo \"backup de $1 feito\"' >> backup.sh",
+    "./backup.sh notas.txt"
+   ],
+   "painel": [
+    "permissoes"
+   ]
+  },
+  {
+   "tipo": "ordenar",
+   "titulo": {
+    "pt": "E se o arquivo não existir?",
+    "en": "What if the file doesn't exist?"
+   },
+   "pedido": {
+    "pt": "Uma versão mais esperta confere se o arquivo existe antes de copiar. As linhas caíram fora de ordem.",
+    "en": "A smarter version checks whether the file exists before copying. The lines fell out of order."
+   },
+   "pergunta": {
+    "pt": "Ponha as linhas do script na ordem certa.",
+    "en": "Put the script's lines in the right order."
+   },
+   "itens": [
+    {
+     "pt": "`#!/bin/sh`"
+    },
+    {
+     "pt": "`if [ -f \"$1\" ]; then`"
+    },
+    {
+     "pt": "`  cp \"$1\" /tmp/cofre/`"
+    },
+    {
+     "pt": "`else`"
+    },
+    {
+     "pt": "`  echo \"não achei $1\"`",
+     "en": "`  echo \"not found: $1\"`"
+    },
+    {
+     "pt": "`fi`"
+    }
+   ],
+   "dica": {
+    "pt": "O #!/bin/sh vem sempre primeiro; o if abre e o fi fecha. O else separa o “se sim” do “se não”.",
+    "en": "#!/bin/sh always comes first; if opens and fi closes. else separates “if yes” from “if not”."
+   },
+   "fb": {
+    "pt": "Isso: se o arquivo existe, copia; senão, avisa. E o fi fecha o if.",
+    "en": "Yes: if the file exists, copy; otherwise, warn. And fi closes the if."
+   }
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "A ronda das salas",
+   "en": "The room round"
+  },
+  "cenario": {
+   "cwd": "turno",
+   "arquivos": {
+    "turno/ronda.sh": "#!/bin/sh\nfor sala in A B C; do\n  echo \"verificando sala $sala\"\ndone\n"
+   }
+  },
+  "pedido": {
+   "pt": "Relay deixou um script que faz a ronda das salas, mas ele não roda como programa e esqueceu a sala D. Faça `./ronda.sh` funcionar e incluir a sala D. Termine rodando a ronda.",
+   "en": "Relay left a script that does the room round, but it won't run as a program and forgot room D. Make `./ronda.sh` work and include room D. Finish by running the round."
+  },
+  "objetivos": [
+   {
+    "tipo": "modoBits",
+    "caminho": "turno/ronda.sh",
+    "padrao": "??x??????",
+    "texto": {
+     "pt": "ronda.sh executável",
+     "en": "ronda.sh executable"
+    }
+   },
+   {
+    "tipo": "conteudo",
+    "caminho": "turno/ronda.sh",
+    "re": "for sala in .*\\bD\\b",
+    "texto": {
+     "pt": "A lista do for inclui D",
+     "en": "The for list includes D"
+    }
+   },
+   {
+    "tipo": "saidaTem",
+    "re": "verificando sala D",
+    "texto": {
+     "pt": "A última saída mostra “verificando sala D”",
+     "en": "The last output shows “verificando sala D”"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "São duas mudanças: a permissão (chmod) e o conteúdo (nano).",
+    "en": "Two changes: the permission (chmod) and the content (nano)."
+   }
+  ],
+  "comentario": {
+   "pt": "sem editor: reescrevendo o script com echo",
+   "en": "without the editor: rewriting the script with echo"
+  },
+  "solucao": [
+   "chmod +x ronda.sh",
+   "echo '#!/bin/sh' > ronda.sh",
+   "echo 'for sala in A B C D; do' >> ronda.sh",
+   "echo '  echo \"verificando sala $sala\"' >> ronda.sh",
+   "echo 'done' >> ronda.sh",
+   "./ronda.sh"
+  ],
+  "painel": [
+   "permissoes"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "#!/bin/sh",
+   "def": {
+    "pt": "Primeira linha do script: diz quem lê a receita.",
+    "en": "First line of a script: says who reads the recipe."
+   }
+  },
+  {
+   "termo": "chmod +x",
+   "def": {
+    "pt": "Liga a permissão de execução. Sem ela: Permission denied.",
+    "en": "Turns on execute permission. Without it: Permission denied."
+   }
+  },
+  {
+   "termo": "./script",
+   "def": {
+    "pt": "Roda o arquivo desta pasta como programa.",
+    "en": "Runs the file in this folder as a program."
+   }
+  },
+  {
+   "termo": "$1",
+   "def": {
+    "pt": "O primeiro argumento passado ao script.",
+    "en": "The first argument passed to the script."
+   }
+  },
+  {
+   "termo": "if [ -f \"$1\" ]",
+   "def": {
+    "pt": "Decide: o arquivo existe? then … else … fi.",
+    "en": "Decides: does the file exist? then … else … fi."
+   }
+  },
+  {
+   "termo": "for x in …",
+   "def": {
+    "pt": "Repete os comandos para cada valor da lista; termina em done.",
+    "en": "Repeats the commands for each value in the list; ends with done."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "A rotina roda sozinha agora. Automatizar é isso: escrever uma vez e confiar na receita.",
+  "en": "The routine runs on its own now. That's automation: write it once and trust the recipe."
+ }
+}

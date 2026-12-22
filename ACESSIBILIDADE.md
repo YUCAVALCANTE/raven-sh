@@ -26,11 +26,26 @@ Antes das correções: 14 apontamentos somando as telas e os três tamanhos.
 - Teclado: o foco aparece em todos os links e botões, com o realce em fósforo.
 - Movimento e efeito CRT: o painel "Exibição" desliga o efeito de tela antiga, liga alto contraste e troca a fonte; a cena respeita "reduzir movimento" do sistema.
 
+## Auditoria do jogo (22/12/2026)
+
+**Telas auditadas:** sala (primeira visita e com progresso), mapa dos consoles, diagnóstico "Já sei um pouco", lição, cada tipo de etapa da missão (previsão, terminal, escolha, ordenar) antes e depois de responder, fim de missão, revisão, caderno e certificado, em português e em inglês; mais a ementa (temas claro e escuro), uma página de aula e a 404. Três tamanhos: computador, iPhone 13 emulado e 320 px. O teste joga as missões de verdade (`testes/jogador.mjs`), então cada estado é auditado como alguém o veria.
+
+| Problema | Critério | Correção |
+|---|---|---|
+| Consoles do mapa com nome acessível diferente do texto visível | 2.5.3 | O link usa o próprio texto do monitor como nome. |
+| "< Code Fauna" no celular com menos de 24 px de largura | 2.5.8 | Largura mínima de 32 px. |
+| Links "anterior/próxima" das aulas pequenos demais | 2.5.8 | Viraram botões de 44 px de altura. |
+| Em 320 px, o topo rolava 31 a 39 px para o lado | 1.4.10 | A troca de idioma fica só em Ajustes nessa largura. |
+| Blocos de código com rolagem não recebiam foco | 2.1.1 | Recebem foco pelo teclado. |
+
+**Resultado:** 0 problemas em todas as telas, nos três tamanhos.
+
+**Pensado para leitores de tela e teclado:** o terminal é um campo de texto com rótulo (o prompt); a saída fica numa região que pode receber foco; cada objetivo cumprido é anunciado ("Objetivo cumprido: 1 de 2"); a lista de ordenar usa botões "Subir/Descer" com o nome do item e anuncia a nova posição; o personagem e a cena são decorativos (`aria-hidden`); o foco vai para o título de cada etapa.
+
 ## O que ainda falta
 
-1. Quando o jogo existir: auditar todas as telas dele (modelo de experiência do Coral.py e do Silk.web) e acrescentar ao teste.
-2. Leitor de tela de verdade (NVDA, VoiceOver, TalkBack), principalmente o terminal simulado.
-3. Celular real: o teste usa emulação.
+1. Leitor de tela de verdade (NVDA, VoiceOver, TalkBack), principalmente o terminal simulado.
+2. Celular real: o teste usa emulação.
 
 ## Como rodar
 

@@ -1,14 +1,15 @@
 // Auditoria automática de acessibilidade do Raven.sh com axe-core (regras WCAG 2.0, 2.1 e 2.2 A/AA e boas práticas).
-// Enquanto o jogo não é jogável, audita a página do curso (ementa) no Chromium: computador, celular emulado e
-// tela de 320 px, temas claro e escuro, português e inglês. Confere também rolagem horizontal (reflow) e alvos de
-// toque menores que 24 px (links no meio do texto são exceção da WCAG 2.5.8). Quando o jogo ficar jogável, as telas
-// dele entram aqui. Não substitui teste com leitor de tela nem com pessoas. Detalhes em ACESSIBILIDADE.md.
+// Audita todas as telas do jogo (sala, mapa, lição, cada tipo de etapa da missão antes e depois de responder,
+// fim de missão, revisão, caderno, diagnóstico, certificado), em português e inglês, e as páginas estáticas
+// (ementa nos temas claro e escuro, aula, 404), no Chromium: computador, celular emulado e tela de 320 px. Confere também rolagem horizontal (reflow) e alvos de
+// toque menores que 24 px (links no meio do texto são exceção da WCAG 2.5.8).  Não substitui teste com leitor de tela nem com pessoas. Detalhes em ACESSIBILIDADE.md.
 //
 // Uso, com o site servido localmente (python -m http.server 8000):
 //   npm i --no-save playwright axe-core
 //   node testes/acessibilidade.mjs [http://localhost:8000/]
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { jogarMissao } from './jogador.mjs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -37,16 +38,39 @@ async function novaPagina(b, opts) {
 const MODOS = [['computador', { viewport: { width: 1280, height: 900 } }], ['celular', devices['iPhone 13']], ['320 px', { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }]];
 const IDIOMA_EN = 'button[data-set-lang=en]';
 
-// Telas: a página em português e em inglês, nos temas claro e escuro, e a página de erro 404.
 const b = await chromium.launch();
-for (const [modo, opts] of MODOS) for (const tema of ['light', 'dark']) {
-  console.log(`\n== ${modo}, tema ${tema === 'light' ? 'claro' : 'escuro'}`);
-  const p = await novaPagina(b, { ...opts, colorScheme: tema, locale: 'pt-BR' });
-  await p.goto(BASE); await p.waitForTimeout(900); await auditar(p, 'página (português)');
-  const idioma = p.locator(IDIOMA_EN + ':visible').first();
-  if (await idioma.count()) { await idioma.click(); await p.waitForTimeout(400); await auditar(p, 'página (inglês)'); }
-  await p.goto(BASE + '404.html'); await p.waitForTimeout(400); await auditar(p, 'página 404');
-  await p.context().close();
+for (const [modo, opts] of MODOS) {
+  // O jogo, do zero, como um aluno novo.
+  for (const lang of ['pt', 'en']) {
+    console.log(`\n== ${modo}, jogo em ${lang === 'pt' ? 'português' : 'inglês'}`);
+    const p = await novaPagina(b, { ...opts, locale: lang === 'pt' ? 'pt-BR' : 'en-US', reducedMotion: 'reduce' });
+    await p.addInitScript(l => { if (!localStorage.getItem('code-fauna-idioma')) localStorage.setItem('code-fauna-idioma', l); }, lang);
+    await p.goto(BASE); await p.locator('.monitor').waitFor(); await auditar(p, 'sala (primeira visita)');
+    await p.goto(BASE + '#/mapa'); await auditar(p, 'mapa dos consoles');
+    await p.goto(BASE + '#/diagnostico'); await auditar(p, 'diagnóstico "Já sei um pouco"');
+    await p.goto(BASE + '#/licao/m01'); await auditar(p, 'lição');
+    const vistos = new Set();
+    for (const id of ['m01', 'm02', 'm03', 'm04']) {
+      await jogarMissao(p, BASE, id, async tipo => { if (!vistos.has(tipo)) { vistos.add(tipo); await auditar(p, `missão: ${tipo}`); } });
+      if (id === 'm01') await auditar(p, 'fim da missão');
+    }
+    await p.goto(BASE + '#/revisao'); await auditar(p, 'revisão');
+    await p.goto(BASE + '#/caderno'); await auditar(p, 'caderno');
+    await p.goto(BASE + '#/certificado'); await auditar(p, 'certificado (incompleto)');
+    await p.goto(BASE); await auditar(p, 'sala (com progresso)');
+    await p.context().close();
+  }
+  // Páginas estáticas: ementa (temas claro e escuro), uma aula e a 404.
+  for (const tema of ['light', 'dark']) {
+    console.log(`\n== ${modo}, páginas, tema ${tema === 'light' ? 'claro' : 'escuro'}`);
+    const p = await novaPagina(b, { ...opts, colorScheme: tema, locale: 'pt-BR' });
+    await p.goto(BASE + 'ementa/'); await p.waitForTimeout(900); await auditar(p, 'ementa (português)');
+    const idioma = p.locator(IDIOMA_EN + ':visible').first();
+    if (await idioma.count()) { await idioma.click(); await p.waitForTimeout(400); await auditar(p, 'ementa (inglês)'); }
+    await p.goto(BASE + 'aulas/terminal-pwd-ls-cd/'); await auditar(p, 'aula');
+    await p.goto(BASE + '404.html'); await p.waitForTimeout(400); await auditar(p, 'página 404');
+    await p.context().close();
+  }
 }
 await b.close();
 console.log(problemas ? `\n${problemas} problema(s) de acessibilidade.` : '\nNenhum problema encontrado.');

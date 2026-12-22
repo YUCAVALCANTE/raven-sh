@@ -1,0 +1,411 @@
+{
+ "id": "m09",
+ "mundo": 9,
+ "quem": "relay",
+ "seo": {
+  "slug": "docker-containers-para-iniciantes",
+  "titulo": {
+   "pt": "Docker para iniciantes: imagem, container e volume",
+   "en": "Docker for beginners: image, container and volume"
+  },
+  "descricao": {
+   "pt": "Entenda a diferença entre imagem e container, construa e rode containers e descubra por que os dados somem sem um volume.",
+   "en": "Understand the difference between image and container, build and run containers and find out why data disappears without a volume."
+  }
+ },
+ "titulo": {
+  "pt": "Caixas que viajam",
+  "en": "Boxes that travel"
+ },
+ "abertura": {
+  "pt": "“Na minha máquina funciona.” Já ouviu? O serviço de pedidos roda bem num computador e quebra no outro.\n\nVamos empacotar o serviço numa caixa que leva tudo o que ele precisa: um container. E aprender onde guardar os dados para eles não sumirem.",
+  "en": "“It works on my machine.” Ever heard it? The orders service runs fine on one computer and breaks on another.\n\nLet's pack the service into a box that carries everything it needs: a container. And learn where to keep the data so it doesn't vanish."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "O Dockerfile é a receita: de que base partir, o que copiar, o que rodar. `docker build -t nome:versao .` segue a receita e gera uma imagem, um pacote pronto.\n\nUm container é uma imagem rodando, isolada das outras. `docker run --name x imagem` liga um; da mesma imagem saem quantos containers você quiser. `docker ps` lista os que estão rodando.\n\nO que um container grava dentro dele some quando ele é apagado. Para os dados sobreviverem, eles ficam num volume, um espaço guardado fora do container: `docker run -v dados:/dados …`.",
+   "en": "The Dockerfile is the recipe: what base to start from, what to copy, what to run. `docker build -t name:version .` follows the recipe and produces an image, a ready package.\n\nA container is an image running, isolated from the others. `docker run --name x image` starts one; one image can become as many containers as you like. `docker ps` lists the running ones.\n\nWhat a container writes inside itself is gone when it's removed. For data to survive, it lives in a volume, a space kept outside the container: `docker run -v dados:/dados …`."
+  },
+  "exemplo": {
+   "pt": "$ docker build -t ola:1.0 .\nSuccessfully tagged ola:1.0\n$ docker run -d --name ola-1 ola:1.0\n$ docker ps\nNAME   IMAGE    STATUS\nola-1  ola:1.0  Up",
+   "en": "$ docker build -t ola:1.0 .\nSuccessfully tagged ola:1.0\n$ docker run -d --name ola-1 ola:1.0\n$ docker ps\nNAME   IMAGE    STATUS\nola-1  ola:1.0  Up"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "Qual a diferença entre imagem e container?",
+    "en": "What's the difference between an image and a container?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "São a mesma coisa com nomes diferentes",
+      "en": "They're the same thing with different names"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Uma é a receita pronta, o outro é ela em funcionamento.",
+      "en": "One is the ready recipe, the other is it running."
+     }
+    },
+    {
+     "texto": {
+      "pt": "O container é o arquivo Dockerfile",
+      "en": "The container is the Dockerfile"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O Dockerfile é a receita; dela sai a imagem; da imagem sai o container.",
+      "en": "The Dockerfile is the recipe; it yields the image; the image yields the container."
+     }
+    },
+    {
+     "texto": {
+      "pt": "A imagem é uma foto da tela do container",
+      "en": "The image is a screenshot of the container"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Imagem aqui é um pacote de software, não uma figura.",
+      "en": "Image here means a software package, not a picture."
+     }
+    },
+    {
+     "texto": {
+      "pt": "A imagem é o pacote pronto; o container é a imagem rodando",
+      "en": "The image is the ready package; the container is the image running"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. Uma imagem, muitos containers.",
+      "en": "Yes. One image, many containers."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "cwd": "pedidos",
+  "arquivos": {
+   "pedidos/Dockerfile": "FROM base-leve\nLABEL app=pedidos\nCOPY . /app\nCMD [\"pedidos\"]\n",
+   "pedidos/app.txt": "serviço de pedidos\n"
+  }
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Empacotar e ligar",
+    "en": "Pack and start"
+   },
+   "pedido": {
+    "pt": "Construa a imagem pedidos:1.0 a partir do Dockerfile desta pasta e rode um container chamado pedidos-a.",
+    "en": "Build the pedidos:1.0 image from this folder's Dockerfile and run a container called pedidos-a."
+   },
+   "objetivos": [
+    {
+     "tipo": "imagem",
+     "tag": "pedidos:1.0",
+     "texto": {
+      "pt": "Imagem pedidos:1.0 construída",
+      "en": "pedidos:1.0 image built"
+     }
+    },
+    {
+     "tipo": "containers",
+     "min": 1,
+     "imagem": "pedidos:1.0",
+     "texto": {
+      "pt": "Um container rodando a partir dela",
+      "en": "A container running from it"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`docker build -t pedidos:1.0 .` (o ponto no fim é “esta pasta”).",
+     "en": "`docker build -t pedidos:1.0 .` (the dot at the end means “this folder”)."
+    },
+    {
+     "pt": "`docker run -d --name pedidos-a pedidos:1.0`.",
+     "en": "`docker run -d --name pedidos-a pedidos:1.0`."
+    }
+   ],
+   "solucao": [
+    "docker build -t pedidos:1.0 .",
+    "docker run -d --name pedidos-a pedidos:1.0"
+   ],
+   "painel": [
+    "arquivos",
+    "containers"
+   ]
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "O pedido perdido",
+    "en": "The lost order"
+   },
+   "preparar": [
+    "docker exec pedidos-a novo-pedido",
+    "docker rm -f pedidos-a",
+    "docker run -d --name pedidos-b pedidos:1.0"
+   ],
+   "pedido": {
+    "pt": "Enquanto você olhava, eu gravei o pedido #1002 no pedidos-a, apaguei esse container e liguei um novo, o pedidos-b. Vamos ver os pedidos dele.",
+    "en": "While you were looking, I saved order #1002 in pedidos-a, removed that container and started a new one, pedidos-b. Let's see its orders."
+   },
+   "comando": "docker exec pedidos-b cat /dados/pedidos.txt",
+   "pergunta": {
+    "pt": "O que o pedidos-b mostra?",
+    "en": "What does pedidos-b show?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Só o pedido #1001: o #1002 sumiu com o container apagado",
+      "en": "Only order #1001: #1002 vanished with the removed container"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "Os pedidos #1001 e #1002",
+      "en": "Orders #1001 and #1002"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Nenhum pedido e um erro",
+      "en": "No orders and an error"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Só o pedido #1002",
+      "en": "Only order #1002"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "Cada container começa do zero, a partir da imagem. O que o pedidos-a gravou dentro dele foi embora junto. Para guardar dados, use um volume.",
+    "en": "Every container starts from scratch, from the image. What pedidos-a saved inside itself went away with it. To keep data, use a volume."
+   },
+   "painel": [
+    "containers"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Dados que sobrevivem",
+    "en": "Data that survives"
+   },
+   "pedido": {
+    "pt": "Rode o pedidos-c com o volume dados (`-v dados:/dados`), grave um pedido com `docker exec pedidos-c novo-pedido`, apague o pedidos-c, ligue outro com o mesmo volume e confira que o pedido continua lá.",
+    "en": "Run pedidos-c with the dados volume (`-v dados:/dados`), save an order with `docker exec pedidos-c novo-pedido`, remove pedidos-c, start another with the same volume and check the order is still there."
+   },
+   "objetivos": [
+    {
+     "tipo": "volumeComDados",
+     "min": 2,
+     "removido": "pedidos-c",
+     "texto": {
+      "pt": "Um pedido novo guardado no volume, e o pedidos-c apagado",
+      "en": "A new order kept in the volume, and pedidos-c removed"
+     }
+    },
+    {
+     "tipo": "containerComVolume",
+     "texto": {
+      "pt": "Um container novo rodando com o volume",
+      "en": "A new container running with the volume"
+     }
+    },
+    {
+     "tipo": "saidaTem",
+     "re": "pedido #1002",
+     "texto": {
+      "pt": "A última saída mostra o pedido #1002",
+      "en": "The last output shows order #1002"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Primeiro: `docker run -d --name pedidos-c -v dados:/dados pedidos:1.0`.",
+     "en": "First: `docker run -d --name pedidos-c -v dados:/dados pedidos:1.0`."
+    },
+    {
+     "pt": "Para apagar um container rodando: `docker rm -f pedidos-c`. Depois rode outro (pedidos-d) com o mesmo -v e peça `docker exec pedidos-d cat /dados/pedidos.txt`.",
+     "en": "To remove a running container: `docker rm -f pedidos-c`. Then run another (pedidos-d) with the same -v and ask `docker exec pedidos-d cat /dados/pedidos.txt`."
+    }
+   ],
+   "solucao": [
+    "docker run -d --name pedidos-c -v dados:/dados pedidos:1.0",
+    "docker exec pedidos-c novo-pedido",
+    "docker rm -f pedidos-c",
+    "docker run -d --name pedidos-d -v dados:/dados pedidos:1.0",
+    "docker exec pedidos-d cat /dados/pedidos.txt"
+   ],
+   "painel": [
+    "containers"
+   ]
+  },
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "Onde guardar",
+    "en": "Where to keep it"
+   },
+   "pedido": {
+    "pt": "Uma decisão de projeto para fechar.",
+    "en": "A design decision to close."
+   },
+   "pergunta": {
+    "pt": "O banco de dados de um serviço vai rodar em container. Onde ficam os dados?",
+    "en": "A service's database will run in a container. Where does the data live?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Dentro da imagem",
+      "en": "Inside the image"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "A imagem é só leitura e igual para todos; dados mudam.",
+      "en": "The image is read-only and the same for everyone; data changes."
+     }
+    },
+    {
+     "texto": {
+      "pt": "No Dockerfile",
+      "en": "In the Dockerfile"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O Dockerfile é a receita, não o lugar dos dados.",
+      "en": "The Dockerfile is the recipe, not where data lives."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Num volume, para sobreviverem quando o container for trocado",
+      "en": "In a volume, so it survives when the container is replaced"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: containers são descartáveis; os dados não.",
+      "en": "Yes: containers are disposable; data isn't."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Dentro do container, que é mais rápido",
+      "en": "Inside the container, it's faster"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Na primeira troca de versão, tudo se perderia.",
+      "en": "At the first version change, everything would be lost."
+     }
+    }
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "A agenda",
+   "en": "The calendar"
+  },
+  "cenario": {
+   "cwd": "agenda",
+   "arquivos": {
+    "agenda/Dockerfile": "FROM base-leve\nLABEL app=agenda\nCOPY . /app\nCMD [\"agenda\"]\n",
+    "agenda/app.txt": "agenda do centro\n"
+   }
+  },
+  "pedido": {
+   "pt": "Empacote a agenda como agenda:2.0 e rode dois containers dela, agenda-1 e agenda-2, os dois guardando dados no volume agenda-dados.",
+   "en": "Pack the calendar as agenda:2.0 and run two containers of it, agenda-1 and agenda-2, both keeping data in the agenda-dados volume."
+  },
+  "objetivos": [
+   {
+    "tipo": "imagem",
+    "tag": "agenda:2.0",
+    "texto": {
+     "pt": "Imagem agenda:2.0",
+     "en": "agenda:2.0 image"
+    }
+   },
+   {
+    "tipo": "containers",
+    "min": 2,
+    "imagem": "agenda:2.0",
+    "texto": {
+     "pt": "Dois containers da agenda rodando",
+     "en": "Two calendar containers running"
+    }
+   },
+   {
+    "tipo": "containerComVolume",
+    "texto": {
+     "pt": "Com o volume de dados",
+     "en": "With the data volume"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Um build e dois runs, cada um com --name diferente e o mesmo -v.",
+    "en": "One build and two runs, each with a different --name and the same -v."
+   }
+  ],
+  "solucao": [
+   "docker build -t agenda:2.0 .",
+   "docker run -d --name agenda-1 -v agenda-dados:/dados agenda:2.0",
+   "docker run -d --name agenda-2 -v agenda-dados:/dados agenda:2.0"
+  ],
+  "painel": [
+   "containers"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "Dockerfile",
+   "def": {
+    "pt": "A receita do pacote: base, arquivos, comando.",
+    "en": "The package recipe: base, files, command."
+   }
+  },
+  {
+   "termo": "imagem",
+   "def": {
+    "pt": "O pacote pronto, gerado com docker build -t.",
+    "en": "The ready package, built with docker build -t."
+   }
+  },
+  {
+   "termo": "container",
+   "def": {
+    "pt": "Uma imagem rodando, isolada. Uma imagem, muitos containers.",
+    "en": "An image running, isolated. One image, many containers."
+   }
+  },
+  {
+   "termo": "volume (-v)",
+   "def": {
+    "pt": "Espaço fora do container onde os dados sobrevivem.",
+    "en": "Space outside the container where data survives."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "Agora o serviço de pedidos viaja numa caixa e funciona em qualquer máquina. E os pedidos não somem mais.",
+  "en": "Now the orders service travels in a box and works on any machine. And orders don't vanish anymore."
+ }
+}

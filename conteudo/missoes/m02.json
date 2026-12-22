@@ -1,0 +1,427 @@
+{
+ "id": "m02",
+ "mundo": 2,
+ "quem": "raven",
+ "seo": {
+  "slug": "arquivos-e-permissoes-linux",
+  "titulo": {
+   "pt": "Arquivos e permissões no Linux: mkdir, mv, cp, rm e chmod",
+   "en": "Files and permissions in Linux: mkdir, mv, cp, rm and chmod"
+  },
+  "descricao": {
+   "pt": "Organize arquivos no terminal com mkdir, mv, cp e rm, use o * para vários arquivos e entenda as permissões rwx com ls -l e chmod.",
+   "en": "Organise files in the terminal with mkdir, mv, cp and rm, use * for many files and understand rwx permissions with ls -l and chmod."
+  }
+ },
+ "titulo": {
+  "pt": "A sala dos arquivos",
+  "en": "The file room"
+ },
+ "abertura": {
+  "pt": "A pasta bagunca tem fotos e relatórios todos misturados, e um arquivo de lixo no meio.\n\nVamos arrumar: criar pastas, mover, copiar, apagar com cuidado e proteger o que é confidencial.",
+  "en": "The bagunca folder has photos and reports all mixed up, with a junk file in the middle.\n\nLet's tidy up: create folders, move, copy, delete carefully and protect what's confidential."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "`mkdir nome` cria uma pasta. `mv origem destino` move um arquivo (ou renomeia, se o destino for um nome novo). `cp origem destino` copia, e o original fica onde estava. `rm arquivo` apaga, e no terminal não existe lixeira.\n\nO `*` vale por “qualquer coisa”: `*.png` são todos os arquivos que terminam em .png.\n\n`ls -l` mostra as permissões, como `-rw-r--r--`: três trios para dono, grupo e outros. r lê, w escreve, x executa. Com `chmod 600 arquivo`, só o dono lê e escreve (6 = r+w, 0 = nada).",
+   "en": "`mkdir name` creates a folder. `mv source target` moves a file (or renames it, if the target is a new name). `cp source target` copies, and the original stays put. `rm file` deletes, and the terminal has no recycle bin.\n\n`*` means “anything”: `*.png` is every file ending in .png.\n\n`ls -l` shows permissions, like `-rw-r--r--`: three trios for owner, group and others. r reads, w writes, x executes. With `chmod 600 file`, only the owner reads and writes (6 = r+w, 0 = nothing)."
+  },
+  "exemplo": {
+   "pt": "$ mkdir fotos\n$ mv foto1.png fotos/\n$ ls fotos\nfoto1.png\n$ mv nota.txt lembrete.txt\n# o mesmo arquivo, com nome novo",
+   "en": "$ mkdir fotos\n$ mv foto1.png fotos/\n$ ls fotos\nfoto1.png\n$ mv nota.txt lembrete.txt\n# the same file, with a new name"
+  },
+  "confira": {
+   "pergunta": {
+    "pt": "O que `mv a.txt b.txt` faz, se b.txt ainda não existe?",
+    "en": "What does `mv a.txt b.txt` do if b.txt doesn't exist yet?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Cria uma pasta b.txt",
+      "en": "Creates a folder b.txt"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Pastas se criam com mkdir.",
+      "en": "Folders are created with mkdir."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Renomeia a.txt para b.txt",
+      "en": "Renames a.txt to b.txt"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: mover para um nome novo é renomear.",
+      "en": "Yes: moving to a new name is renaming."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Cria uma cópia chamada b.txt",
+      "en": "Creates a copy called b.txt"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Copiar é o cp. Com mv, o a.txt deixa de existir.",
+      "en": "Copying is cp. With mv, a.txt no longer exists."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Dá erro, porque b.txt não existe",
+      "en": "Errors, because b.txt doesn't exist"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O destino não precisa existir: ele vira o nome novo.",
+      "en": "The target doesn't need to exist: it becomes the new name."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "cwd": "bagunca",
+  "arquivos": {
+   "bagunca/foto1.png": "(imagem)\n",
+   "bagunca/foto2.png": "(imagem)\n",
+   "bagunca/relatorio-jan.txt": "Janeiro: tudo estável.\n",
+   "bagunca/relatorio-fev.txt": "Fevereiro: CONFIDENCIAL. Falha no gerador.\n",
+   "bagunca/lixo.tmp": "temporário\n"
+  }
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Uma pasta para cada coisa",
+    "en": "A folder for each thing"
+   },
+   "pedido": {
+    "pt": "Crie as pastas fotos e relatorios e mova cada arquivo para a sua. Dica de quem tem preguiça: o * move vários de uma vez.",
+    "en": "Create the folders fotos and relatorios and move each file into its own. A lazy person's tip: * moves many at once."
+   },
+   "objetivos": [
+    {
+     "tipo": "existe",
+     "caminho": "bagunca/fotos/foto1.png",
+     "texto": {
+      "pt": "foto1.png dentro de fotos/",
+      "en": "foto1.png inside fotos/"
+     }
+    },
+    {
+     "tipo": "existe",
+     "caminho": "bagunca/fotos/foto2.png",
+     "texto": {
+      "pt": "foto2.png dentro de fotos/",
+      "en": "foto2.png inside fotos/"
+     }
+    },
+    {
+     "tipo": "existe",
+     "caminho": "bagunca/relatorios/relatorio-jan.txt",
+     "texto": {
+      "pt": "relatorio-jan.txt dentro de relatorios/",
+      "en": "relatorio-jan.txt inside relatorios/"
+     }
+    },
+    {
+     "tipo": "existe",
+     "caminho": "bagunca/relatorios/relatorio-fev.txt",
+     "texto": {
+      "pt": "relatorio-fev.txt dentro de relatorios/",
+      "en": "relatorio-fev.txt inside relatorios/"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Primeiro as pastas: `mkdir fotos relatorios` cria as duas.",
+     "en": "Folders first: `mkdir fotos relatorios` creates both."
+    },
+    {
+     "pt": "Depois mova: `mv *.png fotos/` leva todas as fotos de uma vez. Faça o mesmo com os relatórios.",
+     "en": "Then move: `mv *.png fotos/` takes every photo at once. Do the same with the reports."
+    }
+   ],
+   "solucao": [
+    "mkdir fotos relatorios",
+    "mv *.png fotos/",
+    "mv relatorio-*.txt relatorios/"
+   ],
+   "painel": [
+    "arquivos"
+   ]
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Copiar não é mover",
+    "en": "Copying isn't moving"
+   },
+   "pedido": {
+    "pt": "Raven quer uma cópia do relatório de janeiro aqui fora, para mandar por e-mail.",
+    "en": "Raven wants a copy of January's report out here, to send by email."
+   },
+   "comando": "cp relatorios/relatorio-jan.txt copia.txt && ls relatorios",
+   "pergunta": {
+    "pt": "Depois de copiar, o que fica dentro de relatorios/?",
+    "en": "After copying, what stays inside relatorios/?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Os dois relatórios e a copia.txt",
+      "en": "Both reports and copia.txt"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Os dois relatórios, como antes",
+      "en": "Both reports, as before"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "Só o relatório de fevereiro",
+      "en": "Only February's report"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Nada: a pasta fica vazia",
+      "en": "Nothing: the folder is empty"
+     },
+     "ok": false
+    }
+   ],
+   "explica": {
+    "pt": "cp deixa o original no lugar e cria o arquivo novo no destino (aqui, copia.txt na pasta atual). Quem tira o arquivo do lugar é o mv.",
+    "en": "cp leaves the original in place and creates the new file at the target (here, copia.txt in the current folder). mv is what takes the file away."
+   },
+   "painel": [
+    "arquivos"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Apagar com cuidado",
+    "en": "Delete carefully"
+   },
+   "pedido": {
+    "pt": "O e-mail foi. Apague o lixo.tmp e a copia.txt. Atenção: no terminal não existe lixeira, então confira o nome antes de apertar Enter.",
+    "en": "The email went out. Delete lixo.tmp and copia.txt. Careful: the terminal has no recycle bin, so check the name before pressing Enter."
+   },
+   "objetivos": [
+    {
+     "tipo": "naoExiste",
+     "caminho": "bagunca/lixo.tmp",
+     "texto": {
+      "pt": "lixo.tmp apagado",
+      "en": "lixo.tmp deleted"
+     }
+    },
+    {
+     "tipo": "naoExiste",
+     "caminho": "bagunca/copia.txt",
+     "texto": {
+      "pt": "copia.txt apagada",
+      "en": "copia.txt deleted"
+     }
+    },
+    {
+     "tipo": "existe",
+     "caminho": "bagunca/relatorios/relatorio-jan.txt",
+     "texto": {
+      "pt": "O relatório original continua lá",
+      "en": "The original report is still there"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`rm` aceita vários arquivos: `rm um.txt outro.txt`.",
+     "en": "`rm` takes several files: `rm one.txt other.txt`."
+    }
+   ],
+   "solucao": [
+    "rm lixo.tmp copia.txt"
+   ],
+   "painel": [
+    "arquivos"
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Só para os seus olhos",
+    "en": "For your eyes only"
+   },
+   "pedido": {
+    "pt": "O relatório de fevereiro é confidencial. Veja as permissões dele com `ls -l` e deixe só você ler e escrever (rw-------).",
+    "en": "February's report is confidential. Check its permissions with `ls -l` and leave it readable and writable only by you (rw-------)."
+   },
+   "objetivos": [
+    {
+     "tipo": "historicoTem",
+     "re": "^ls\\s+(-\\w*l)",
+     "texto": {
+      "pt": "Ver as permissões com `ls -l`",
+      "en": "Check permissions with `ls -l`"
+     }
+    },
+    {
+     "tipo": "modo",
+     "caminho": "bagunca/relatorios/relatorio-fev.txt",
+     "igual": "rw-------",
+     "texto": {
+      "pt": "relatorio-fev.txt com permissão rw------- (600)",
+      "en": "relatorio-fev.txt with permission rw------- (600)"
+     }
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Em `-rw-r--r--`, depois do primeiro traço vêm três trios: dono, grupo e outros.",
+     "en": "In `-rw-r--r--`, after the first dash come three trios: owner, group and others."
+    },
+    {
+     "pt": "Cada trio vira um número: r=4, w=2, x=1. rw- é 6, --- é 0. Então rw------- é 600.",
+     "en": "Each trio becomes a number: r=4, w=2, x=1. rw- is 6, --- is 0. So rw------- is 600."
+    }
+   ],
+   "solucao": [
+    "ls -l relatorios",
+    "chmod 600 relatorios/relatorio-fev.txt"
+   ],
+   "painel": [
+    "permissoes"
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "A caixa de entrada",
+   "en": "The inbox"
+  },
+  "cenario": {
+   "cwd": "entrada",
+   "arquivos": {
+    "entrada/nota1.txt": "Comprar fusíveis.\n",
+    "entrada/nota2.txt": "Senha do cofre: troque amanhã.\n",
+    "entrada/rascunho.tmp": "...\n"
+   }
+  },
+  "pedido": {
+   "pt": "Arrume a caixa de entrada: crie a pasta notas, mova as duas notas para ela, apague o rascunho.tmp e deixe a nota2.txt legível só por você.",
+   "en": "Tidy the inbox: create the notas folder, move both notes into it, delete rascunho.tmp and make nota2.txt readable only by you."
+  },
+  "objetivos": [
+   {
+    "tipo": "existe",
+    "caminho": "entrada/notas/nota1.txt",
+    "texto": {
+     "pt": "nota1.txt em notas/",
+     "en": "nota1.txt in notas/"
+    }
+   },
+   {
+    "tipo": "existe",
+    "caminho": "entrada/notas/nota2.txt",
+    "texto": {
+     "pt": "nota2.txt em notas/",
+     "en": "nota2.txt in notas/"
+    }
+   },
+   {
+    "tipo": "naoExiste",
+    "caminho": "entrada/rascunho.tmp",
+    "texto": {
+     "pt": "rascunho.tmp apagado",
+     "en": "rascunho.tmp deleted"
+    }
+   },
+   {
+    "tipo": "modo",
+    "caminho": "entrada/notas/nota2.txt",
+    "igual": "rw-------",
+    "texto": {
+     "pt": "nota2.txt com rw------- (600)",
+     "en": "nota2.txt with rw------- (600)"
+    }
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "São os mesmos quatro comandos da sala dos arquivos: mkdir, mv, rm e chmod.",
+    "en": "It's the same four commands as in the file room: mkdir, mv, rm and chmod."
+   }
+  ],
+  "solucao": [
+   "mkdir notas",
+   "mv nota*.txt notas/",
+   "rm rascunho.tmp",
+   "chmod 600 notas/nota2.txt"
+  ],
+  "painel": [
+   "permissoes"
+  ]
+ },
+ "conceitos": [
+  {
+   "termo": "mkdir",
+   "def": {
+    "pt": "Cria uma pasta (ou várias: `mkdir a b`).",
+    "en": "Creates a folder (or several: `mkdir a b`)."
+   }
+  },
+  {
+   "termo": "mv",
+   "def": {
+    "pt": "Move um arquivo para outra pasta, ou renomeia.",
+    "en": "Moves a file to another folder, or renames it."
+   }
+  },
+  {
+   "termo": "cp",
+   "def": {
+    "pt": "Copia; o original fica onde estava.",
+    "en": "Copies; the original stays where it was."
+   }
+  },
+  {
+   "termo": "rm",
+   "def": {
+    "pt": "Apaga para sempre: não há lixeira.",
+    "en": "Deletes for good: there's no recycle bin."
+   }
+  },
+  {
+   "termo": "*",
+   "def": {
+    "pt": "Vale por “qualquer coisa” no nome: `*.png`.",
+    "en": "Stands for “anything” in a name: `*.png`."
+   }
+  },
+  {
+   "termo": "chmod 600",
+   "def": {
+    "pt": "Permissões em números: r=4, w=2, x=1, para dono, grupo e outros.",
+    "en": "Permissions as numbers: r=4, w=2, x=1, for owner, group and others."
+   }
+  }
+ ],
+ "despedida": {
+  "pt": "A sala dos arquivos está em ordem, e o que é segredo ficou protegido.",
+  "en": "The file room is in order, and what's secret is protected."
+ }
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projeto final de DevOps: do merge ao serviço no ar · Raven.sh</title>
+<meta name="description" content="Junte tudo: integre uma correção com Git, passe na esteira de testes, marque a versão, entregue, confira a saúde e automatize a verificação com um script.">
+<meta name="theme-color" content="#252D2C">
+<link rel="canonical" href="https://yucavalcante.com/raven-sh/aulas/projeto-final-devops/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Projeto final de DevOps: do merge ao serviço no ar">
+<meta property="og:description" content="Junte tudo: integre uma correção com Git, passe na esteira de testes, marque a versão, entregue, confira a saúde e automatize a verificação com um script.">
+<meta property="og:url" content="https://yucavalcante.com/raven-sh/aulas/projeto-final-devops/">
+<meta property="og:image" content="https://yucavalcante.com/raven-sh/img/og.png">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/fontes.css">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Projeto final de DevOps: do merge ao serviço no ar","description":"Junte tudo: integre uma correção com Git, passe na esteira de testes, marque a versão, entregue, confira a saúde e automatize a verificação com um script.","url":"https://yucavalcante.com/raven-sh/aulas/projeto-final-devops/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":"Lição interativa","isPartOf":{"@type":"Course","name":"Raven.sh · Linux, Git e DevOps","url":"https://yucavalcante.com/raven-sh/"}}</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="pagina-aula">
+<div class="crt-camada" aria-hidden="true"></div>
+<header id="topo"><div class="envelope topo-linha">
+<a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;</span><span class="vt" aria-hidden="true"> Code Fauna</span></a>
+<a class="marca" href="../../" aria-label="Raven.sh"><span class="prompt" aria-hidden="true">&gt;_</span><span aria-hidden="true">Raven<b>.sh</b></span></a>
+<nav class="menu" aria-label="Curso"><a href="../../">Jogar</a><a href="../../ementa/">Ementa</a></nav>
+</div></header>
+<main id="conteudo" class="envelope-estreito tela-simples">
+<p class="sobre">Projeto final · Raven.sh</p>
+<h1>Projeto final de DevOps: do merge ao serviço no ar</h1>
+<p class="lead">Junte tudo: integre uma correção com Git, passe na esteira de testes, marque a versão, entregue, confira a saúde e automatize a verificação com um script.</p>
+<section class="janela"><div class="janela-barra" aria-hidden="true">missao.txt</div><div class="janela-corpo">
+<h2>Um serviço pronto para operar</h2>
+<p>Os dez consoles estão ONLINE. Falta o coração do centro: o Farol, o serviço que avisa a todo mundo se algo está errado.</p>
+<p>Patch trouxe uma correção, Relay está pronto para entregar, e eu quero que você cuide de tudo, do começo ao fim.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">a-ideia.txt</div><div class="janela-corpo">
+<h2>A ideia</h2>
+<p>Uma entrega segura junta tudo o que você viu: a correção chega numa branch e é juntada na main; a esteira roda os testes antes de entregar; a versão ganha uma tag; a entrega é conferida com uma checagem de saúde; e, se algo falhar, existe o caminho de volta.</p>
+<p>O que se repete vira script, para ninguém esquecer um passo.</p>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">exemplo-resolvido.sh</div><div class="janela-corpo">
+<h2>Exemplo resolvido</h2>
+<pre class="codigo"><code>$ git merge correcao
+$ ci run
+pipeline passed
+$ git tag v1.0
+$ deploy v1.0
+$ status
+health check: OK</code></pre>
+</div></section>
+<section class="janela"><div class="janela-barra" aria-hidden="true">caderno.txt</div><div class="janela-corpo">
+<h2>Comandos e ideias desta aula</h2>
+<dl class="resumo">
+<dt><b><code class="cod">entrega segura</code></b></dt><dd>juntar → testar → marcar versão → entregar → conferir saúde.</dd>
+<dt><b><code class="cod">roteiro (runbook)</code></b></dt><dd>Os passos escritos, para ninguém depender da memória.</dd>
+<dt><b><code class="cod">automatizar</code></b></dt><dd>O que se repete vira script.</dd>
+</dl>
+</div></section>
+<p class="acoes"><a class="btn primario grande" href="../../#/licao/m11">Jogar esta missão</a> <a class="btn alt" href="../../ementa/">Ver a ementa</a></p>
+<nav class="aula-nav" aria-label="Outras aulas"><a href="../kubernetes-estado-desejado/">← O estado desejado</a></nav>
+</main>
+<footer class="rodape-jogo"><div class="envelope">
+<p>Raven.sh faz parte da Code Fauna. Gratuito e open source; código sob AGPL-3.0, conteúdo sob CC BY-NC-SA 4.0.</p>
+<p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/raven-sh">Código</a></p>
+</div></footer>
+</body>
+</html>
