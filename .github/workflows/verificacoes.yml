@@ -20,6 +20,8 @@ jobs:
         run: node testes/verificar.mjs
       - name: Laboratório (terminal isolado)
         run: node testes/shell.test.mjs
+      - name: Laboratório igual ao bash (a mesma linha nos dois)
+        run: node testes/shell_real.test.mjs
       - name: Conteúdo das missões (toda solução cumpre os objetivos)
         run: node testes/conteudo.test.mjs
       - name: Respostas sem padrão (posição e tamanho das alternativas)

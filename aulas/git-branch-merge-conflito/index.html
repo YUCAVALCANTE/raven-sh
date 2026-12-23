@@ -40,14 +40,14 @@
 <h2>A ideia</h2>
 <p>Uma branch é um rótulo que aponta para um commit e anda junto quando você faz commits novos. Não é uma cópia da pasta: ao trocar de branch com <code>git switch</code>, os arquivos da pasta mudam para a versão daquela branch.</p>
 <p><code>git switch -c nome</code> cria uma branch e já muda para ela. <code>git merge nome</code> junta o histórico daquela branch na atual.</p>
-<p>Se as duas mudaram a mesma linha, o Git não adivinha: marca um conflito no arquivo com <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Você escolhe o texto final, apaga as marcas, faz <code>git add</code> e <code>git commit</code>.</p>
+<p>Se as duas mudaram a mesma linha, o Git não adivinha: marca um conflito no arquivo com <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. A parte de cima (HEAD) é a da branch em que você está; a de baixo é a da branch que está chegando. Você escolhe o texto final, apaga as marcas, faz <code>git add</code> e <code>git commit</code>.</p>
 </div></section>
 <section class="janela"><div class="janela-barra" aria-hidden="true">exemplo-resolvido.sh</div><div class="janela-corpo">
 <h2>Exemplo resolvido</h2>
 <pre class="codigo"><code>$ git merge promocao
 CONFLICT (content): Merge conflict in precos.txt
 $ cat precos.txt
-&lt;&lt;&lt;&lt;&lt;&lt;&lt; main
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
 cafe=6
 =======
 cafe=4

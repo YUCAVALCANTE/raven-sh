@@ -47,12 +47,23 @@ function aplicarChmod(modo, atual) {
 }
 
 // ---------- palavras: aspas, variáveis, operadores ----------
-export function separar(linha, vars = {}) {
+// executar(comando): devolve a saída de $( ... ); sem ela, o trecho fica vazio.
+export function separar(linha, vars = {}, executar = () => '') {
   const toks = [];
   let atual = '', tem = false, i = 0;
   const empurra = () => { if (tem) toks.push(atual); atual = ''; tem = false; };
   const expandir = (s, j) => {
-    const m = s.slice(j).match(/^\$(\{(\w+)\}|(\w+|[?#@0-9]))/);
+    if (s.startsWith('$((', j)) {
+      const f = s.indexOf('))', j);
+      if (f > 0) return [String(conta(s.slice(j + 3, f), vars)), f + 2 - j];
+    }
+    if (s.startsWith('$(', j)) {
+      let prof = 0, k = j + 1;
+      for (; k < s.length; k++) { if (s[k] === '(') prof++; else if (s[k] === ')' && --prof === 0) break; }
+      if (prof) throw new Error('syntax error: missing )');
+      return [executar(s.slice(j + 2, k)).replace(/\n+$/, ''), k + 1 - j];
+    }
+    const m = s.slice(j).match(/^\$(\{(\w+)\}|([A-Za-z_]\w*|[?#@0-9]))/);
     if (!m) return [null, 0];
     const k = m[2] || m[3];
     return [vars[k] ?? '', m[0].length];
@@ -64,21 +75,93 @@ export function separar(linha, vars = {}) {
     if (c === '"') {
       let j = i + 1;
       while (j < linha.length && linha[j] !== '"') {
-        if (linha[j] === '\\' && j + 1 < linha.length) { atual += linha[j + 1]; j += 2; continue; }
+        // dentro de aspas duplas, a barra só escapa $ ` " \\ (em "a\\nb" ela fica, como no bash)
+        if (linha[j] === '\\' && /[$`"\\]/.test(linha[j + 1] || '')) { atual += linha[j + 1]; j += 2; continue; }
         if (linha[j] === '$') { const [v, n] = expandir(linha, j); if (n) { atual += v; j += n; continue; } }
         atual += linha[j++];
       }
       tem = true; i = j + 1; continue;
     }
-    if (c === '$') { const [v, n] = expandir(linha, i); if (n) { atual += v; tem = true; i += n; continue; } }
+    if (c === '$') {
+      const [v, n] = expandir(linha, i);
+      // sem aspas, o valor é partido nos espaços, como no bash
+      if (n) { String(v).split(/\s+/).forEach((x, k, l) => { if (k) empurra(); if (x) { atual += x; tem = true; } else if (l.length > 1) empurra(); }); i += n; continue; }
+    }
     if (c === '#' && !tem) break;
     if (/\s/.test(c)) { empurra(); i++; continue; }
-    const op = linha.slice(i).match(/^(&&|\|\||>>|[|;>])/);
-    if (op) { empurra(); toks.push({ op: op[1] }); i += op[1].length; continue; }
+    const op = linha.slice(i).match(/^(&&|\|\||2>&1|&>|2>>|2>|>>|[|;><])/);
+    if (op && !(/^2>/.test(op[1]) && tem)) { empurra(); toks.push({ op: op[1] }); i += op[1].length; continue; }
     atual += c; tem = true; i++;
   }
   empurra();
   return toks;
+}
+
+// Corta uma linha nos ; && || que estão fora de aspas e de $( ).
+function cortarComandos(texto) {
+  const out = [];
+  let ini = 0, conector = ';', aspas = null, prof = 0;
+  for (let i = 0; i <= texto.length; i++) {
+    const c = texto[i];
+    if (c === '\\' && aspas !== "'") { i++; continue; }
+    if (aspas === "'") { if (c === "'") aspas = null; continue; }
+    if (c === '(' && (texto[i - 1] === '$' || prof)) { prof++; continue; }
+    if (c === ')' && prof) { prof--; continue; }
+    if (prof) continue;
+    if (aspas) { if (c === '"') aspas = null; continue; }
+    if (c === '"' || c === "'") { aspas = c; continue; }
+    if (c === '#' && (i === 0 || /\s/.test(texto[i - 1]))) { out.push({ conector, trecho: texto.slice(ini, i) }); return out; }
+    const op = c === ';' ? ';' : ['&&', '||'].find(o => texto.startsWith(o, i));
+    if (op || i === texto.length) { out.push({ conector, trecho: texto.slice(ini, i) }); conector = op; ini = i + (op || '').length; i = ini - 1; if (!op) break; }
+  }
+  if (aspas || prof) out.push({ conector, trecho: texto.slice(ini) }); // aspas sem fechar: o resto vai junto
+  return out;
+}
+
+// Contas inteiras de $(( ... )): + - * / % e parênteses, com nomes de variáveis.
+function conta(expr, vars) {
+  const t = expr.match(/\d+|[A-Za-z_]\w*|[-+*/%()]/g) || [];
+  let i = 0;
+  const fator = () => {
+    const x = t[i++];
+    if (x === '(') { const v = soma(); i++; return v; }
+    if (x === '-') return -fator();
+    return /^\d/.test(x) ? Number(x) : Number(vars[x] || 0);
+  };
+  const produto = () => {
+    let v = fator();
+    while (/^[*/%]$/.test(t[i] || '')) {
+      const op = t[i++], b = fator();
+      if (op !== '*' && b === 0) throw new Error('division by 0');
+      v = op === '*' ? v * b : op === '/' ? Math.trunc(v / b) : v % b;
+    }
+    return v;
+  };
+  const soma = () => { let v = produto(); while (/^[-+]$/.test(t[i] || '')) v = t[i++] === '+' ? v + produto() : v - produto(); return v; };
+  return soma();
+}
+
+// Expressão regular básica do grep (BRE), traduzida para a do JavaScript. Com ext = true, a estendida (grep -E).
+export function regexDoGrep(padrao, { ext = false, i = false } = {}) {
+  const classes = { alpha: 'A-Za-z', digit: '0-9', alnum: 'A-Za-z0-9', upper: 'A-Z', lower: 'a-z', space: '\\s', punct: '!-\\/:-@\\[-`{-~' };
+  let out = '';
+  for (let k = 0; k < padrao.length; k++) {
+    const c = padrao[k], n = padrao[k + 1];
+    if (c === '[') {
+      let f = k + 1;
+      if (padrao[f] === '^') f++;
+      if (padrao[f] === ']') f++;
+      while (f < padrao.length && padrao[f] !== ']') f += padrao.startsWith('[:', f) ? Math.max(1, padrao.indexOf(':]', f) + 2 - f) : 1;
+      if (f >= padrao.length) throw new Error('grep: Unmatched [, [^, [:, [., or [=');
+      out += padrao.slice(k, f + 1).replace(/\\/g, '\\\\').replace(/^\[(\^?)\]/, '[$1\\]').replace(/\[:(\w+):\]/g, (_, x) => classes[x] || '');
+      k = f;
+    } else if (c === '\\' && n != null) {
+      out += !ext && '+?|(){}'.includes(n) ? n : n === '<' || n === '>' ? '\\b' : '\\' + n;
+      k++;
+    } else if (!ext && ('+?|(){}'.includes(c) || (c === '*' && !out))) out += '\\' + c;
+    else out += c;
+  }
+  return new RegExp(out, i ? 'i' : '');
 }
 
 // ---------- diferença linha a linha (LCS) ----------
@@ -104,12 +187,32 @@ function hash(s) {
 }
 
 const AJUDA = [
-  'pwd  ls [-l] [-a]  cd  tree  cat  head  tail  wc -l  grep  echo  touch  mkdir [-p]  mv  cp [-r]  rm [-r]  chmod',
+  'pwd  ls [-l] [-a]  cd  tree  cat  head  tail  wc [-l]  grep [-i -v -n -c -E]  echo  touch  mkdir [-p]  mv  cp [-r]  rm [-r]  chmod',
   'whoami  id  sudo -u <usuário> <comando>  ps [aux]  top  kill [-15|-9] <pid>  sh/bash <script>  ./script',
   'git init|status|add|commit -m|log|diff|branch|switch [-c]|merge|restore|tag',
   'ci test|run   deploy <versão>   status   rollback <versão>   docker build|run|ps|images|exec|stop|rm|volume ls',
   'kubectl apply -f|get pods|get deployments|delete pod   nano <arquivo> (editor)   clear   history   reset-lab',
 ];
+
+// Separa em linhas o que veio junto com ; (if x; then y; fi), respeitando aspas, para o leitor de scripts.
+function partirLinhas(texto, sempre = false) {
+  const out = [];
+  for (const linha of String(texto).replace(/\n$/, '').split('\n')) {
+    if (!sempre && !/^\s*(if|for|while|elif|else|then|do)\b/.test(linha) || /;\s*(then|do)\s*$/.test(linha) || !linha.includes(';')) { out.push(linha); continue; }
+    let atual = '', aspas = null;
+    const partes = [];
+    for (const c of linha) {
+      if (aspas) { if (c === aspas) aspas = null; } else if (c === '"' || c === "'") aspas = c;
+      if (c === ';' && !aspas) { partes.push(atual.trim()); atual = ''; } else atual += c;
+    }
+    partes.push(atual.trim());
+    for (const p of partes) {
+      const m = p.match(/^(then|do|else)\s+(.+)$/);
+      if (m) out.push(m[1], m[2]); else if (p) out.push(p);
+    }
+  }
+  return out;
+}
 
 export class Shell {
   constructor(cenario = {}) {
@@ -205,21 +308,25 @@ export class Shell {
     const linhas = [];
     if (!texto) return { linhas, codigo: 0 };
     if (!silencioso) this.historico.push(texto);
-    const toks = separar(texto, this.vars);
-    // separa em comandos por ; && ||, cada um com pipes e redirecionamentos
-    const sequencia = [];
-    let atual = [], conector = ';';
-    for (const t of toks) {
-      if (t.op === ';' || t.op === '&&' || t.op === '||') { sequencia.push({ conector, toks: atual }); atual = []; conector = t.op; }
-      else atual.push(t);
+    if (/(^|;\s*)(if|for|while)\s/.test(texto)) { // if, for ou while numa linha só
+      const r = { linhas, codigo: 0 };
+      const passos = partirLinhas(texto, true);
+      try { this.blocoScript(passos, 0, passos.length, r, { e: false }); } catch (e) { if (e?.sair == null) { linhas.push({ t: 'err', s: `bash: ${e.message}` }); r.codigo = 2; } else r.codigo = e.sair; }
+      this.vars['?'] = String(r.codigo);
+      this.ultima = { texto, codigo: r.codigo, linhas };
+      this.relogio++;
+      return r;
     }
-    sequencia.push({ conector, toks: atual });
     let codigo = 0;
-    for (const s of sequencia) {
-      if (!s.toks.length) continue;
-      if (s.conector === '&&' && codigo !== 0) continue;
-      if (s.conector === '||' && codigo === 0) continue;
-      const r = this.pipeline(s.toks, stdin, silencioso);
+    for (const { conector, trecho } of cortarComandos(texto)) {
+      if (conector === '&&' && codigo !== 0) continue;
+      if (conector === '||' && codigo === 0) continue;
+      let r;
+      try { // cada comando só é lido na hora de rodar, para enxergar as variáveis que o anterior mudou
+        const toks = this.palavras(trecho);
+        if (!toks.length) continue;
+        r = this.pipeline(toks, stdin, silencioso);
+      } catch (e) { r = this.erro(`bash: ${e.message}`, 2); }
       linhas.push(...r.linhas);
       codigo = r.codigo;
       this.vars['?'] = String(codigo);
@@ -230,39 +337,64 @@ export class Shell {
     return { linhas, codigo, editor: this.ultimoEditor ? (() => { const e = this.ultimoEditor; this.ultimoEditor = null; return e; })() : null };
   }
 
+  palavras(texto) {
+    return separar(texto, this.vars, cmd => this.rodar(cmd, { silencioso: true }).linhas.filter(l => l.t !== 'err').map(l => l.s).join('\n'));
+  }
+
   pipeline(toks, stdin, silencioso) {
     const partes = [[]];
     for (const t of toks) { if (t.op === '|') partes.push([]); else partes[partes.length - 1].push(t); }
     let entrada = stdin, res = { linhas: [], codigo: 0 };
     for (let k = 0; k < partes.length; k++) {
-      let args = [], redir = null;
+      let args = [], saida = null, erroPara = null, juntar = false, sintaxe = null, falta = null;
       const p = partes[k];
       for (let i = 0; i < p.length; i++) {
-        if (p[i].op === '>' || p[i].op === '>>') { redir = { modo: p[i].op, alvo: typeof p[i + 1] === 'string' ? p[i + 1] : null }; i++; }
-        else if (typeof p[i] === 'string') args.push(p[i]);
+        const op = p[i].op;
+        if (!op) { args.push(p[i]); continue; }
+        if (op === '2>&1') { juntar = !saida; if (saida) erroPara = { modo: '>>', alvo: saida.alvo }; continue; }
+        const alvo = typeof p[i + 1] === 'string' ? p[++i] : null;
+        if (alvo == null) { sintaxe = 'bash: syntax error near unexpected token `newline\''; break; }
+        if (op === '<') { const [c, e] = this.lerArquivo('bash', alvo); if (e) falta = e; else entrada = c; continue; }
+        const r = this.abrirSaida(alvo, op.endsWith('>>'));
+        if (r) { falta = r; break; }
+        if (op === '&>') { saida = { modo: '>>', alvo }; erroPara = { modo: '>>', alvo }; }
+        else if (op.startsWith('2')) erroPara = { modo: '>>', alvo }; else saida = { modo: '>>', alvo };
       }
+      if (sintaxe) return this.erro(sintaxe, 2);
+      if (falta) { res = falta; entrada = ''; continue; }
       args = args.flatMap(a => this.glob(a));
-      if (!args.length) return { linhas: [{ t: 'err', s: 'syntax error near unexpected token' }], codigo: 2 };
+      if (!args.length) { if (saida || erroPara) { res = this.ok(); continue; } if (partes.length === 1) return res; return this.erro('bash: syntax error near unexpected token `|\'', 2); }
       if (!silencioso) this.usados.push(args[0] === 'sudo' ? args.slice(0, 4).join(' ') : args[0] === 'git' || args[0] === 'docker' || args[0] === 'kubectl' || args[0] === 'ci' ? `${args[0]} ${args[1] || ''}`.trim() : args[0]);
       res = this.comando(args, entrada);
       const ultimo = k === partes.length - 1;
-      const textoSaida = res.linhas.filter(l => l.t !== 'err').map(l => l.s).join('\n');
-      const erros = res.linhas.filter(l => l.t === 'err');
-      if (redir) {
-        if (!redir.alvo) return { linhas: [{ t: 'err', s: 'syntax error: missing file after >' }], codigo: 2 };
-        const abs = normalizar(redir.alvo, this.cwd);
-        const no = this.fs.get(abs);
-        if (no && no.tipo === 'd') return { linhas: [{ t: 'err', s: `bash: ${redir.alvo}: Is a directory` }], codigo: 1 };
-        if (!this.fs.has(pai(abs))) return { linhas: [{ t: 'err', s: `bash: ${redir.alvo}: No such file or directory` }], codigo: 1 };
-        if (no && !this.pode(no, 'w')) return { linhas: [{ t: 'err', s: `bash: ${redir.alvo}: Permission denied` }], codigo: 1 };
-        const novo = textoSaida ? textoSaida + '\n' : '';
-        this.escrever(abs, redir.modo === '>>' && no ? no.conteudo + novo : novo);
-        res = { ...res, linhas: erros };
-      }
-      if (!ultimo) { entrada = textoSaida; res = { ...res, linhas: [...erros] }; }
+      if (juntar) res = { ...res, linhas: res.linhas.map(l => l.t === 'err' ? { ...l, t: 'out' } : l) };
+      let normais = res.linhas.filter(l => l.t !== 'err'), erros = res.linhas.filter(l => l.t === 'err');
+      const texto = ls => ls.map(l => l.s + '\n').join('');
+      if (saida) { this.acrescentar(saida.alvo, texto(normais)); normais = []; }
+      if (erroPara) { this.acrescentar(erroPara.alvo, texto(erros)); erros = []; }
+      if (!ultimo) { entrada = texto(normais); normais = []; }
+      if (saida || erroPara || !ultimo) res = { ...res, linhas: [...normais, ...erros] };
     }
     return res;
   }
+
+  // Prepara o arquivo de um > ou >> (cria ou esvazia). Devolve o erro, se houver.
+  abrirSaida(alvo, somar) {
+    const abs = normalizar(alvo, this.cwd);
+    if (abs === '/dev/null') return null;
+    const no = this.fs.get(abs), dir = this.fs.get(pai(abs));
+    if (no?.tipo === 'd') return this.erro(`bash: ${alvo}: Is a directory`);
+    if (!dir) return this.erro(`bash: ${alvo}: No such file or directory`);
+    if (!this.pode(no || dir, 'w')) return this.erro(`bash: ${alvo}: Permission denied`);
+    if (!no || !somar) this.escrever(abs, '');
+    return null;
+  }
+  acrescentar(alvo, texto) {
+    const abs = normalizar(alvo, this.cwd);
+    if (abs !== '/dev/null') this.escrever(abs, (this.ler(abs) ?? '') + texto);
+  }
+  // Opção que o laboratório não faz: avisar é melhor que fingir que funcionou.
+  semOpcao(cmd, op) { return this.erro(`${cmd}: option '${op}' is not available in the lab`, 2); }
 
   erro(s, codigo = 1) { return { linhas: [{ t: 'err', s }], codigo }; }
   ok(...ls) { return { linhas: ls.flat().map(s => typeof s === 'string' ? { t: 'out', s } : s), codigo: 0 }; }
@@ -286,7 +418,12 @@ export class Shell {
   c_help() { return this.ok(AJUDA); }
   c_ajuda() { return this.ok(AJUDA); }
   c_reset_lab() { this.reiniciar(); return { linhas: [{ t: 'info', s: 'lab reset: everything is back to the start of this step.' }], codigo: 0 }; }
-  c_echo(a) { const n = a[0] === '-n'; return this.ok((n ? a.slice(1) : a).join(' ')); }
+  c_echo(a) {
+    let e = false;
+    while (/^-[neE]+$/.test(a[0] || '')) { if (/e/.test(a[0])) e = true; a = a.slice(1); }
+    const t = a.join(' ');
+    return this.ok(e ? t.replace(/\\([nt\\])/g, (_, c) => ({ n: '\n', t: '\t' }[c] || '\\')).split('\n') : t);
+  }
   c_true() { return this.ok(); }
   c_false() { return { linhas: [], codigo: 1 }; }
   c_exit(a) { return { linhas: [], codigo: Number(a[0] || 0), sair: true }; }
@@ -369,23 +506,54 @@ export class Shell {
   c_head(a, s) { return this.cabecaCauda('head', a, s, false); }
   c_tail(a, s) { return this.cabecaCauda('tail', a, s, true); }
   c_wc(a, stdin) {
-    const arqs = a.filter(x => !x.startsWith('-'));
-    let texto = stdin ?? '';
-    if (arqs.length) { const [c, e] = this.lerArquivo('wc', arqs[0]); if (e) return e; texto = c; }
-    const n = this.linhasDe(texto).length;
-    return this.ok(a.includes('-l') ? `${n}${arqs[0] ? ' ' + arqs[0] : ''}` : `${n} ${texto.split(/\s+/).filter(Boolean).length} ${texto.length}`);
+    const flags = a.filter(x => /^-./.test(x)).join('').replace(/-/g, ''), arqs = a.filter(x => !/^-./.test(x));
+    const ruim = [...flags].find(c => !'lwcm'.includes(c));
+    if (ruim) return this.semOpcao('wc', '-' + ruim);
+    const quais = flags || 'lwc', out = [], tot = [0, 0, 0, 0];
+    const medir = t => [t.split('\n').length - 1, t.split(/\s+/).filter(Boolean).length, [...t].length, new TextEncoder().encode(t).length];
+    const itens = [];
+    let codigo = 0;
+    if (!arqs.length) itens.push([medir(stdin ?? ''), '']);
+    for (const f of arqs) {
+      const [c, e] = this.lerArquivo('wc', f);
+      if (e) { itens.push(e.linhas[0]); codigo = 1; continue; }
+      const m = medir(c); m.forEach((x, i) => { tot[i] += x; });
+      itens.push([m, f]);
+    }
+    if (arqs.length > 1) itens.push([tot, 'total']);
+    const cols = [...'lwmc'].filter(c => quais.includes(c)).map(c => 'lwmc'.indexOf(c));
+    const larg = cols.length === 1 && arqs.length < 2 ? 1 : arqs.length ? String(tot[3]).length : 7;
+    for (const it of itens) out.push(Array.isArray(it) ? cols.map(i => String(it[0][i]).padStart(larg)).join(' ') + (it[1] ? ' ' + it[1] : '') : it);
+    return { linhas: out.map(s => typeof s === 'string' ? { t: 'out', s } : s), codigo };
   }
   c_grep(a, stdin) {
-    const flags = a.filter(x => /^-[a-z]+$/.test(x)).join('');
-    const resto = a.filter(x => !/^-[a-z]+$/.test(x));
-    const [pad, ...arqs] = resto;
-    if (pad == null) return this.erro('usage: grep PATTERN [FILE]', 2);
-    const re = new RegExp(pad.replace(/[.+^${}()|[\]\\*?]/g, '\\$&'), flags.includes('i') ? 'i' : '');
+    const flags = a.filter(x => /^-[A-Za-z]+$/.test(x)).join('').replace(/-/g, '');
+    const [pad, ...arqs] = a.filter(x => !/^-[A-Za-z]+$/.test(x));
+    const ruim = [...flags].find(c => !'invcEFlqhH'.includes(c));
+    if (ruim) return this.semOpcao('grep', '-' + ruim);
+    if (pad == null) return this.erro('Usage: grep [OPTION]... PATTERNS [FILE]...', 2);
+    const tem = c => flags.includes(c);
+    let re;
+    try { re = regexDoGrep(tem('F') ? pad.replace(/[.*[\]^$\\]/g, '\\$&') : pad, { ext: tem('E'), i: tem('i') }); }
+    catch (e) { return this.erro(/^grep/.test(e.message) ? e.message : 'grep: Invalid regular expression', 2); }
+    const rotulo = (arqs.length > 1 || tem('H')) && !tem('h');
     const out = [];
-    const procurar = (texto, rot) => { for (const l of this.linhasDe(texto)) if (re.test(l) !== flags.includes('v')) out.push(rot ? `${rot}:${l}` : l); };
-    if (!arqs.length) procurar(stdin ?? '');
-    for (const f of arqs) { const [c, e] = this.lerArquivo('grep', f); if (e) return e; procurar(c, arqs.length > 1 ? f : null); }
-    return { linhas: out.map(s => ({ t: 'out', s })), codigo: out.length ? 0 : 1 };
+    let achou = false, erro = false;
+    const procurar = (texto, nomeArq) => {
+      const pre = rotulo ? `${nomeArq}:` : '';
+      const casam = this.linhasDe(texto).map((l, i) => [l, i + 1]).filter(([l]) => re.test(l) !== tem('v'));
+      if (casam.length) achou = true;
+      if (tem('q')) return;
+      if (tem('l')) { if (casam.length) out.push(nomeArq); }
+      else if (tem('c')) out.push(pre + casam.length);
+      else for (const [l, i] of casam) out.push(pre + (tem('n') ? `${i}:` : '') + l);
+    };
+    if (!arqs.length) procurar(stdin ?? '', '(standard input)');
+    for (const f of arqs) {
+      const [c, e] = this.lerArquivo('grep', f);
+      if (e) { out.push(e.linhas[0]); erro = true; } else procurar(c, f);
+    }
+    return { linhas: out.map(s => typeof s === 'string' ? { t: 'out', s } : s), codigo: erro ? 2 : achou ? 0 : 1 };
   }
 
   // ----- arquivos -----
@@ -466,8 +634,10 @@ export class Shell {
     return this.ok();
   }
   c_chmod(a) {
-    const [modo, ...arqs] = a.filter(x => x !== '-R');
-    if (!modo || !arqs.length) return this.erro("chmod: missing operand");
+    const recursivo = a.includes('-R');
+    const [modo, ...alvos] = a.filter(x => x !== '-R');
+    if (!modo || !alvos.length) return this.erro("chmod: missing operand");
+    const arqs = recursivo ? alvos.flatMap(f => { const base = normalizar(f, this.cwd); return [f, ...[...this.fs.keys()].filter(p => p.startsWith(base + '/'))]; }) : alvos;
     for (const f of arqs) {
       const n = this.fs.get(normalizar(f, this.cwd));
       if (!n) return this.erro(`chmod: cannot access '${f}': No such file or directory`);
@@ -501,9 +671,10 @@ export class Shell {
   }
 
   // ----- processos -----
-  c_ps() {
+  c_ps(a) {
     const out = ['  PID USER     %CPU %MEM STAT COMMAND'];
     for (const p of this.procs) out.push(`${String(p.pid).padStart(5)} ${p.usuario.padEnd(8)} ${String(p.cpu.toFixed(1)).padStart(4)} ${String(p.mem.toFixed(1)).padStart(4)} ${p.estado.padEnd(4)} ${p.cmd}`);
+    if (!a.length) out.push({ t: 'info', s: 'lab shortcut: on a real Linux, plain ps shows only this terminal. Use ps aux to see everyone\'s.' });
     return this.ok(out);
   }
   c_top() {
@@ -579,7 +750,7 @@ export class Shell {
     for (let i = args.length + 1; i <= 9; i++) delete this.vars[String(i)];
     this.vars['#'] = String(args.length);
     this.vars['0'] = caminho;
-    const linhas = this.linhasDe(n.conteudo);
+    const linhas = partirLinhas(n.conteudo);
     const r = { linhas: [], codigo: 0 };
     try { this.blocoScript(linhas, 0, linhas.length, r, { e: false }); }
     catch (e) { if (e && e.sair != null) r.codigo = e.sair; else { r.linhas.push({ t: 'err', s: `${caminho}: ${e.message || e}` }); r.codigo = 2; } }
@@ -588,11 +759,11 @@ export class Shell {
     return r;
   }
 
-  // interpreta linhas [ini, fim) com if/elif/else/fi, for/do/done e exit
+  // interpreta linhas [ini, fim) com if/elif/else/fi, for e while/do/done e exit
   blocoScript(ls, ini, fim, r, opc, guarda = { n: 0 }) {
     let i = ini;
     while (i < fim) {
-      if (++guarda.n > 500) throw new Error('script too long for the lab (possible infinite loop)');
+      if (++guarda.n > 500) throw new Error('script too long for the lab (possible endless loop)');
       const linha = ls[i].trim();
       if (!linha || linha.startsWith('#')) { i++; continue; }
       if (/^set\s+-e\b/.test(linha)) { opc.e = true; i++; continue; }
@@ -621,15 +792,29 @@ export class Shell {
       }
       const mFor = linha.match(/^for\s+(\w+)\s+in\s+(.*?);?\s*(do)?\s*$/);
       if (mFor) {
-        const doneAt = this.acharFim(ls, i, fim, /^for\s/, /^done\b/);
+        const doneAt = this.acharFim(ls, i, fim, /^(for|while)\s/, /^done\b/);
         const corpoIni = mFor[3] ? i + 1 : i + 2;
-        const itens = separar(mFor[2], this.vars).filter(x => typeof x === 'string').flatMap(x => this.glob(x));
+        const itens = this.palavras(mFor[2]).filter(x => typeof x === 'string').flatMap(x => this.glob(x));
         for (const it of itens) { this.vars[mFor[1]] = it; this.blocoScript(ls, corpoIni, doneAt, r, opc, guarda); }
+        i = doneAt + 1; continue;
+      }
+      const mWhile = linha.match(/^while\s+(.*?)\s*;?\s*(do)?\s*$/);
+      if (mWhile) {
+        const doneAt = this.acharFim(ls, i, fim, /^(for|while)\s/, /^done\b/);
+        const corpoIni = mWhile[2] ? i + 1 : i + 2;
+        // while read x; do ... done < arquivo: uma linha por volta
+        const le = mWhile[1].match(/^(?:IFS=\s*)?read\s+(?:-r\s+)?(\w+)$/), de = ls[doneAt].trim().match(/^done\s*<\s*(\S+)$/);
+        if (le) {
+          if (!de) throw new Error("'while read' needs 'done < file' in the lab");
+          const [c, e] = this.lerArquivo('bash', this.palavras(de[1])[0] || '');
+          if (e) { r.linhas.push(...e.linhas); r.codigo = 1; } else for (const l of this.linhasDe(c)) { this.vars[le[1]] = l.trim(); this.blocoScript(ls, corpoIni, doneAt, r, opc, guarda); }
+        } else while (this.rodar(mWhile[1], { silencioso: true }).codigo === 0) { guarda.n++; this.blocoScript(ls, corpoIni, doneAt, r, opc, guarda); }
         i = doneAt + 1; continue;
       }
       const mExit = linha.match(/^exit(?:\s+(\d+))?\s*$/);
       if (mExit) { r.codigo = Number(mExit[1] || 0); throw { sair: r.codigo }; }
       const res = this.rodar(linha, { silencioso: true });
+      this.vars['?'] = String(res.codigo);
       r.linhas.push(...res.linhas);
       r.codigo = res.codigo;
       if (opc.e && res.codigo !== 0) throw { sair: res.codigo };
@@ -800,12 +985,17 @@ export class Shell {
     if (criar) { const e = this.git_branch([alvo], raiz, repo); if (e.codigo) return e; }
     if (!(alvo in repo.branches)) return this.erro(`fatal: invalid reference: ${alvo}\nhint: to create it, use git switch -c ${alvo}`, 128);
     const m = this.mudancas(raiz, repo);
-    if (m.prep.length || m.naoPrep.length) return this.erro('error: Your local changes would be overwritten by switch.\nPlease commit your changes before you switch branches.');
+    const arv = this.arvoreCommit(repo, repo.branches[alvo]), head = this.arvoreCommit(repo, this.headHash(repo)), trab = this.arvoreTrabalho(raiz);
+    // como o Git: a mudança local acompanha a troca, menos quando o arquivo é diferente na outra branch
+    const mexidos = [...new Set([...m.prep, ...m.naoPrep].map(([, p]) => p))];
+    const perde = [...mexidos.filter(p => arv[p] !== head[p]), ...m.novos.filter(p => p in arv && arv[p] !== trab[p])];
+    if (perde.length) return this.erro(`error: Your local changes to the following files would be overwritten by checkout:\n${perde.map(p => '\t' + p).join('\n')}\nPlease commit your changes or stash them before you switch branches.\nAborting`);
+    const index = { ...arv }, pasta = { ...arv };
+    for (const p of mexidos) { if (p in repo.index) index[p] = repo.index[p]; else delete index[p]; if (p in trab) pasta[p] = trab[p]; else delete pasta[p]; }
+    for (const p of m.novos) pasta[p] = trab[p];
     repo.HEAD = alvo;
-    const arv = this.arvoreCommit(repo, repo.branches[alvo]);
-    repo.index = { ...arv };
-    const novos = Object.fromEntries(m.novos.map(p => [p, this.arvoreTrabalho(raiz)[p]]));
-    this.escreverArvore(raiz, { ...arv, ...novos });
+    repo.index = index;
+    this.escreverArvore(raiz, pasta);
     return this.ok(criar ? `Switched to a new branch '${alvo}'` : `Switched to branch '${alvo}'`);
   }
   git_checkout(r, raiz, repo) { return this.git_switch(r[0] === '-b' ? ['-c', r[1]] : r, raiz, repo); }
@@ -854,7 +1044,7 @@ export class Shell {
       if (o === t) { if (o != null) res[p] = o; continue; }
       if (o === a) { if (t != null) res[p] = t; continue; }
       if (t === a) { if (o != null) res[p] = o; continue; }
-      const juntado = this.juntarLinhas(a ?? '', o ?? '', t ?? '', repo.HEAD, outro);
+      const juntado = this.juntarLinhas(a ?? '', o ?? '', t ?? '', outro);
       res[p] = juntado.texto;
       if (juntado.conflito) conflitos.push(p);
     }
@@ -866,9 +1056,9 @@ export class Shell {
     return this.git_commit(['-m', `Merge branch '${outro}'`], raiz, repo);
   }
   // junção linha a linha quando os três lados têm o mesmo número de linhas; senão, o arquivo inteiro em conflito
-  juntarLinhas(a, o, t, nomeO, nomeT) {
+  juntarLinhas(a, o, t, nomeT) {
     const A = a.split('\n'), O = o.split('\n'), T = t.split('\n');
-    const bloco = (x, y) => [`<<<<<<< ${nomeO}`, ...x, '=======', ...y, `>>>>>>> ${nomeT}`];
+    const bloco = (x, y) => [`<<<<<<< HEAD`, ...x, '=======', ...y, `>>>>>>> ${nomeT}`];
     if (A.length !== O.length || A.length !== T.length) return { texto: bloco(O.filter((l, i) => !(i === O.length - 1 && l === '')), T.filter((l, i) => !(i === T.length - 1 && l === ''))).join('\n') + '\n', conflito: true };
     const out = []; let conflito = false;
     for (let i = 0; i < A.length; i++) {
@@ -1126,7 +1316,7 @@ export function checar(sh, o) {
     case 'tag': { const r = repo(); return !!r && o.nome in r.tags; }
     case 'testesPassam': return sh.testesDoProjeto().every(t => t.ok) && sh.historico.some(x => /^ci\s+(test|run)/.test(x)) && sh.ultima && sh.testesDoProjeto().length > 0;
     case 'esteiraOrdem': { const n = no(o.caminho); if (!n) return false; const e = [...n.conteudo.matchAll(/^\s*-\s*(\w+)/gm)].map(m => m[1]); const i = e.indexOf(o.antes), j = e.indexOf(o.depois); return i >= 0 && j >= 0 && i < j; }
-    case 'esteiraVerde': return sh.ci.execucoes.some(x => x.ok && x.testou && x.entregou);
+    case 'esteiraVerde': return sh.ci.execucoes.some(x => x.ok && x.testou && x.entregou === (o.entrega !== false));
     case 'versao': return sh.servico?.versao === o.versao;
     case 'saudavel': return !!sh.servico?.versao && !(sh.servico.quebradas || {})[sh.servico.versao];
     case 'voltou': return !!sh.servico?.voltou;

@@ -24,8 +24,8 @@
  },
  "licao": {
   "ideia": {
-   "pt": "Uma entrega segura junta tudo o que você viu: a correção chega numa branch e é juntada na main; a esteira roda os testes antes de entregar; a versão ganha uma tag; a entrega é conferida com uma checagem de saúde; e, se algo falhar, existe o caminho de volta.\n\nO que se repete vira script, para ninguém esquecer um passo.",
-   "en": "A safe delivery puts together everything you've seen: the fix arrives on a branch and is merged into main; the pipeline runs the tests before delivering; the version gets a tag; the delivery is checked with a health check; and, if something fails, there's a way back.\n\nWhat repeats becomes a script, so nobody forgets a step."
+   "pt": "Uma entrega segura junta tudo o que você viu: a correção chega numa branch e é juntada na main; a esteira roda os testes e empacota; a versão aprovada ganha uma tag; só então ela é entregue, e a entrega é conferida com uma checagem de saúde; e, se algo falhar, existe o caminho de volta.\n\nO que se repete vira script, para ninguém esquecer um passo.",
+   "en": "A safe delivery puts together everything you've seen: the fix arrives on a branch and is merged into main; the pipeline runs the tests and packages; the approved version gets a tag; only then is it delivered, and the delivery is checked with a health check; and, if something fails, there's a way back.\n\nWhat repeats becomes a script, so nobody forgets a step."
   },
   "exemplo": {
    "pt": "$ git merge correcao\n$ ci run\npipeline passed\n$ git tag v1.0\n$ deploy v1.0\n$ status\nhealth check: OK",
@@ -88,7 +88,7 @@
   "cwd": "farol",
   "arquivos": {
    "farol/config.txt": "porta=8O\nalerta=sim\n",
-   "farol/esteira.yml": "etapas:\n  - buscar\n  - instalar\n  - testar\n  - empacotar\n  - entregar\n"
+   "farol/esteira.yml": "etapas:\n  - buscar\n  - instalar\n  - testar\n  - empacotar\n"
   },
   "testes": [
    {
@@ -169,16 +169,17 @@
     "en": "Pass the pipeline"
    },
    "pedido": {
-    "pt": "Antes de qualquer entrega, a esteira inteira precisa passar.",
-    "en": "Before any delivery, the whole pipeline has to pass."
+    "pt": "Antes de qualquer entrega, a esteira inteira precisa passar. Repare que esta não entrega nada: aqui a entrega é um passo separado, depois da tag.",
+    "en": "Before any delivery, the whole pipeline has to pass. Note that this one delivers nothing: here, delivery is a separate step, after the tag."
    },
    "objetivos": [
     {
      "tipo": "esteiraVerde",
      "texto": {
-      "pt": "Esteira verde, testando e entregando",
-      "en": "Green pipeline, testing and delivering"
-     }
+      "pt": "Esteira verde, com os testes passando e nada entregue ainda",
+      "en": "Green pipeline, tests passing and nothing delivered yet"
+     },
+     "entrega": false
     }
    ],
    "pistas": [
@@ -367,7 +368,7 @@
    "cwd": "mural",
    "arquivos": {
     "mural/config.txt": "titulo=\ncor=verde\n",
-    "mural/esteira.yml": "etapas:\n  - buscar\n  - testar\n  - entregar\n"
+    "mural/esteira.yml": "etapas:\n  - buscar\n  - testar\n"
    },
    "testes": [
     {
@@ -406,7 +407,8 @@
     "texto": {
      "pt": "Esteira verde",
      "en": "Green pipeline"
-    }
+    },
+    "entrega": false
    },
    {
     "tipo": "tag",

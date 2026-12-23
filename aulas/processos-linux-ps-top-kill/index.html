@@ -38,15 +38,15 @@
 </div></section>
 <section class="janela"><div class="janela-barra" aria-hidden="true">a-ideia.txt</div><div class="janela-corpo">
 <h2>A ideia</h2>
-<p>Um programa rodando é um processo, e cada processo tem um número, o PID. <code>ps</code> lista os processos; <code>top</code> mostra os mesmos, ordenados por quem usa mais CPU.</p>
+<p>Um programa rodando é um processo, e cada processo tem um número, o PID. <code>ps aux</code> lista os processos de todos os usuários (<code>ps</code> sozinho, num Linux real, mostra só os do seu terminal); <code>top</code> mostra os mesmos, ordenados por quem usa mais CPU.</p>
 <p><code>kill PID</code> manda um pedido educado para o processo encerrar (o sinal TERM): ele tem a chance de salvar o trabalho e sair. Se ele travou e não obedece, <code>kill -9 PID</code> derruba à força (o sinal KILL), sem chance de salvar nada.</p>
 <p>Cada processo tem dono. Você só encerra os seus; os do root (o administrador) ou de outra pessoa ficam protegidos.</p>
 </div></section>
 <section class="janela"><div class="janela-barra" aria-hidden="true">exemplo-resolvido.sh</div><div class="janela-corpo">
 <h2>Exemplo resolvido</h2>
-<pre class="codigo"><code>$ ps
-  PID USER   %CPU CMD
-  555 raven   1.0 editor
+<pre class="codigo"><code>$ ps aux
+  PID USER     %CPU %MEM STAT COMMAND
+  555 raven     1.0  0.5 S    editor
 $ kill 555
 # pede para o editor fechar; ele salva e sai</code></pre>
 </div></section>
@@ -54,7 +54,7 @@ $ kill 555
 <h2>Comandos e ideias desta aula</h2>
 <dl class="resumo">
 <dt><b><code class="cod">processo e PID</code></b></dt><dd>Um programa rodando, com um número de identificação.</dd>
-<dt><b><code class="cod">ps / top</code></b></dt><dd>Listam os processos; o top ordena por uso de CPU.</dd>
+<dt><b><code class="cod">ps aux / top</code></b></dt><dd>Listam os processos; o top ordena por uso de CPU.</dd>
 <dt><b><code class="cod">kill PID</code></b></dt><dd>Pede para encerrar (sinal TERM): o processo pode salvar e sair.</dd>
 <dt><b><code class="cod">kill -9 PID</code></b></dt><dd>Encerra à força (sinal KILL). Último recurso.</dd>
 <dt><b><code class="cod">dono</code></b></dt><dd>Cada processo é de um usuário; você só encerra os seus.</dd>

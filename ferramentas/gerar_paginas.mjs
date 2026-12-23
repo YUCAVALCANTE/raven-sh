@@ -100,7 +100,7 @@ ${l.ideia.pt.split('\n\n').map(x => `<p>${rico(x)}</p>`).join('\n')}
 </div></section>
 <section class="janela"><div class="janela-barra" aria-hidden="true">exemplo-resolvido.sh</div><div class="janela-corpo">
 <h2>Exemplo resolvido</h2>
-<pre class="codigo"><code>${esc(l.exemplo.pt)}</code></pre>
+<pre class="codigo"><code>${esc(l.exemplo.pt)}</code></pre>${l.nota ? `\n<p class="small">${rico(l.nota.pt)}</p>` : ''}${l.real ? `\n<pre class="codigo"><code>${esc(l.real)}</code></pre>` : ''}
 </div></section>
 <section class="janela"><div class="janela-barra" aria-hidden="true">caderno.txt</div><div class="janela-corpo">
 <h2>Comandos e ideias desta aula</h2>

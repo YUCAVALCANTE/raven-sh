@@ -23,8 +23,8 @@
  },
  "licao": {
   "ideia": {
-   "pt": "Num cluster (como o Kubernetes), você não dá ordens passo a passo. Você descreve o estado desejado num arquivo, o manifesto: “quero 3 cópias do web, na imagem web:1.0”. `kubectl apply -f web.yml` entrega o pedido.\n\nCada cópia rodando é um pod. Um controlador compara o que existe com o que você pediu, o tempo todo: se um pod cai, ele cria outro; se você mudar o número de réplicas ou a imagem no arquivo e aplicar de novo, ele ajusta.\n\nAlguns serviços dependem de outros: o web precisa do banco. A ordem importa.",
-   "en": "In a cluster (like Kubernetes), you don't give step-by-step orders. You describe the desired state in a file, the manifest: “I want 3 copies of web, on image web:1.0”. `kubectl apply -f web.yml` hands over the request.\n\nEach running copy is a pod. A controller compares what exists with what you asked for, all the time: if a pod dies, it creates another; if you change the number of replicas or the image in the file and apply again, it adjusts.\n\nSome services depend on others: web needs the database. Order matters."
+   "pt": "Num cluster (como o Kubernetes), você não dá ordens passo a passo. Você descreve o estado desejado num arquivo, o manifesto: “quero 3 cópias do web, na imagem web:1.0”. `kubectl apply -f web.yml` entrega o pedido.\n\nCada cópia rodando é um pod. Um controlador compara o que existe com o que você pediu, o tempo todo: se um pod cai, ele cria outro; se você mudar o número de réplicas ou a imagem no arquivo e aplicar de novo, ele ajusta.\n\nAlguns serviços dependem de outros: o web precisa do banco. No laboratório, o cluster cobra a ordem para você enxergar a dependência. Num Kubernetes real, ele aceita os dois em qualquer ordem, e o web reinicia ou espera até o banco responder.",
+   "en": "In a cluster (like Kubernetes), you don't give step-by-step orders. You describe the desired state in a file, the manifest: “I want 3 copies of web, on image web:1.0”. `kubectl apply -f web.yml` hands over the request.\n\nEach running copy is a pod. A controller compares what exists with what you asked for, all the time: if a pod dies, it creates another; if you change the number of replicas or the image in the file and apply again, it adjusts.\n\nSome services depend on others: web needs the database. In the lab, the cluster enforces the order so you can see the dependency. Real Kubernetes accepts both in any order, and web restarts or waits until the database answers."
   },
   "exemplo": {
    "pt": "$ cat web.yml\nname: web\nreplicas: 2\nimage: web:1.0\n$ kubectl apply -f web.yml\ndeployment.apps/web created\n$ kubectl get pods\n# duas cópias rodando",
@@ -81,7 +81,12 @@
      }
     }
    ]
-  }
+  },
+  "nota": {
+   "pt": "O arquivo do laboratório é uma versão resumida. Num cluster real, o mesmo pedido é um Deployment com mais campos:",
+   "en": "The lab file is a short version. On a real cluster, the same request is a Deployment with more fields:"
+  },
+  "real": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n        - name: web\n          image: web:1.0\n"
  },
  "cenario": {
   "cwd": "cluster",
@@ -94,8 +99,8 @@
   {
    "tipo": "previsao",
    "titulo": {
-    "pt": "A ordem importa",
-    "en": "Order matters"
+    "pt": "Quem depende de quem",
+    "en": "Who depends on whom"
    },
    "pedido": {
     "pt": "Vamos começar pelo site, que é o que as pessoas veem.",
@@ -103,8 +108,8 @@
    },
    "comando": "kubectl apply -f web.yml",
    "pergunta": {
-    "pt": "O web depende do banco, que ainda não está rodando. O que acontece?",
-    "en": "web depends on banco, which isn't running yet. What happens?"
+    "pt": "O web depende do banco, que ainda não está rodando. O que acontece neste laboratório?",
+    "en": "web depends on banco, which isn't running yet. What happens in this lab?"
    },
    "opcoes": [
     {
@@ -137,8 +142,8 @@
     }
    ],
    "explica": {
-    "pt": "No laboratório, o cluster confere as dependências antes de aceitar. Primeiro o banco, depois o web.",
-    "en": "In the lab, the cluster checks dependencies before accepting. First banco, then web."
+    "pt": "O laboratório confere as dependências antes de aceitar, para você enxergar quem precisa de quem: primeiro o banco, depois o web. Um Kubernetes real não tem essa trava. Ele aceitaria o web, que ficaria reiniciando ou esperando até o banco responder.",
+    "en": "The lab checks dependencies before accepting, so you can see who needs whom: first banco, then web. Real Kubernetes has no such check. It would accept web, which would keep restarting or waiting until the database answers."
    },
    "painel": [
     "arquivos",
@@ -148,8 +153,8 @@
   {
    "tipo": "terminal",
    "titulo": {
-    "pt": "Na ordem certa",
-    "en": "In the right order"
+    "pt": "Primeiro o banco",
+    "en": "Database first"
    },
    "pedido": {
     "pt": "Suba o banco e depois o web.",

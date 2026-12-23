@@ -33,10 +33,20 @@ sh.rodar('git switch -c b'); sh.rodar('echo "cafe=4" > p.txt'); sh.rodar('git co
 sh.rodar('git switch main'); ok(sh.ler('p.txt') === 'cafe=5\n', 'switch troca os arquivos');
 sh.rodar('echo "cafe=6" > p.txt'); sh.rodar('git commit -am m');
 ok(/CONFLICT/.test(saida(sh.rodar('git merge b'))), 'conflito');
-ok(/<<<<<<< main/.test(sh.ler('p.txt')), 'marcas de conflito');
+ok(/<<<<<<< HEAD/.test(sh.ler('p.txt')), 'marcas de conflito');
 sh.rodar('git add p.txt'); ok(sh.rodar('git commit -m x').codigo !== 0, 'não deixa commitar com marcas de conflito');
 sh.rodar('echo "cafe=4" > p.txt'); sh.rodar('git add p.txt'); sh.rodar('git commit -m junta');
 ok(checar(sh, { tipo: 'commitDeMerge' }) && checar(sh, { tipo: 'limpo' }), 'merge resolvido');
+// troca de branch com mudança local: acompanha, menos quando o arquivo é diferente na outra branch
+sh.rodar('git switch -c c'); sh.rodar('echo z > z.txt'); sh.rodar('git add z.txt'); sh.rodar('git commit -m z');
+sh.rodar('echo "cafe=9" > p.txt'); ok(sh.rodar('git switch main').codigo === 0 && sh.ler('p.txt') === 'cafe=9\n', 'a mudança local acompanha a troca de branch');
+sh.rodar('git commit -am nove'); sh.rodar('echo "cafe=1" > p.txt'); ok(/overwritten by checkout/.test(saida(sh.rodar('git switch c'))) && sh.ler('p.txt') === 'cafe=1\n', 'recusa quando perderia a mudança');
+sh.rodar('git restore p.txt');
+// opção que o laboratório não faz: avisa e não altera nada
+for (const c of ['grep -o a p.txt', 'wc -L p.txt']) { const r = sh.rodar(c); ok(r.codigo !== 0 && /not available in the lab/.test(saida(r)), `${c}: avisa que não faz`); }
+// esteira que só testa: verde sem entregar
+const est = new Shell({ arquivos: { 'e/esteira.yml': 'etapas:\n  - testar\n', 'e/c.txt': 'ok\n' }, cwd: 'e', testes: [{ nome: 'ok', arquivo: 'c.txt', regex: '^ok$' }], servico: { nome: 's' } });
+est.rodar('ci run'); ok(checar(est, { tipo: 'esteiraVerde', entrega: false }) && !checar(est, { tipo: 'esteiraVerde' }) && !est.servico.versao, 'esteira sem entrega não põe versão no ar');
 // cluster: o controlador recria
 sh.rodar('echo "name: w" > w.yml; echo "replicas: 2" >> w.yml; echo "image: w:1" >> w.yml'); sh.rodar('kubectl apply -f w.yml');
 ok(checar(sh, { tipo: 'replicas', nome: 'w', n: 2 }), 'kubectl apply');

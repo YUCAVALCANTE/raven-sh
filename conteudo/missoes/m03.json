@@ -23,12 +23,12 @@
  },
  "licao": {
   "ideia": {
-   "pt": "Um programa rodando é um processo, e cada processo tem um número, o PID. `ps` lista os processos; `top` mostra os mesmos, ordenados por quem usa mais CPU.\n\n`kill PID` manda um pedido educado para o processo encerrar (o sinal TERM): ele tem a chance de salvar o trabalho e sair. Se ele travou e não obedece, `kill -9 PID` derruba à força (o sinal KILL), sem chance de salvar nada.\n\nCada processo tem dono. Você só encerra os seus; os do root (o administrador) ou de outra pessoa ficam protegidos.",
-   "en": "A running program is a process, and each process has a number, the PID. `ps` lists processes; `top` shows the same ones, sorted by who uses the most CPU.\n\n`kill PID` sends a polite request for the process to stop (the TERM signal): it gets a chance to save its work and exit. If it's stuck and won't obey, `kill -9 PID` forces it down (the KILL signal), with no chance to save anything.\n\nEvery process has an owner. You can only stop your own; root's (the administrator) or someone else's are protected."
+   "pt": "Um programa rodando é um processo, e cada processo tem um número, o PID. `ps aux` lista os processos de todos os usuários (`ps` sozinho, num Linux real, mostra só os do seu terminal); `top` mostra os mesmos, ordenados por quem usa mais CPU.\n\n`kill PID` manda um pedido educado para o processo encerrar (o sinal TERM): ele tem a chance de salvar o trabalho e sair. Se ele travou e não obedece, `kill -9 PID` derruba à força (o sinal KILL), sem chance de salvar nada.\n\nCada processo tem dono. Você só encerra os seus; os do root (o administrador) ou de outra pessoa ficam protegidos.",
+   "en": "A running program is a process, and each process has a number, the PID. `ps aux` lists every user's processes (plain `ps`, on a real Linux, shows only your terminal's); `top` shows the same ones, sorted by who uses the most CPU.\n\n`kill PID` sends a polite request for the process to stop (the TERM signal): it gets a chance to save its work and exit. If it's stuck and won't obey, `kill -9 PID` forces it down (the KILL signal), with no chance to save anything.\n\nEvery process has an owner. You can only stop your own; root's (the administrator) or someone else's are protected."
   },
   "exemplo": {
-   "pt": "$ ps\n  PID USER   %CPU CMD\n  555 raven   1.0 editor\n$ kill 555\n# pede para o editor fechar; ele salva e sai",
-   "en": "$ ps\n  PID USER   %CPU CMD\n  555 raven   1.0 editor\n$ kill 555\n# asks the editor to close; it saves and exits"
+   "pt": "$ ps aux\n  PID USER     %CPU %MEM STAT COMMAND\n  555 raven     1.0  0.5 S    editor\n$ kill 555\n# pede para o editor fechar; ele salva e sai",
+   "en": "$ ps aux\n  PID USER     %CPU %MEM STAT COMMAND\n  555 raven     1.0  0.5 S    editor\n$ kill 555\n# asks the editor to close; it saves and exits"
   },
   "confira": {
    "pergunta": {
@@ -124,16 +124,16 @@
     "en": "What's running?"
    },
    "pedido": {
-    "pt": "Liste os processos com `ps` e depois veja quem gasta mais CPU com `top`.",
-    "en": "List the processes with `ps` and then see who uses the most CPU with `top`."
+    "pt": "Liste os processos com `ps aux` e depois veja quem gasta mais CPU com `top`.",
+    "en": "List the processes with `ps aux` and then see who uses the most CPU with `top`."
    },
    "objetivos": [
     {
      "tipo": "usou",
      "comando": "ps",
      "texto": {
-      "pt": "Listar os processos com `ps`",
-      "en": "List processes with `ps`"
+      "pt": "Listar os processos com `ps aux`",
+      "en": "List processes with `ps aux`"
      }
     },
     {
@@ -147,12 +147,12 @@
    ],
    "pistas": [
     {
-     "pt": "São dois comandos curtos: `ps` e `top`.",
-     "en": "Two short commands: `ps` and `top`."
+     "pt": "São dois comandos curtos: `ps aux` e `top`.",
+     "en": "Two short commands: `ps aux` and `top`."
     }
    ],
    "solucao": [
-    "ps",
+    "ps aux",
     "top"
    ],
    "painel": [
@@ -444,7 +444,7 @@
    }
   },
   {
-   "termo": "ps / top",
+   "termo": "ps aux / top",
    "def": {
     "pt": "Listam os processos; o top ordena por uso de CPU.",
     "en": "List processes; top sorts by CPU use."

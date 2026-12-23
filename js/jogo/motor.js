@@ -49,7 +49,7 @@ export function mostrarLicao(C, id, raiz, { aoComecar }) {
     h('h1', { tabindex: '-1' }, tx(def.titulo)),
     fala(def.quem || 'raven', ...tx(def.abertura).split('\n\n')),
     janela(L('a-ideia.txt', 'the-idea.txt'), h('h2', {}, L('A ideia', 'The idea')), ...tx(l.ideia).split('\n\n').map(x => h('p', {}, rico(x)))),
-    janela(L('exemplo-resolvido.sh', 'worked-example.sh'), h('h2', {}, L('Exemplo resolvido', 'Worked example')), codigo(tx(l.exemplo)), l.nota ? h('p', { class: 'small' }, rico(tx(l.nota))) : null),
+    janela(L('exemplo-resolvido.sh', 'worked-example.sh'), h('h2', {}, L('Exemplo resolvido', 'Worked example')), codigo(tx(l.exemplo)), l.nota ? h('p', { class: 'small' }, rico(tx(l.nota))) : null, l.real ? codigo(l.real) : null),
     janela(L('confira.txt', 'check.txt'), h('h2', {}, L('Confira se ficou claro', 'Check you got it')), h('p', { class: 'pergunta' }, rico(tx(l.confira.pergunta))), grupo, ret)));
   barra.append(comecar, h('button', { class: 'btn alt', type: 'button', onclick: () => { E.marcarLicao(id); aoComecar(); } }, L('Já sei, pular', 'I know this, skip')));
   atualizarBarra(cab, 0.5);
