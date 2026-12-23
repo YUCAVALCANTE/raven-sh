@@ -140,8 +140,8 @@ function journalctl(a, io) {
 
 // ---------- web ----------
 // quem responde numa porta desta máquina
-export function pedirHttp(sh, porta, caminho, { metodo = 'GET', corpo = '', host = 'localhost' } = {}) {
-  const p = sh.sis.procs.find(x => x.escuta === porta && x.estado !== 'T'); if (!p) return null;
+export function pedirHttp(sh, porta, caminho, { metodo = 'GET', corpo = '', host = 'localhost', fora = false } = {}) {
+  const p = sh.sis.procs.find(x => x.escuta === porta && x.estado !== 'T' && !(fora && x.ip === '127.0.0.1')); if (!p) return null;
   if (!p.web) return { codigo: 0, vazio: true };
   const [rota, q = ''] = caminho.split('?'), nada = (c, t, x) => ({ codigo: c, texto: t, tipo: 'text/html', corpo: `<HTML><HEAD><TITLE>${c} ${t}</TITLE></HEAD>\n<BODY><H1>${c} ${t}</H1>\n${x}\n</BODY></HTML>\n` });
   const abs = normalizar('.' + decodeURIComponent(rota), p.web.raiz); if (!abs.startsWith(p.web.raiz === '/' ? '/' : p.web.raiz)) return nada(400, 'Bad Request', 'Unsupported method');
@@ -161,7 +161,7 @@ export function pedirHttp(sh, porta, caminho, { metodo = 'GET', corpo = '', host
 Lab.prototype.rede = function (host, porta, caminho, op) { // resolve o nome e entrega o pedido na máquina certa
   if (host === 'localhost' || host === '127.0.0.1' || host === this.host || host === '0.0.0.0') return pedirHttp(this, porta, caminho, { ...op, host: `${host}:${porta}` });
   const m = Object.keys(this.maquinas).find(k => this.maquinas[k].nomes.includes(host)); if (!m) return this.resolver?.(host, porta, caminho, op) ?? undefined;
-  return this.naMaquina(m, 'root', () => pedirHttp(this, porta, caminho, op));
+  return this.naMaquina(m, 'root', () => pedirHttp(this, porta, caminho, { ...op, fora: true }));
 };
 function url(t) { const m = /^(?:(https?):\/\/)?([^/:]+)(?::(\d+))?(\/.*)?$/.exec(t || ''); return m && { proto: m[1] || 'http', host: m[2], porta: Number(m[3] || (m[1] === 'https' ? 443 : 80)), caminho: m[4] || '/' }; }
 function curl(a, io) {
@@ -183,8 +183,8 @@ function curl(a, io) {
 }
 function wget(a, io) { // o do busybox, como no alpine
   const { o, r } = opcoes(a, 'qO:T:S', { spider: 'P' }), u = url(r[0]); if (!u) return io.erro('BusyBox v1.36.1 multi-call binary.\n\nUsage: wget [-qS] [-O FILE] URL');
-  const q = this.rede(u.host, u.porta, u.caminho, {}); if (!o.q) io.erro(`Connecting to ${u.host}${u.porta === 80 ? '' : ':' + u.porta}`);
-  if (q === undefined) return io.erro(`wget: bad address '${u.host}'`); if (q === null) return io.erro(`wget: can't connect to remote host (${u.host === 'localhost' ? '127.0.0.1' : this.ipDe?.(u.host) || '10.0.0.12'}): Connection refused`); if (q.vazio) return io.erro('wget: error getting response'); if (q.codigo >= 400) return io.erro(`wget: server returned error: HTTP/1.1 ${q.codigo} ${q.texto}`);
+  const q = this.rede(u.host, u.porta, u.caminho, {}); if (!o.q) io.erro(`Connecting to ${u.host}${u.porta === 80 ? '' : ':' + u.porta}`, 0, 'prog');
+  if (q === undefined) return io.erro(`wget: bad address '${u.host}${/:\d+/.test(r[0].replace(/^\w+:\/\//, '').split('/')[0]) ? ':' + u.porta : ''}'`); if (q === null) return io.erro(`wget: can't connect to remote host (${u.host === 'localhost' ? '127.0.0.1' : this.ipDe?.(u.host) || '10.0.0.12'}): Connection refused`); if (q.vazio) return io.erro('wget: error getting response'); if (q.codigo >= 400) return io.erro(`wget: server returned error: HTTP/1.1 ${q.codigo} ${q.texto}`);
   if (o.P) return 0; if (o.O && o.O !== '-') { const w = this.abrir(o.O, false); if (w.erro) return io.erro(`wget: can't open '${o.O}': ${w.erro}`); w.w?.w(q.corpo); } else if (o.O) io.cru(q.corpo); else this.escrever(nomeDe(u.caminho) || 'index.html', q.corpo);
 }
 function busybox(a, io) {
@@ -192,7 +192,7 @@ function busybox(a, io) {
   const { o } = opcoes(a.slice(1), 'fp:h:vu:'); let [ip, porta] = (o.p || '80').includes(':') ? o.p.split(':') : ['0.0.0.0', o.p || '80'];
   if (!/^\d+$/.test(porta) || Number(porta) > 65535) return io.erro(`httpd: bad port '${porta}'`.replace('bad port', 'invalid number')); porta = Number(porta);
   const raiz = this.caminho(o.h || '.'), no = this.fs.get(raiz); if (no?.tipo !== 'd') return io.erro(`httpd: can't change directory to '${o.h}': ${no ? 'Not a directory' : 'No such file or directory'}`);
-  if (porta < 1024 && this.usuario !== 'root' && !this.portaLivre) return io.erro('httpd: bind: Permission denied'); if (this.sis.procs.some(p => p.escuta === porta)) return io.erro('httpd: bind: Address already in use');
+  if (porta < 1024 && this.usuario !== 'root' && !this.caixa) return io.erro('httpd: bind: Permission denied'); if (this.sis.procs.some(p => p.escuta === porta)) return io.erro('httpd: bind: Address already in use');
   const cmd = 'busybox ' + a.join(' '), info = { cmd, aviso: '(the server would hold this terminal until Ctrl+C. The lab stopped it: a server that must stay up needs a service.)', proc: { escuta: porta, ip, web: { raiz, env: this.ambiente() } } };
   if (!o.f) { this.novoProc({ cmd, ...info.proc }); return 0; } throw new Servindo(info);
 }

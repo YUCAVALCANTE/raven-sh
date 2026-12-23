@@ -56,6 +56,7 @@ export class Lab extends Nucleo {
     const n = Object.create(Lab.prototype), fundo = x => x instanceof Map ? new Map([...x].map(([k, v]) => [k, fundo(v)])) : x instanceof Set ? new Set(x) : Array.isArray(x) ? x.map(fundo) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, fundo(v)])) : x;
     for (const k of Object.keys(this)) if (!['cenario', 'pedacos', 'fds', 'funcoes', 'ultima', 'pergunta'].includes(k)) n[k] = fundo(this[k]);
     n.cenario = this.cenario; n.pedacos = []; n.funcoes = { ...this.funcoes }; n.ultima = this.ultima;
+    while (n.sessoes.length) n.sairDaMaquina(); // a prova olha sempre da máquina de casa
     return n;
   }
 
@@ -72,7 +73,7 @@ export class Lab extends Nucleo {
     Object.assign(this, this.maquinas[nome]); this.usuario = usuario; this.casa = usuario === 'root' ? '/root' : '/home/' + usuario; this.cwd = this.fs.has(this.casa) ? this.casa : '/';
     this.vars = { HOME: this.casa, USER: usuario, PATH: '/usr/local/bin:/usr/bin:/bin', PWD: this.cwd, SHELL: '/bin/bash', '?': '0' }; this.funcoes = {}; this.opc = {};
   }
-  sairDaMaquina() { const s = this.sessoes.pop(); const m = this.maquinas[s.nome]; for (const k of ['fs', 'repos', 'sis', 'discos', 'fantasmas']) m[k] = this[k]; Object.assign(this, s.volta); return s.nome; }
+  sairDaMaquina() { const s = this.sessoes.pop(); if (s.caixa) { this.sairDaCaixa(s); return null; } const m = this.maquinas[s.nome]; for (const k of ['fs', 'repos', 'sis', 'discos', 'fantasmas']) m[k] = this[k]; Object.assign(this, s.volta); return s.nome; }
 
   // ---------- a linha digitada ----------
   rodar(linha, { silencioso = false } = {}) {
@@ -84,7 +85,7 @@ export class Lab extends Nucleo {
     const antes = this.mudo; if (silencioso) this.mudo = true; this.registrar_ = !silencioso;
     const fds = this.telas(); let codigo;
     try { codigo = this.rodarTexto(texto + '\n', fds); } catch (e) {
-      if (e instanceof Saida) { codigo = e.codigo; { if (this.sessoes.length) { const m = this.sairDaMaquina(); this.pedacos.push({ fd: 3, t: `logout\nConnection to ${m} closed.\n` }); } else this.nota('(exit would close this terminal. The lab stays open.)'); } } else if (e instanceof Limite) { fds[2].w(`lab: ${e.message}. Is there an endless loop?\n`); codigo = 124; } else if (e instanceof Servindo) { this.nota(e.info.aviso || '(the program stayed in the foreground; the lab stopped it, like Ctrl+C)'); codigo = 130; } else if (e instanceof ErroExpansao) { fds[2].w(`bash: ${e.message}\n`); codigo = 1; } else if (e?.tipo === 'break' || e?.tipo === 'continue') { fds[2].w(`bash: ${e.tipo}: only meaningful in a \`for', \`while', or \`until' loop\n`); codigo = 0; } else if (e?.constructor?.name === 'Retorno') { fds[2].w("bash: return: can only `return' from a function or sourced script\n"); codigo = 2; } else throw e;
+      if (e instanceof Saida) { codigo = e.codigo; { if (this.sessoes.length) { const m = this.sairDaMaquina(); if (m) this.pedacos.push({ fd: 3, t: `logout\nConnection to ${m} closed.\n` }); } else this.nota('(exit would close this terminal. The lab stays open.)'); } } else if (e instanceof Limite) { fds[2].w(`lab: ${e.message}. Is there an endless loop?\n`); codigo = 124; } else if (e instanceof Servindo) { this.nota(e.info.aviso || '(the program stayed in the foreground; the lab stopped it, like Ctrl+C)'); codigo = 130; } else if (e instanceof ErroExpansao) { fds[2].w(`bash: ${e.message}\n`); codigo = 1; } else if (e?.tipo === 'break' || e?.tipo === 'continue') { fds[2].w(`bash: ${e.tipo}: only meaningful in a \`for', \`while', or \`until' loop\n`); codigo = 0; } else if (e?.constructor?.name === 'Retorno') { fds[2].w("bash: return: can only `return' from a function or sourced script\n"); codigo = 2; } else throw e;
     } finally { this.mudo = antes; this.registrar_ = false; }
     this.vars['?'] = String(codigo); this.vars.PWD = this.cwd; this.relogio++;
     const linhas = this.linhasDaTela();
@@ -96,7 +97,7 @@ export class Lab extends Nucleo {
     const out = []; let cur = null;
     for (const p of this.pedacos) {
       if (p.limpar) { out.push({ t: 'limpar', s: '' }); cur = null; continue; }
-      const t = p.fd === 2 ? 'err' : p.fd === 3 ? 'info' : p.cls === 'ok' ? 'ok' : 'out', ls = p.t.split('\n');
+      const t = p.fd === 2 && p.cls !== 'prog' ? 'err' : p.fd === 3 ? 'info' : p.cls === 'ok' ? 'ok' : 'out', ls = p.t.split('\n');
       ls.forEach((x, i) => {
         if (i === ls.length - 1 && x === '') { return; }
         if (cur && (cur.t === t || !x)) { cur.s += x; } else { cur = { t, s: x, ...(p.cls ? { cls: p.cls } : {}) }; out.push(cur); }

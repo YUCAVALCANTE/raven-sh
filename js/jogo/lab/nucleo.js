@@ -409,7 +409,7 @@ export class Nucleo {
         else if (/^\d$/.test(alvo)) { if (!f[alvo]) { this.reclamar(fds, `${alvo}: Bad file descriptor`); return null; } f[fd] = f[alvo]; } else { const a = this.abrir(alvo, false); if (a.erro) { this.reclamar(fds, `${alvo}: ${a.erro}`); return null; } f[1] = f[2] = a.w; }
       } else {
         const a = this.abrir(alvo, r.op.includes('>>'));
-        if (a.erro) { this.reclamar(fds, `${alvo}: ${a.erro}`); return null; }
+        if (a.erro) { this.reclamar(fds, `${this.caixa ? "can't create " : ''}${alvo}: ${a.erro}`); return null; }
         const w = a.w || f[a.fd];
         if (r.op[0] === '&') f[1] = f[2] = w; else f[fd] = w;
       }
@@ -439,7 +439,7 @@ export class Nucleo {
       if (!(e instanceof ErroExpansao)) throw e;
       this.reclamar(fds, e.message);
       this.vars['?'] = '1';
-      if (this.script || /unbound|: /.test(e.message)) throw new Saida(this.script || !/unbound variable$/.test(e.message) ? 1 : 127);
+      if (this.script || /unbound|: /.test(e.message)) throw new Saida(this.caixa ? 2 : this.script || !/unbound variable$/.test(e.message) ? 1 : 127);
       return 1;
     } finally { for (const x of this.fdsAbertos) this.fs.delete(x); this.fdsAbertos = abertos; }
   }
@@ -492,7 +492,7 @@ export class Nucleo {
   chamar(palavras, fds) {
     const [cmd, ...a] = palavras;
     if (this.funcoes[cmd]) return this.funcao(cmd, a, fds);
-    if (/^\/(usr\/)?bin\/\w/.test(cmd) && !this.fs.has(cmd) && this.comandos[nome(cmd)]) return this.externo(nome(cmd), this.comandos[nome(cmd)], a, fds);
+    if (/^\/(usr\/)?bin\/\w/.test(cmd) && !this.fs.has(cmd) && this.comandos[nome(cmd)]) return this.externo(cmd, this.comandos[nome(cmd)], a, fds);
     if (cmd.includes('/')) return this.rodarArquivo(cmd, a, fds, true);
     const f = this.comandos[cmd];
     const noPath = this.noPath(cmd);
@@ -507,14 +507,14 @@ export class Nucleo {
       fds, cmd,
       get tty() { return !!fds[1].tela; },
       sai(t, cls) { fds[1].w(t + '\n', cls); }, cru(t) { fds[1].w(t); },
-      erro(t, c = 1) { fds[2].w(t + '\n'); return c; },
+      erro(t, c = 1, cls) { fds[2].w(t + '\n', cls); return c; }, // cls 'prog': andamento, sai pela saída de erro mas não é erro
       nota(t) { sh.nota(t); },
       // tudo o que chega pela entrada; sem arquivo nem pipe, o comando ficaria esperando o teclado
       entrada() { if (!fds[0]) { sh.nota(`(${cmd} is waiting for the keyboard: give it a file, a pipe or <<<. The lab stopped it for you, like Ctrl+C.)`); throw new Saida(130); } return fds[0].resto(); },
     };
     let c;
     try { c = f.call(this, a, io); } catch (e) {
-      if (e instanceof SemOpcao) return io.erro(`${cmd}: ${e.message}`, 2);
+      if (e instanceof SemOpcao) return io.erro(`${nome(cmd)}: ${e.message}`, 2);
       if (e instanceof ErroExpansao && /^\[/.test(e.message)) { this.reclamar(fds, e.message); return 2; }
       throw e;
     }
@@ -542,7 +542,7 @@ export class Nucleo {
   // ./script ou bash script: um processo novo, que só enxerga o que foi exportado
   rodarArquivo(p, a, fds, direto, opc = {}) {
     const { no, erro } = this.achar(p);
-    if (erro) { this.reclamar(fds, `${p}: ${erro}`); return erro === 'Permission denied' ? 126 : 127; }
+    if (erro) { this.reclamar(fds, `${p}: ${this.caixa && direto && /^No such/.test(erro) ? 'not found' : erro}`); return erro === 'Permission denied' ? 126 : 127; }
     if (no.tipo === 'd') { this.reclamar(fds, `${p}: Is a directory`); return 126; }
     if (direto && !this.pode(no, 'x')) { this.reclamar(fds, `${p}: Permission denied`); return 126; }
     if (!this.pode(no, 'r')) { fds[2].w(`bash: ${p}: Permission denied\n`); return 126; }
@@ -550,6 +550,7 @@ export class Nucleo {
     if (direto && cab) {
       if (/^#![^\n]*\r\n/.test(no.conteudo)) { this.reclamar(fds, `${p}: cannot execute: required file not found`); return 127; }
       if (!/^(\/usr)?\/bin\/(ba|da)?sh$/.test(cab[1]) && !(/\/env$/.test(cab[1]) && /^(ba)?sh$/.test(cab[2]))) { this.reclamar(fds, `${p}: ${cab[1]}: bad interpreter: No such file or directory`); return 126; }
+      if (this.caixa && /bash$/.test(cab[2] && /env$/.test(cab[1]) ? cab[2] : cab[1])) { this.reclamar(fds, `${p}: not found`); return 127; } // nas imagens pequenas não há bash
       if (/^-\w+$/.test(cab[2] || '')) for (const c of cab[2].slice(1)) opc[c] = true;
     }
     return this.processo(() => this.rodarTexto(no.conteudo, fds), { nome: p, args: a, opc, fds });
@@ -604,9 +605,10 @@ export class Nucleo {
 // ---------- opções de linha de comando ----------
 export class SemOpcao extends Error { constructor(op) { super(`option '${op}' is not available in the lab`); } }
 // letras: 'lah' são opções simples; 'n:' pede um valor. longas: { 'numeric-sort': 'n' }. Devolve { o: {l: true, n: '5'}, r: [restantes] }
-export function opcoes(a, letras, longas = {}, { ate = false } = {}) {
+export function opcoes(a, letras, longas = {}, { ate = false, extra = '' } = {}) { // extra: letras com valor que só existem na forma longa (--name)
   const com = new Set(), sem = new Set();
   for (let i = 0; i < letras.length; i++) { if (letras[i + 1] === ':') { com.add(letras[i]); i++; } else sem.add(letras[i]); }
+  const so = new Set(extra); for (const l of extra) com.add(l);
   const o = {}, r = [];
   const por = (k, v) => { if (com.has(k)) { o[k] = v; (o['*'] ??= []).push([k, v]); } else o[k] = true; };
   for (let i = 0; i < a.length; i++) {
@@ -618,7 +620,7 @@ export function opcoes(a, letras, longas = {}, { ate = false } = {}) {
       if (com.has(c)) por(c, v.length ? v.join('=') : a[++i]); else por(c);
     } else if (/^-./.test(x)) {
       for (let k = 1; k < x.length; k++) {
-        if (com.has(x[k])) { por(x[k], k + 1 < x.length ? x.slice(k + 1) : a[++i]); break; }
+        if (com.has(x[k]) && !so.has(x[k])) { por(x[k], k + 1 < x.length ? x.slice(k + 1) : a[++i]); break; }
         if (!sem.has(x[k])) throw new SemOpcao('-' + x[k]);
         por(x[k]);
       }
@@ -634,7 +636,7 @@ export const INTERNOS = {
     const { abs, no, erro } = this.achar(x === '~' ? this.casa : x);
     if (a.length > 1) { this.reclamar(io.fds, 'cd: too many arguments'); return 1; }
     const e = erro || (no.tipo !== 'd' ? 'Not a directory' : !this.pode(no, 'x') ? 'Permission denied' : null);
-    if (e) { this.reclamar(io.fds, `cd: ${x}: ${e}`); return 1; }
+    if (e) { this.reclamar(io.fds, this.caixa ? `cd: line 0: can't cd to ${x}: ${e}` : `cd: ${x}: ${e}`); return this.caixa ? 2 : 1; }
     this.vars.OLDPWD = this.cwd; this.cwd = abs; this.vars.PWD = abs;
     if (a[0] === '-') io.sai(abs);
   },
@@ -713,7 +715,7 @@ export const INTERNOS = {
     const opc = {};
     while (/^-[a-z]+$/.test(a[0] || '')) {
       const l = a[0].slice(1); a = a.slice(1);
-      for (const c of l) { if (c === 'c') { const [t, n = 'bash', ...r] = a; return this.processo(() => this.rodarTexto(t, io.fds), { nome: n, args: r, opc, fds: io.fds, script: n }); } if (c === 'o') { opc[a[0]] = true; a = a.slice(1); } else if ('nexu'.includes(c)) opc[c] = true; else throw new SemOpcao('-' + c); }
+      for (const c of l) { if (c === 'c') { const [t, n = this.caixa ? io.cmd : 'bash', ...r] = a; return this.processo(() => this.rodarTexto(t, io.fds), { nome: n, args: r, opc, fds: io.fds, script: n }); } if (c === 'o') { opc[a[0]] = true; a = a.slice(1); } else if ('nexu'.includes(c)) opc[c] = true; else throw new SemOpcao('-' + c); }
     }
     if (!a.length) { const t = io.entrada(); return this.processo(() => this.rodarTexto(t, io.fds), { nome: 'bash', opc, fds: io.fds }); }
     const { no, erro } = this.achar(a[0]);
