@@ -22,6 +22,8 @@ jobs:
         run: node testes/shell.test.mjs
       - name: Conteúdo das missões (toda solução cumpre os objetivos)
         run: node testes/conteudo.test.mjs
+      - name: Respostas sem padrão (posição e tamanho das alternativas)
+        run: node testes/respostas.mjs
       - name: Páginas geradas em dia (SEO das aulas)
         run: node ferramentas/gerar_paginas.mjs --conferir
 

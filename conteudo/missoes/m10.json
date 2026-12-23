@@ -71,8 +71,8 @@
     },
     {
      "texto": {
-      "pt": "Nada: alguém precisa religar na mão",
-      "en": "Nothing: someone must restart it by hand"
+      "pt": "Nada: alguém precisa religar o pod na mão",
+      "en": "Nothing: someone must restart the pod by hand"
      },
      "ok": false,
      "fb": {

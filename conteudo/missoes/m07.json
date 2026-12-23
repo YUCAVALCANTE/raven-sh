@@ -71,8 +71,8 @@
     },
     {
      "texto": {
-      "pt": "Roda normalmente, com um aviso",
-      "en": "It runs normally, with a warning"
+      "pt": "Roda normalmente, com um aviso de que um teste falhou",
+      "en": "It runs normally, with a warning that one of the tests failed"
      },
      "ok": false,
      "fb": {
