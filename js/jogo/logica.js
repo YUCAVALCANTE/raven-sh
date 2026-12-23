@@ -19,6 +19,7 @@ export function xp(reg) {
 
 // Cada regra recebe a linha de erro e devolve { pt, en } com o que ela quer dizer e o que tentar.
 const ERROS = [
+  [/is not available in the lab/, () => ({ pt: 'Essa opção existe no Linux, mas o laboratório ainda não faz. Nada foi alterado: tente de outro jeito ou digite help para ver o que ele entende.', en: 'That option exists on Linux, but the lab doesn\'t do it yet. Nothing was changed: try another way or type help to see what it understands.' })],
   [/^(\S+): command not found/, m => ({ pt: `O terminal não conhece o comando “${m[1]}”. Confira a grafia (letras minúsculas contam) ou digite help para ver os comandos do laboratório.`, en: `The terminal doesn't know the command “${m[1]}”. Check the spelling (lower case matters) or type help to see the lab's commands.` })],
   [/No such file or directory/, () => ({ pt: 'Esse caminho não existe a partir de onde você está. Use pwd para ver onde está e ls para ver o que há aqui. Caminhos sem / no começo são relativos à pasta atual.', en: 'That path doesn\'t exist from where you are. Use pwd to see where you are and ls to see what\'s here. Paths without a leading / are relative to the current folder.' })],
   [/Permission denied/, () => ({ pt: 'Permissão negada: o seu usuário não tem o direito de fazer isso com esse arquivo. Veja as permissões com ls -l. Um script precisa do x (executar): chmod +x arquivo.', en: 'Permission denied: your user isn\'t allowed to do that with this file. Check the permissions with ls -l. A script needs x (execute): chmod +x file.' })],

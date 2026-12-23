@@ -40,7 +40,7 @@
 <h2>A ideia</h2>
 <p>Num cluster (como o Kubernetes), você não dá ordens passo a passo. Você descreve o estado desejado num arquivo, o manifesto: “quero 3 cópias do web, na imagem web:1.0”. <code>kubectl apply -f web.yml</code> entrega o pedido.</p>
 <p>Cada cópia rodando é um pod. Um controlador compara o que existe com o que você pediu, o tempo todo: se um pod cai, ele cria outro; se você mudar o número de réplicas ou a imagem no arquivo e aplicar de novo, ele ajusta.</p>
-<p>Alguns serviços dependem de outros: o web precisa do banco. A ordem importa.</p>
+<p>Alguns serviços dependem de outros: o web precisa do banco. No laboratório, o cluster cobra a ordem para você enxergar a dependência. Num Kubernetes real, ele aceita os dois em qualquer ordem, e o web reinicia ou espera até o banco responder.</p>
 </div></section>
 <section class="janela"><div class="janela-barra" aria-hidden="true">exemplo-resolvido.sh</div><div class="janela-corpo">
 <h2>Exemplo resolvido</h2>
@@ -52,6 +52,25 @@ $ kubectl apply -f web.yml
 deployment.apps/web created
 $ kubectl get pods
 # duas cópias rodando</code></pre>
+<p class="small">O arquivo do laboratório é uma versão resumida. Num cluster real, o mesmo pedido é um Deployment com mais campos:</p>
+<pre class="codigo"><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: web:1.0
+</code></pre>
 </div></section>
 <section class="janela"><div class="janela-barra" aria-hidden="true">caderno.txt</div><div class="janela-corpo">
 <h2>Comandos e ideias desta aula</h2>
