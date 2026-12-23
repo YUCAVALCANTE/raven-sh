@@ -6,7 +6,12 @@ const novo = () => ({
   v: VERSAO,
   ajustes: { idioma: null, textoMaior: false, contraste: false, animacoes: null, metricas: true, som: true },
   missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, liberado: 0, comandos: 0,
+  // turno da noite (nível avançado): guardado à parte, para não contar nas missões, nos selos nem no certificado do curso
+  avancado: { missoes: {}, licoes: {} },
 });
+// a gaveta de cada missão: t01, t02… são do turno da noite
+const doTurno = id => /^t\d\d$/.test(id);
+const gaveta = id => (doTurno(id) ? E.avancado : E);
 
 let E = novo(), disponivel = true, aoSalvar = () => {};
 export function quandoSalvar(fn) { aoSalvar = fn; }
@@ -16,7 +21,7 @@ export function carregar() {
     const bruto = localStorage.getItem(CHAVE);
     if (bruto) {
       const j = JSON.parse(bruto);
-      if (j && j.v === VERSAO) E = { ...novo(), ...j, ajustes: { ...novo().ajustes, ...j.ajustes } };
+      if (j && j.v === VERSAO) E = { ...novo(), ...j, ajustes: { ...novo().ajustes, ...j.ajustes }, avancado: { ...novo().avancado, ...j.avancado } };
     }
   } catch { disponivel = false; }
   return E;
@@ -34,16 +39,15 @@ export const hoje = () => Math.floor((Date.now() - new Date().getTimezoneOffset(
 
 // Só o que vai para a nuvem (ajustes ficam no aparelho)
 export function progresso() {
-  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado, comandos } = E;
-  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado, comandos };
+  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado, comandos, avancado } = E;
+  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, liberado, comandos, avancado };
 }
 
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados.
-export function juntarProgresso(nuvem) {
-  if (!nuvem || nuvem.v !== VERSAO) return;
-  for (const [id, m] of Object.entries(nuvem.missoes || {})) {
-    const l = E.missoes[id];
-    if (!l) { E.missoes[id] = m; continue; }
+function juntarMissoes(aqui, la) {
+  for (const [id, m] of Object.entries(la || {})) {
+    const l = aqui[id];
+    if (!l) { aqui[id] = m; continue; }
     l.etapas = { ...m.etapas, ...l.etapas };
     l.transf = l.transf || m.transf || null;
     l.concluida = l.concluida || m.concluida;
@@ -53,6 +57,12 @@ export function juntarProgresso(nuvem) {
     l.erros = [...(m.erros || []), ...(l.erros || [])].slice(-10);
     l.passo = Math.max(l.passo || 0, m.passo || 0);
   }
+}
+export function juntarProgresso(nuvem) {
+  if (!nuvem || nuvem.v !== VERSAO) return;
+  juntarMissoes(E.missoes, nuvem.missoes);
+  juntarMissoes(E.avancado.missoes, nuvem.avancado?.missoes);
+  E.avancado.licoes = { ...nuvem.avancado?.licoes, ...E.avancado.licoes };
   E.licoes = { ...nuvem.licoes, ...E.licoes };
   E.dias = [...new Set([...(nuvem.dias || []), ...E.dias])].sort((a, b) => a - b).slice(-400);
   if (!E.meta?.porSemana && nuvem.meta?.porSemana) E.meta = nuvem.meta;
@@ -70,7 +80,8 @@ export function juntarProgresso(nuvem) {
 export function limparProgresso() { const aj = E.ajustes; E = novo(); E.ajustes = aj; salvar(); }
 
 export function missao(id) {
-  return E.missoes[id] || (E.missoes[id] = { etapas: {}, transf: null, concluida: false, passo: 0, previsoes: {}, erros: [] });
+  const g = gaveta(id).missoes;
+  return g[id] || (g[id] = { etapas: {}, transf: null, concluida: false, passo: 0, previsoes: {}, erros: [] });
 }
 
 export function registrarAtividade() {
@@ -94,14 +105,15 @@ export function registrarErro(id, texto) {
   m.erros = [...(m.erros || []), String(texto).slice(0, 200)].slice(-10);
   salvar();
 }
-export function salvarPasso(id, passo) { missao(id).passo = passo; E.ultima = id; salvar(); }
+export function salvarPasso(id, passo) { missao(id).passo = passo; gaveta(id).ultima = id; salvar(); }
 export function concluirMissao(id) {
   const m = missao(id);
   if (!m.concluida) { m.concluida = true; m.concluidaEm = Date.now(); }
   m.passo = 0;
   salvar();
 }
-export function marcarLicao(id) { E.licoes[id] = true; salvar(); }
+export function marcarLicao(id) { gaveta(id).licoes[id] = true; salvar(); }
+export const viuLicao = id => !!(gaveta(id).licoes[id] || gaveta(id).missoes[id]);
 export function marcarAntes() { E.antesVisto = true; salvar(); }
 // Teste "Já sei um pouco": libera as câmaras até n (nunca diminui).
 export function liberar(n) { E.liberado = Math.max(E.liberado || 0, n); E.antesVisto = true; salvar(); }

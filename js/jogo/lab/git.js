@@ -579,7 +579,7 @@ const G = {
     if (rb && !o.N && div) return rebasear(this, io, raiz, r, h); return juntar(this, io, raiz, r, h, `${n}/${b}`, { verbo: 'pull', ffOnly: o.f });
   },
   push(a, io, raiz, r) {
-    const { o, r: x } = opcoes(a, 'ufd', { 'set-upstream': 'u', force: 'f', 'force-with-lease': 'l', tags: 't', delete: 'd' }), n = x[0] || r.ups[r.HEAD]?.split('/')[0] || 'origin';
+    const { o, r: x } = opcoes(a, 'ufdq', { quiet: 'q', 'set-upstream': 'u', force: 'f', 'force-with-lease': 'l', tags: 't', delete: 'd' }), n = x[0] || r.ups[r.HEAD]?.split('/')[0] || 'origin';
     if (!Object.keys(r.remotos).length && !x[0]) return io.erro('fatal: No configured push destination.\nEither specify the URL from the command-line or configure a remote repository using\n\n    git remote add <name> <url>\n\nand then push using the remote name\n\n    git push <name>\n', 128);
     if (x.length < 2 && !o.t && !r.ups[r.HEAD]) return io.erro(`fatal: The current branch ${r.HEAD} has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin ${r.HEAD}\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\n`, 128);
     const q = remoto(this, io, r, n); if (!q) return 128; const { url, R } = q, refs = x.length > 1 ? x.slice(1) : o.t ? [] : [r.HEAD], L = [], dep = []; let falhou = null;
@@ -596,8 +596,8 @@ const G = {
     }
     if (o.t) for (const t of Object.keys(r.tags).sort()) if (!R.tags[t]) { trazer(r, R, r.tags[t].h); R.tags[t] = { ...r.tags[t] }; L.push(` * [new tag]         ${t} -> ${t}`); dep.push(['tag', t]); }
     if (falhou?.[0] === 'prot') io.erro(`remote: error: GH006: Protected branch update failed for refs/heads/${falhou[1]}.\nremote: error: Changes must be made through a pull request.`);
-    if (L.length) io.erro(`To ${url}\n${L.join('\n')}`); else io.erro('Everything up-to-date');
-    for (const d of dep) if (d[0] === 'up') io.sai(`branch '${d[1]}' set up to track '${n}/${d[2]}'.`); else this.aoReceberPush?.(url, R, d, io);
+    if (o.q && !falhou) { /* calado */ } else if (L.length) io.erro(`To ${url}\n${L.join('\n')}`); else io.erro('Everything up-to-date');
+    for (const d of dep) if (d[0] === 'up') o.q || io.sai(`branch '${d[1]}' set up to track '${n}/${d[2]}'.`); else this.aoReceberPush?.(url, R, d, io);
     if (falhou) { io.erro(`error: failed to push some refs to '${url}'`); if (falhou[0] === 'ff') io.erro('hint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: \'git pull\' before pushing again.\nhint: See the \'Note about fast-forwards\' in \'git push --help\' for details.'); if (falhou[0] === 'nff') io.erro(`hint: Updates were rejected because ${falhou[1] === r.HEAD ? 'the tip of your current branch is behind' : 'a pushed branch tip is behind its remote'}\nhint: ${falhou[1] === r.HEAD ? 'its remote counterpart. If you want to integrate the remote changes,\nhint: use \'git pull\' before pushing again.' : 'counterpart.'}\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.`); return 1; }
   },
   config(a, io, raiz, r) { const x = a.filter(y => !/^--(global|local|list)$/.test(y)), alvo = a.includes('--global') || !r ? (this.gitConfig ??= {}) : r.config; if (a.includes('--list') || a.includes('-l')) { for (const [k, v] of Object.entries({ ...(this.gitConfig || {}), ...(r?.config || {}) })) io.sai(`${k}=${v}`); return 0; } if (x.length === 1) { const v = r?.config[x[0]] ?? this.gitConfig?.[x[0]] ?? (x[0] === 'user.name' ? eu(this).autor : x[0] === 'user.email' ? eu(this).email : null); if (v == null) return 1; io.sai(v); return 0; } alvo[x[0]] = x[1]; },
@@ -656,9 +656,14 @@ const git = function (a, io) {
   if (!raiz) return io.erro(sub === 'diff' ? 'warning: Not a git repository. Use --no-index to compare two paths outside a working tree' : naoRepo, sub === 'diff' ? 129 : 128);
   const repo = this.repos.get(raiz);
   if (r.length === 1 && r[0] === '-h') { io.sai(`usage: git ${sub}`); return 129; }
+  if (['switch', 'checkout', 'fetch', 'pull', 'merge', 'rebase', 'revert'].includes(sub) && r.some(x => x === '--quiet' || /^-[a-zA-Z]*q[a-zA-Z]*$/.test(x))) { // -q: só os erros aparecem
+    const p = []; r = r.filter(x => x !== '--quiet').map(x => /^-[a-zA-Z]*q[a-zA-Z]*$/.test(x) ? x.replace('q', '') : x).filter(x => x !== '-'); const c = G[sub].call(this, r, { ...io, sai: (...a) => p.push(['sai', a]), erro: (...a) => { p.push(['erro', a]); return a[1] ?? 1; } }, raiz, repo) || 0; if (c) p.forEach(([k, a]) => io[k](...a)); return c;
+  }
   return G[sub].call(this, r, io, raiz, repo);
 };
 import { Lab } from './lab.js';
 Lab.prototype.trocar_ = function (io, raiz, r, h) { const alvo = arvDe(r, h), e = estragaria(this, raiz, r, alvo); if (e.mexidos.length) { sobrescreve(io, e.mexidos, 'checkout', 'Please commit your changes or stash them before you switch branches.\nAborting'); return 1; } if (e.novos.length) return io.erro(`error: The following untracked working tree files would be overwritten by checkout:\n${e.novos.map(p => '\t' + p).join('\n')}\nPlease move or remove them before you switch branches.\nAborting`); const m = mudancas(this, raiz, r); trocarArvore(this, raiz, r, alvo); if (io && [...m.prep, ...m.naoPrep].length && h !== headDe(r)) this.levou_ = m; for (const [k, p] of [...new Map([...m.prep, ...m.naoPrep].map(x => [x[1], x])).values()].sort((x, y) => porByte(x[1], y[1]))) io.sai(`${k === 'deleted' ? 'D' : k === 'new file' ? 'A' : 'M'}\t${p}`); return 0; };
 registrar({ comandos: { git }, painel(sh, o) { const raiz = sh.repoDe(); if (!raiz) return; const r = sh.repos.get(raiz); o.raiz = raiz; const vivos = new Set([headDe(r), ...Object.values(r.branches), ...Object.values(r.rem), ...Object.values(r.tags).map(t => t.h)].filter(Boolean).flatMap(h => [...ancestrais(r, h)])); o.repo = { HEAD: r.HEAD, branches: { ...r.branches, ...r.rem }, tags: Object.fromEntries(Object.entries(r.tags).map(([k, t]) => [k, t.h])), commits: Object.fromEntries([...vivos].map(h => [h, { msg: r.commits[h].msg, pais: r.commits[h].pais, n: r.commits[h].n }])), merge: r.merge, mudancas: mudancas(sh, raiz, r), stash: r.stash.length }; } });
 export { headDe, ancestrais, arvDe, novoRepo, criarCommit, juntar };
+export const baseDe = baseComum;
+export function textoDiff(r, a, b) { const L = mudou(arvDe(r, a), arvDe(r, b)), linhas = []; mostrarDiff({ sai: (t, c) => linhas.push([t, c]) }, L); const n = L.map(contaDif); return { linhas, nomes: L.map(d => d.p), mais: n.reduce((s, x) => s + x[0], 0), menos: n.reduce((s, x) => s + x[1], 0) }; }

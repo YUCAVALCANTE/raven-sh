@@ -1,6 +1,6 @@
 // Raven.sh: entrada do jogo. Carrega o conteúdo, aplica os ajustes e troca de tela pelo endereço:
 // #/ (a sala), #/mapa (os consoles), #/diagnostico, #/revisao, #/caderno, #/certificado,
-// #/licao/<missao>, #/missao/<missao>.
+// #/turno (o turno da noite, nível avançado), #/licao/<missao>, #/missao/<missao>.
 import { t, tx, L, setLang, getLang } from './i18n.js';
 import { h, anunciar, limpar, escolha, retorno, rico, fala, monitorCom, icone } from './ui.js';
 import * as E from './estado.js';
@@ -14,6 +14,7 @@ import { telaCertificado, cursoCompleto } from './certificado.js';
 import { personagem, reagir, prepararPersonagem, olhosSeguemPonteiro } from './mascote.js';
 import { desenharCabo, digitar } from './cena.js';
 import { som } from './som.js';
+import { eChamado, aberto, carregarChamado, proximoChamado, entradaTurno, telaTurno } from './turno.js';
 import { botaoSom, voltarCF, cabecaFoco, fundoSala, atualizarBarra } from './foco.js';
 import { xpTotal, nivelJornada, sequencia, mundoDe, mundoFeito, desbloqueada, proximaMissao, temProgresso } from './jornada.js';
 
@@ -25,10 +26,10 @@ const ROMANO = ['', 'I', 'II', 'III', 'IV'];
 async function carregarConteudo() {
   const base = new URL('../../conteudo/', import.meta.url);
   const json = async nome => { const r = await fetch(new URL(nome, base)); if (!r.ok) throw new Error(nome); return r.json(); };
-  const [mapa, diag] = await Promise.all([json('mundos.json'), json('diagnostico.json')]);
+  const [mapa, diag, turno] = await Promise.all([json('mundos.json'), json('diagnostico.json'), json('avancado/turno.json')]);
   const ordem = mapa.mundos.flatMap(m => m.missoes);
   const missoes = Object.fromEntries(await Promise.all(ordem.map(async id => [id, await json(`missoes/${id}.json`)])));
-  return { mundos: mapa.mundos, atos: mapa.atos, ordem, missoes, diag: diag.mundos, cenarios: mapa.cenarios || {} };
+  return { mundos: mapa.mundos, atos: mapa.atos, ordem, missoes, diag: diag.mundos, cenarios: mapa.cenarios || {}, turno: turno.chamados };
 }
 
 function aplicarAjustes() {
@@ -65,7 +66,7 @@ function montarTopo() {
     voltarCF(),
     h('a', { class: 'marca', href: '#/', 'aria-label': 'Raven.sh' }, h('span', { class: 'prompt', 'aria-hidden': 'true' }, '>_'), h('span', { 'aria-hidden': 'true' }, 'Raven', h('b', {}, '.sh'))),
     h('nav', { class: 'menu', 'aria-label': L('Jogo', 'Game') },
-      h('a', { href: '#/' }, L('Sala', 'Room')), h('a', { href: '#/mapa' }, L('Consoles', 'Consoles')),
+      h('a', { href: '#/' }, L('Sala', 'Room')), h('a', { href: '#/mapa' }, L('Consoles', 'Consoles')), h('a', { href: '#/turno' }, L('Turno', 'Night shift')),
       h('a', { href: '#/revisao' }, L('Revisão', 'Review')), h('a', { href: '#/caderno' }, L('Caderno', 'Notebook'))),
     h('div', { class: 'controles' },
       botaoConta(),
@@ -208,6 +209,7 @@ function telaInicio() {
     monitor);
 
   const abaixo = h('div', { class: 'envelope', style: 'padding-top:22px' },
+    novato ? null : entradaTurno(C),
     novato ? h('div', { class: 'janela' }, h('div', { class: 'janela-barra', 'aria-hidden': 'true' }, 'como-funciona.txt'),
       h('div', { class: 'janela-corpo' }, h('h2', {}, L('Como funciona', 'How it works')),
         h('ol', { class: 'git-lista', style: 'color:var(--texto)' },
@@ -215,7 +217,8 @@ function telaInicio() {
           h('li', {}, L('Uma lição curta mostra a ideia e um exemplo resolvido.', 'A short lesson shows the idea and a worked example.')),
           h('li', {}, L('Você prevê o que um comando vai fazer, e depois vê de verdade.', 'You predict what a command will do, then see it for real.')),
           h('li', {}, L('No terminal do laboratório, você cumpre os objetivos. Os painéis mostram o que mudou.', 'In the lab terminal, you meet the goals. The panels show what changed.')),
-          h('li', {}, L('Nada toca o seu computador: o laboratório é isolado e reinicia quando você quiser.', 'Nothing touches your computer: the lab is isolated and resets whenever you like.'))))) : cartaoRevisao(C));
+          h('li', {}, L('Nada toca o seu computador: o laboratório é isolado e reinicia quando você quiser.', 'Nothing touches your computer: the lab is isolated and resets whenever you like.'))))) : cartaoRevisao(C),
+    novato ? entradaTurno(C) : null);
 
   limpar(raiz).append(h('div', { class: 'inicio' }, sala, abaixo, rodape()));
   let pararDigitar = digitar(boot, linhas);
@@ -249,6 +252,7 @@ function telaMapa() {
       h('span', {}, h('b', {}, L('Próximo console', 'Next console')), `${dois(mundoDe(C, prox).numero)} · ${tx(defProx.titulo)}`), h('span', { class: 'proxima-seta', 'aria-hidden': 'true' }, '›')) : null,
     !temProgresso(st) && !(st.liberado > 0) ? h('p', { class: 'small' }, L('Já mexe com terminal ou Git? ', 'Already use a terminal or Git? '), h('a', { href: '#/diagnostico' }, L('Faça o teste “Já sei um pouco”', 'Take the “I know a bit” test')), L(' e ligue vários consoles de uma vez.', ' and switch several consoles on at once.')) : null,
     centro,
+    entradaTurno(C),
     cursoCompleto(C) ? h('p', {}, h('a', { class: 'btn primario', href: '#/certificado' }, L('Ver o certificado', 'See the certificate'))) : null,
     cartaoRevisao(C),
     secaoConquistas(C, st));
@@ -369,15 +373,30 @@ function telaDiagnostico() {
 }
 
 // ---------- rotas ----------
+let pedido = 0;
+async function abrirChamado(tela, id) { // o chamado e o laboratório dele chegam pela rede: se a pessoa já foi para outra tela, não abre
+  const meu = ++pedido; limpar(raiz).append(h('p', { class: 'envelope abrindo', role: 'status' }, L('Abrindo o chamado…', 'Opening the call…')));
+  let Ct; try { Ct = await carregarChamado(C, id); } catch { if (meu === pedido) limpar(raiz).append(h('p', { class: 'envelope', role: 'alert' }, t('erroCarregar'))); return; }
+  if (meu !== pedido) return;
+  document.title = `${tx(Ct.missoes[id].titulo)} · Raven.sh`;
+  encerrarTela = tela === 'licao' ? mostrarLicao(Ct, id, raiz, { aoComecar: () => { location.hash = `#/missao/${id}`; } })
+    : abrirMissao(Ct, id, raiz, { aoTerminar: () => { location.hash = '#/turno'; }, aoProxima: () => { const p = proximoChamado(C, id); location.hash = p ? `#/${E.viuLicao(p.id) ? 'missao' : 'licao'}/${p.id}` : '#/turno'; } });
+  raiz.querySelector('h1')?.focus({ preventScroll: true }); scrollTo(0, 0);
+}
 const FOCO = new Set(['licao', 'missao', 'revisao', 'diagnostico']);
 function rota() {
-  encerrarTela?.(); encerrarTela = null;
+  encerrarTela?.(); encerrarTela = null; pedido++;
   document.querySelectorAll('dialog.editor-dlg').forEach(d => { d.close(); d.remove(); });
   const [, tela, id] = (location.hash || '').match(/^#\/([\w-]+)(?:\/([\w-]+))?/) || [];
   const st = E.estado();
   document.title = t('titulo');
   document.body.classList.toggle('modo-foco', FOCO.has(tela));
   marcarMenu();
+  if ((tela === 'licao' || tela === 'missao') && eChamado(id)) {
+    if (!aberto(C, id)) { location.replace('#/turno'); return; }
+    if (tela === 'missao' && !E.viuLicao(id)) { location.replace(`#/licao/${id}`); return; }
+    abrirChamado(tela, id); return;
+  }
   if (tela === 'licao' && C.missoes[id]) {
     if (!desbloqueada(C, id)) { location.replace('#/mapa'); return; }
     document.title = `${tx(C.missoes[id].titulo)} · Raven.sh`;
@@ -403,6 +422,9 @@ function rota() {
   } else if (tela === 'diagnostico') {
     document.title = `${L('Já sei um pouco', 'I know a bit')} · Raven.sh`;
     telaDiagnostico();
+  } else if (tela === 'turno') {
+    document.title = `${L('Turno da noite', 'Night shift')} · Raven.sh`;
+    telaTurno(C, raiz, rodape);
   } else if (tela === 'mapa') {
     document.title = `${L('Os consoles', 'The consoles')} · Raven.sh`;
     encerrarTela = telaMapa();

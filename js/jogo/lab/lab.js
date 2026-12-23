@@ -5,6 +5,7 @@ import { TEXTOS } from './textos.js';
 import { ARQUIVOS } from './arquivos.js';
 import { sed } from './sed.js';
 import { awk } from './awk.js';
+import { Leitor, ErroSintaxe } from './bash.js';
 
 const COMANDOS = { ...ARQUIVOS, ...TEXTOS, sed, awk, mawk: awk, ...INTERNOS };
 const MODULOS = []; // cada módulo: { comandos, iniciar(sh, cenario), campos }
@@ -92,6 +93,12 @@ export class Lab extends Nucleo {
     this.ultima = { texto, codigo, linhas };
     const editor = this.editorPedido; this.editorPedido = null;
     return { linhas, codigo, editor };
+  }
+  // a linha ainda não acabou (aspas, for sem done, <<FIM sem FIM): o terminal espera o resto, como o bash com o sinal >
+  incompleto(texto) {
+    if (/(^|[^\\])(\\\\)*\\$/.test(texto)) return true;
+    for (const m of texto.matchAll(/(?<!<)<<(-?)\s*(['"]?)([A-Za-z_]\w*)\2(?!<)/g)) if (!texto.slice(m.index).split('\n').slice(1).some(l => (m[1] ? l.replace(/^\t+/, '') : l) === m[3])) return true;
+    const l = new Leitor(texto + '\n'); try { while (l.linhaCompleta()); return false; } catch (e) { return e instanceof ErroSintaxe && /unexpected (EOF|end of file)/.test(e.message); }
   }
   linhasDaTela() { // junta os pedaços escritos na tela em linhas com tipo e cor
     const out = []; let cur = null;
