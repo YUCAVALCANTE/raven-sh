@@ -4,3 +4,4 @@ import './git.js';
 import './sistema.js';
 import './ssh.js';
 import './caixas.js';
+import './cluster.js';

@@ -142,6 +142,7 @@ function journalctl(a, io) {
 // quem responde numa porta desta máquina
 export function pedirHttp(sh, porta, caminho, { metodo = 'GET', corpo = '', host = 'localhost', fora = false } = {}) {
   const p = sh.sis.procs.find(x => x.escuta === porta && x.estado !== 'T' && !(fora && x.ip === '127.0.0.1')); if (!p) return null;
+  if (p.encaminha) return null;
   if (!p.web) return { codigo: 0, vazio: true };
   const [rota, q = ''] = caminho.split('?'), nada = (c, t, x) => ({ codigo: c, texto: t, tipo: 'text/html', corpo: `<HTML><HEAD><TITLE>${c} ${t}</TITLE></HEAD>\n<BODY><H1>${c} ${t}</H1>\n${x}\n</BODY></HTML>\n` });
   const abs = normalizar('.' + decodeURIComponent(rota), p.web.raiz); if (!abs.startsWith(p.web.raiz === '/' ? '/' : p.web.raiz)) return nada(400, 'Bad Request', 'Unsupported method');

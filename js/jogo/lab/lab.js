@@ -80,7 +80,7 @@ export class Lab extends Nucleo {
     const texto = String(linha ?? '').replace(/\r/g, '').trim();
     if (!texto && !this.pergunta) return { linhas: [], codigo: 0 };
     if (this.pergunta) { const f = this.pergunta; this.pergunta = null; this.pedacos = []; this.passos = 0; const m = this.mudo; this.mudo = false; let codigo; try { codigo = f(texto) || 0; } finally { this.mudo = m; } this.vars['?'] = String(codigo); const linhas = this.linhasDaTela(); this.ultima = { texto, codigo, linhas }; return { linhas, codigo }; }
-    if (!silencioso) { this.historico.push(texto); this.agora += 4000; }
+    if (!silencioso) { this.historico.push(texto); this.agora += this.ritmo ?? 4000; }
     this.pedacos = []; this.passos = 0; this.pilha = 0; this.semE = 0; this.script = null; this.locais = null; this.args = []; this.nome0 = 'bash'; this.editorPedido = null;
     const antes = this.mudo; if (silencioso) this.mudo = true; this.registrar_ = !silencioso;
     const fds = this.telas(); let codigo;

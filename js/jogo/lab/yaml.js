@@ -96,7 +96,7 @@ function umDocumento(ls) {
 
 // escreve de volta, com as chaves na ordem dada (kubectl e compose ordenam antes de chamar)
 export function escreverYaml(v, n = 0, recuo = 0) { // recuo 2: listas um nível para dentro, como o docker compose
-  const e = ' '.repeat(n), t = x => { if (typeof x !== 'string') return String(x); if (x.includes('\n')) return null; return x === '' || /^[\s\-?:,[\]{}#&*!|>'"%@`]/.test(x) && !/^-\w/.test(x) || /: |\s#|:$|\s$/.test(x) || escalarSeguro(x) !== x ? (/^[^"\\]*$/.test(x) ? `"${x}"` : `'${x.replace(/'/g, "''")}'`) : x; };
+  const e = ' '.repeat(n), t = x => { if (typeof x !== 'string') return String(x); if (x.includes('\n')) return null; return x === '' || /^[\s\-?:,[\]{}#&*!|>'"%@`]/.test(x) && !/^-\w/.test(x) || /^\d{4}-\d\d-\d\d|: |\s#|:$|\s$/.test(x) || escalarSeguro(x) !== x ? (/^[^"\\]*$/.test(x) ? `"${x}"` : `'${x.replace(/'/g, "''")}'`) : x; };
   const val = (x, r) => { if (x && typeof x === 'object') { if (!Object.keys(x).length) return Array.isArray(x) ? ' []' : ' {}'; return Array.isArray(x) ? '\n' + escreverYaml(x, r + recuo, recuo) : '\n' + escreverYaml(x, r + 2, recuo); } const s = t(x); return s != null ? ' ' + s : ` |${x.endsWith('\n') ? '' : '-'}\n` + x.replace(/\n$/, '').split('\n').map(l => l ? ' '.repeat(r + 2) + l : '').join('\n'); };
   if (Array.isArray(v)) return v.map(x => { if (x && typeof x === 'object' && Object.keys(x).length) { const c = escreverYaml(x, n + 2, recuo); return e + '- ' + c.slice(n + 2); } return e + '-' + val(x, n); }).join('\n');
   return Object.entries(v).map(([k, x]) => e + k + ':' + val(x, n)).join('\n');
