@@ -21,7 +21,7 @@
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../css/fontes.css">
-<link rel="stylesheet" href="../css/raven.css?v=3">
+<link rel="stylesheet" href="../css/raven.css?v=4">
 <script>
   // Aplica as preferências salvas antes de pintar, para não piscar.
   (function () {
@@ -75,7 +75,7 @@
         <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
       </div>
       <button type="button" class="botao-painel" aria-expanded="false" aria-controls="painel">
-        <span aria-hidden="true">⚙</span> <span data-pt="Exibição" data-en="Display">Exibição</span>
+        <svg class="icone" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path d="M2 3h7v2H2zM13 3h1v2h-1zM10 2h2v4h-2zM2 7h2v2H2zM8 7h6v2H8zM5 6h2v4H5zM2 11h7v2H2zM13 11h1v2h-1zM10 10h2v4h-2z"/></svg> <span data-pt="Exibição" data-en="Display">Exibição</span>
       </button>
     </div>
   </div>
@@ -109,7 +109,7 @@
       </div>
 
       <div class="monitor" aria-label="Terminal de boas-vindas" data-aria-pt="Terminal de boas-vindas" data-aria-en="Welcome terminal" role="img">
-        <div class="corvo-palco"><!--CORVO--><svg class="corvo" viewBox="4 8 214 138" aria-hidden="true" focusable="false"><defs><filter id="brilho-corvo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="ave"><g class="tracos" fill="none" stroke="var(--fosforo)" stroke-linejoin="round" stroke-linecap="round" filter="url(#brilho-corvo)"><path pathLength="1" class="corpo" d="M166 30 C178 25 194 27 210 36 C206 37 203 39 201 42 C192 45 180 47 170 48 C169 51 171 53 168 55 L165 54 C165 57 166 59 163 61 L160 59 C160 63 160 66 157 69 C150 84 140 94 126 101 C118 105 110 108 100 110 C88 112 76 114 66 117 L22 140 L14 136 L18 128 L50 104 C68 84 90 64 110 50 C122 42 128 30 136 23 C146 15 160 15 166 30 Z" fill="var(--corvo-corpo)" stroke-width="1.5"/><path pathLength="1" d="M172 38 C184 34 198 34 209 36" stroke-width="1.12" stroke="var(--papel)"/><path pathLength="1" d="M170 48 C182 45 194 42 201 42" stroke-width="1.01"/><path pathLength="1" d="M138 40 C128 50 116 62 104 72 C92 82 80 94 66 106 C60 111 54 116 46 122" stroke-width="1.5"/><path pathLength="1" d="M146 58 C136 70 126 80 112 90 C100 98 86 106 72 112" stroke-width="1.5"/><path pathLength="1" d="M140 46 C138 52 136 56 132 60" stroke-width="1.01"/><path pathLength="1" d="M130 56 C128 62 124 66 120 70" stroke-width="1.01"/><path pathLength="1" d="M120 66 C117 72 113 76 108 80" stroke-width="1.01"/><path pathLength="1" d="M104 84 L74 110" stroke-width="1.5"/><path pathLength="1" d="M96 88 L64 114" stroke-width="1.5"/><path pathLength="1" d="M88 92 L56 118" stroke-width="1.5"/><path pathLength="1" d="M50 112 L22 134" stroke-width="1.01"/><path pathLength="1" d="M104 108 L108 126" stroke-width="1.5"/><path pathLength="1" d="M118 104 L122 126" stroke-width="1.5"/><path pathLength="1" d="M100 128 C104 125 112 125 116 128 M108 126 L104 131" stroke-width="1.5"/><path pathLength="1" d="M114 128 C118 125 126 125 130 128 M122 126 L118 131" stroke-width="1.5"/></g><g class="olho"><circle cx="158" cy="29" r="2.4" fill="var(--ambar)"/><circle cx="158.8" cy="28.2" r=".8" fill="var(--papel)"/></g></g></svg><!--/CORVO--></div>
+        <div class="corvo-palco" aria-hidden="true"><img class="corvo" src="../img/fosforo/raven.webp" srcset="../img/fosforo/raven-p.webp 220w, ../img/fosforo/raven.webp 440w" sizes="220px" width="440" height="300" alt=""></div>
         <div class="monitor-barra" aria-hidden="true"><span></span><span></span><span></span><b data-pt="raven@centro: ~" data-en="raven@center: ~">raven@centro: ~</b></div>
         <div class="monitor-tela">
           <pre class="boot" aria-hidden="true"></pre>
@@ -141,6 +141,7 @@
 
       <ol class="mundos">
         <li class="mundo revelar" data-ato="1">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-1.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">drwxr-xr-x raven</p>
           <h3><span class="num">01</span> Terminal</h3>
           <p class="competencia" data-pt="Shell, caminhos e navegação" data-en="Shell, paths and navigation">Shell, caminhos e navegação</p>
@@ -153,6 +154,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>pwd</code><code>ls</code><code>cd</code><code>tree</code></p>
         </li>
         <li class="mundo revelar" data-ato="1">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-2.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">drwxr-x--- raven</p>
           <h3><span class="num">02</span> Files</h3>
           <p class="competencia" data-pt="Arquivos, diretórios e permissões" data-en="Files, directories and permissions">Arquivos, diretórios e permissões</p>
@@ -165,6 +167,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>mkdir</code><code>mv</code><code>cp</code><code>chmod</code></p>
         </li>
         <li class="mundo revelar" data-ato="2">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-3.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">dr-xr-xr-x relay</p>
           <h3><span class="num">03</span> Processes</h3>
           <p class="competencia" data-pt="Processos, sinais e estado" data-en="Processes, signals and state">Processos, sinais e estado</p>
@@ -177,6 +180,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>ps</code><code>top</code><code>kill</code><code>jobs</code></p>
         </li>
         <li class="mundo revelar" data-ato="2">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-4.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">-rwxr-xr-x relay</p>
           <h3><span class="num">04</span> Scripts</h3>
           <p class="competencia" data-pt="Automação de tarefas" data-en="Task automation">Automação de tarefas</p>
@@ -189,6 +193,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>#!/bin/sh</code><code>if</code><code>for</code><code>$?</code></p>
         </li>
         <li class="mundo revelar" data-ato="3">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-5.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">drwxr-xr-x patch</p>
           <h3><span class="num">05</span> History</h3>
           <p class="competencia" data-pt="Git, commits e diffs" data-en="Git, commits and diffs">Git, commits e diffs</p>
@@ -201,6 +206,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>git add</code><code>git commit</code><code>git diff</code><code>git log</code></p>
         </li>
         <li class="mundo revelar" data-ato="3">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-6.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">drwxrwxr-x patch</p>
           <h3><span class="num">06</span> Branches</h3>
           <p class="competencia" data-pt="Branches, merges e conflitos" data-en="Branches, merges and conflicts">Branches, merges e conflitos</p>
@@ -213,6 +219,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>git branch</code><code>git switch</code><code>git merge</code></p>
         </li>
         <li class="mundo revelar" data-ato="4">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-7.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">-rwxr-x--- relay</p>
           <h3><span class="num">07</span> Build</h3>
           <p class="competencia" data-pt="Testes e integração contínua" data-en="Tests and continuous integration">Testes e integração contínua</p>
@@ -225,6 +232,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>test</code><code>pipeline</code><code>CI</code></p>
         </li>
         <li class="mundo revelar" data-ato="4">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-8.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">-rw-r--r-- relay</p>
           <h3><span class="num">08</span> Release</h3>
           <p class="competencia" data-pt="Entrega contínua e rollback" data-en="Continuous delivery and rollback">Entrega contínua e rollback</p>
@@ -237,6 +245,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>git tag</code><code>deploy</code><code>rollback</code></p>
         </li>
         <li class="mundo revelar" data-ato="4">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-9.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">drwxr-xr-x relay</p>
           <h3><span class="num">09</span> Containers</h3>
           <p class="competencia" data-pt="Docker, imagens e containers" data-en="Docker, images and containers">Docker, imagens e containers</p>
@@ -249,6 +258,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>Dockerfile</code><code>build</code><code>run</code><code>volume</code></p>
         </li>
         <li class="mundo revelar" data-ato="4">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-10.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="permissoes" aria-hidden="true">drwxr-xr-x raven</p>
           <h3><span class="num">10</span> Operations</h3>
           <p class="competencia" data-pt="Kubernetes introdutório e infraestrutura como código" data-en="Intro to Kubernetes and infrastructure as code">Kubernetes introdutório e infraestrutura como código</p>
@@ -261,6 +271,7 @@
           <p class="cmds" aria-label="Comandos" data-aria-pt="Comandos" data-aria-en="Commands"><code>replicas</code><code>manifest</code><code>apply</code></p>
         </li>
         <li class="projeto-final revelar">
+          <div class="vista" aria-hidden="true"><img src="../img/fosforo/mini-11.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></div>
           <p class="comando" aria-hidden="true"><span data-pt="raven@centro:~$" data-en="raven@center:~$">raven@centro:~$</span> <span data-pt="cat projeto-final.md" data-en="cat final-project.md">cat projeto-final.md</span></p>
           <h3 data-pt="Projeto final: um serviço pronto para operar" data-en="Final project: a service ready to run">Projeto final: um serviço pronto para operar</h3>
           <p data-pt="Entregar um serviço fictício com estrutura de arquivos, histórico de commits, revisão de alterações, pipeline de testes e entrega simulada. Demonstrar uma recuperação de falha, documentar permissões e justificar as escolhas de reprodução e manutenção." data-en="Deliver a fictional service with a file structure, commit history, change review, a test pipeline and a simulated release. Show a failure recovery, document permissions and justify your reproducibility and maintenance choices.">Entregar um serviço fictício com estrutura de arquivos, histórico de commits, revisão de alterações, pipeline de testes e entrega simulada. Demonstrar uma recuperação de falha, documentar permissões e justificar as escolhas de reprodução e manutenção.</p>
@@ -271,6 +282,7 @@
   </section>
 
   <!-- JORNADA: quatro atos como um grafo de commits -->
+  <div class="faixa-sala" aria-hidden="true" style="background-image:url(../img/fosforo/sala-6.webp)"></div>
   <section id="jornada" class="secao" aria-labelledby="titulo-jornada">
     <div class="faixa">
       <p class="comando revelar" aria-hidden="true"><span data-pt="raven@centro:~$" data-en="raven@center:~$">raven@centro:~$</span> <span class="digitar">git log --graph --oneline</span></p>
@@ -284,14 +296,15 @@
 
       <h3 class="sub" data-pt="Quem você encontra" data-en="Who you'll meet">Quem você encontra</h3>
       <ul class="personagens">
-        <li class="revelar"><b>Raven</b><span data-pt="Curador dos sistemas. Orienta a inspeção e a organização." data-en="Curator of the systems. Guides inspection and organization.">Curador dos sistemas. Orienta a inspeção e a organização.</span></li>
-        <li class="revelar"><b>Patch</b><span data-pt="Colaborador. Traz alterações e conflitos de código." data-en="Collaborator. Brings code changes and conflicts.">Colaborador. Traz alterações e conflitos de código.</span></li>
-        <li class="revelar"><b>Relay</b><span data-pt="Operador de entregas. Propõe testes, implantações e recuperação." data-en="Delivery operator. Proposes tests, deployments and recovery.">Operador de entregas. Propõe testes, implantações e recuperação.</span></li>
+        <li class="revelar"><img src="../img/fosforo/raven.webp" srcset="../img/fosforo/raven-p.webp 220w, ../img/fosforo/raven.webp 440w" sizes="220px" width="440" height="300" style="width:220px" alt="" loading="lazy" decoding="async"><b>Raven</b><span data-pt="Curador dos sistemas. Orienta a inspeção e a organização." data-en="Curator of the systems. Guides inspection and organization.">Curador dos sistemas. Orienta a inspeção e a organização.</span></li>
+        <li class="revelar"><img src="../img/fosforo/patch.webp" srcset="../img/fosforo/patch-p.webp 220w, ../img/fosforo/patch.webp 440w" sizes="220px" width="440" height="300" style="width:220px" alt="" loading="lazy" decoding="async"><b>Patch</b><span data-pt="Colaboradora. Traz alterações e conflitos de código." data-en="Collaborator. Brings code changes and conflicts.">Colaboradora. Traz alterações e conflitos de código.</span></li>
+        <li class="revelar"><img src="../img/fosforo/relay.webp" srcset="../img/fosforo/relay-p.webp 165w, ../img/fosforo/relay.webp 330w" sizes="165px" width="330" height="270" style="width:165px" alt="" loading="lazy" decoding="async"><b>Relay</b><span data-pt="Operador de entregas. Propõe testes, implantações e recuperação." data-en="Delivery operator. Proposes tests, deployments and recovery.">Operador de entregas. Propõe testes, implantações e recuperação.</span></li>
       </ul>
     </div>
   </section>
 
   <!-- MÉTODO: ciclo da missão -->
+  <div class="faixa-sala" aria-hidden="true" style="background-image:url(../img/fosforo/sala-1.webp)"></div>
   <section id="metodo" class="secao" aria-labelledby="titulo-metodo">
     <div class="faixa">
       <p class="comando revelar" aria-hidden="true"><span data-pt="raven@centro:~$" data-en="raven@center:~$">raven@centro:~$</span> <span class="digitar" data-pt="cat ciclo-da-missao.txt" data-en="cat mission-loop.txt">cat ciclo-da-missao.txt</span></p>

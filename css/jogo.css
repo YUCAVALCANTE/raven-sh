@@ -86,41 +86,46 @@ p { margin: 0 0 .7em; }
 .rot-ajustes { }
 .conta-botao { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- personagens ---------- */
-.personagem { overflow: visible; display: block; }
-.personagem .silhueta { fill: var(--corvo-corpo); stroke: var(--fosforo); stroke-width: 1.5; stroke-linejoin: round; }
-.personagem .traco { fill: none; stroke: var(--fosforo); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.personagem .fino { stroke-width: 1; }
-.personagem .claro { stroke: var(--papel); }
-.personagem .ambar { stroke: var(--ambar); }
-.personagem .perna { fill: none; stroke: var(--fosforo); stroke-width: 1.5; stroke-linecap: round; }
-.personagem .peito { fill: var(--papel); opacity: .86; }
-.personagem .iris { fill: var(--ambar); }
-.personagem .luz { fill: var(--papel); }
-.personagem .tubo { fill: var(--ambar); }
-.sem-crt .personagem .ave, .alto-contraste .personagem .ave { filter: none; }
-.personagem .olho { transition: transform .12s linear; transform-box: fill-box; }
-.personagem.piscando .olho .iris, .personagem.piscando .olho .luz { transform: scaleY(.1); transform-box: fill-box; transform-origin: center; }
-.personagem .corpo-todo { transform-box: fill-box; transform-origin: 50% 100%; animation: respirar 3.6s ease-in-out infinite; }
-.personagem .asa { transform-box: fill-box; transform-origin: 90% 10%; }
-.personagem .bico-baixo { transform-box: fill-box; transform-origin: 0 50%; }
-.personagem.feliz .ave { animation: pulinho .5s ease 2; transform-box: fill-box; transform-origin: 50% 100%; }
-.personagem.pensa .ave { animation: inclinar 1s ease; transform-box: fill-box; transform-origin: 50% 100%; }
-.personagem.fala .bico-baixo { animation: falar .25s ease 4 alternate; }
-.personagem.comemora .ave { animation: pulinho .45s ease 3; transform-box: fill-box; transform-origin: 50% 100%; }
-.personagem.comemora .asa { animation: bater .22s ease 6 alternate; }
-.personagem.chega .ave { animation: pousar .7s cubic-bezier(.2, .9, .3, 1.2) both; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes respirar { 50% { transform: scaleY(1.018); } }
-@keyframes pulinho { 40% { transform: translateY(-10%); } }
-@keyframes inclinar { 30%, 70% { transform: rotate(-7deg); } }
-@keyframes falar { to { transform: rotate(8deg); } }
-@keyframes bater { to { transform: rotate(-16deg); } }
-@keyframes pousar { from { transform: translateY(-40%); opacity: 0; } }
+/* ---------- salas e personagens em retículo: sempre em múltiplo inteiro do ponto ---------- */
+.fundo-sala { position: fixed; inset: 0; z-index: -1; background: var(--grafite-escuro); pointer-events: none; }
+.fundo-sala::before { content: ""; position: absolute; inset: 0; background: var(--sala) 50% 60px / 1920px auto no-repeat; image-rendering: pixelated; }
+.fundo-sala::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11, 16, 15, .1), rgba(11, 16, 15, .35)); }
+.alto-contraste .fundo-sala { display: none; }
+@media (min-width: 1921px) { .fundo-sala::before { background-size: 2880px auto; } }
+.icone { width: 18px; height: 18px; fill: currentColor; display: inline-block; vertical-align: -3px; }
 
-.retrato { display: inline-grid; place-items: end center; flex: none; width: 58px; height: 52px; border: 1px solid var(--linha-forte); border-radius: 8px;
-  background: radial-gradient(ellipse at 50% 30%, #1f2b27, var(--tela)); padding: 4px 3px 2px; overflow: hidden; }
-.retrato .personagem { width: 100%; height: 100%; }
-.retrato-raven .personagem { transform: scale(1.5) translate(-12%, 6%); }
+.personagem { --u: .5; --lado: -1; position: relative; display: block; width: calc(var(--w) * var(--u) * 1px); height: calc(var(--h) * var(--u) * 1px); margin-bottom: calc(var(--pe) * var(--u) * -1px); }
+.personagem.direita { --lado: 1; }
+.personagem.grande { --u: 1; }
+.personagem .ave { position: absolute; inset: 0; display: block; transform-origin: 50% 100%; }
+.personagem img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; max-width: none; image-rendering: pixelated; transform: scaleX(var(--lado)); }
+.personagem .aberta { visibility: hidden; }
+.personagem .olho { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform: scaleX(var(--lado)); }
+/* i: pupila que segue o ponteiro; b: pálpebra */
+.personagem .olho i, .personagem .olho b { position: absolute; border-radius: 50%; left: calc(var(--ox) / var(--w) * 100%); top: calc(var(--oy) / var(--h) * 100%); }
+.personagem .olho i { width: calc(var(--or) * var(--u) * 1.1px); aspect-ratio: 1; background: #0B100F; box-shadow: inset calc(var(--or) * var(--u) * .2px) calc(var(--or) * var(--u) * .2px) 0 0 var(--papel);
+  transform: translate(-50%, -50%) translate(calc(var(--dx, 0) * var(--u) * 2px), calc(var(--dy, 0) * var(--u) * 2px)) scaleX(-1); transition: transform .12s linear; }
+.personagem .olho b { width: calc(var(--or) * var(--u) * 2.2px); aspect-ratio: 1; background: #293A33; transform: translate(-50%, -50%); visibility: hidden; }
+.personagem.relay .olho b { background: #456049; }
+.personagem.piscando .olho b { visibility: visible; }
+.personagem.feliz .ave { animation: pulinho .5s steps(5) 2; }
+.personagem.pensa .ave { animation: inclinar 1s steps(8); }
+.personagem.fala .ave { animation: pulinho .3s steps(3) 2; }
+.personagem.comemora .ave { animation: pulinho .5s steps(5) 3; }
+.personagem.chega .ave { animation: pousar .7s steps(12) both; }
+.personagem.comemora .aberta { animation: asa-abre .32s steps(1) 4; }
+.personagem.comemora .fechada { animation: asa-fecha .32s steps(1) 4; }
+.personagem.chega .aberta { animation: asa-abre .24s steps(1) 2; }
+.personagem.chega .fechada { animation: asa-fecha .24s steps(1) 2; }
+@keyframes asa-abre { 0%, 65% { visibility: visible; } 66%, 100% { visibility: hidden; } }
+@keyframes asa-fecha { 0%, 65% { visibility: hidden; } 66%, 100% { visibility: visible; } }
+@keyframes pulinho { 40% { transform: translateY(-8%); } }
+@keyframes inclinar { 30%, 70% { transform: rotate(-5deg); } }
+@keyframes pousar { from { transform: translateY(-60%); opacity: 0; } 30% { opacity: 1; } }
+
+/* retrato: o rosto da ave numa janelinha */
+.retrato { position: relative; flex: none; width: 76px; height: 64px; border: 1px solid var(--linha-forte); border-radius: 8px; background: #1c2824; overflow: hidden; }
+.retrato .personagem { position: absolute; margin: 0; top: 4px; right: 4px; --lado: 1; }
 
 /* ---------- fala (balão de terminal) ---------- */
 .fala { display: flex; gap: 12px; align-items: flex-start; }
@@ -130,19 +135,10 @@ p { margin: 0 0 .7em; }
 
 /* ---------- tela inicial: a sala do centro de computação ---------- */
 .inicio { min-height: calc(100dvh - var(--topo-h)); display: flex; flex-direction: column; }
-.sala { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); padding: 150px 16px 34px; overflow: hidden;
-  background: linear-gradient(to bottom, transparent 70%, rgba(0, 0, 0, .3)), radial-gradient(ellipse at 50% 30%, rgba(178, 213, 130, .08), transparent 60%); }
-.sala::before { /* rack de servidores ao fundo */
-  content: ""; position: absolute; inset: 40px 0 auto; height: 70%; opacity: .5; pointer-events: none;
-  background:
-    repeating-linear-gradient(to right, transparent 0 88px, rgba(100, 118, 109, .18) 88px 90px, transparent 90px 220px),
-    repeating-linear-gradient(to bottom, transparent 0 22px, rgba(100, 118, 109, .1) 22px 23px);
-  mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
-}
-.leds { position: absolute; inset: 60px 0 auto; height: 60%; pointer-events: none; }
-.leds i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--fosforo); box-shadow: 0 0 6px var(--fosforo); opacity: .25; animation: led 3s steps(2) infinite; }
-.leds i.a { background: var(--ambar); box-shadow: 0 0 6px var(--ambar); }
-@keyframes led { 50% { opacity: .9; } }
+.sala { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; min-height: 840px; padding: 270px 16px 56px; overflow: hidden; background: #0f1514; }
+.sala::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, transparent 760px, #0f1514 880px), url("../img/fosforo/sala-0.webp") 50% 100% / 1920px auto no-repeat; image-rendering: pixelated; }
+@media (min-width: 1921px) { .sala::before { background: url("../img/fosforo/sala-0.webp") 50% 100% / 2880px auto no-repeat; } }
+.alto-contraste .sala::before { display: none; }
 .monitor { position: relative; z-index: 2; width: min(760px, 100%); margin: 0 auto; background: #1b2221; border: 1px solid var(--linha); border-radius: 18px; padding: 12px;
   box-shadow: 0 40px 80px rgba(0, 0, 0, .5), inset 0 0 0 6px #202a28; }
 .monitor-barra { display: flex; gap: 6px; align-items: center; padding: 2px 8px 10px; color: var(--grafite-claro); font-size: .78rem; }
@@ -153,13 +149,15 @@ p { margin: 0 0 .7em; }
   background: linear-gradient(to bottom, transparent, rgba(178, 213, 130, .06), transparent); animation: varredura 7s linear infinite; }
 .sem-crt .tela::after, .alto-contraste .tela::after { display: none; }
 @keyframes varredura { to { top: 110%; } }
-.poleiro { position: absolute; z-index: 3; right: 9%; width: 230px; top: calc(-230px * 138 / 214 * .925); pointer-events: none; }
+.poleiro { position: absolute; z-index: 3; right: 7%; bottom: calc(100% - 2px); pointer-events: none; }
 .poleiro .ator { pointer-events: auto; }
-.ator { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; }
-.ator .personagem { width: 100%; height: auto; }
-.coadjuvante { position: absolute; z-index: 3; width: 120px; }
-.coadjuvante.patch { left: 2%; bottom: 14%; }
-.coadjuvante.relay { right: 1%; bottom: 8%; width: 104px; }
+.sala .poleiro { right: auto; left: 0; } /* na entrada, Raven olha para a lua */
+.ator { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; }
+/* Patch e Relay pousam nos dois terminais da sala (posições medidas na imagem) */
+.coadjuvante { position: absolute; z-index: 1; bottom: 393px; }
+.coadjuvante.patch { left: calc(50% - 652px); }
+.coadjuvante.relay { left: calc(50% + 430px); }
+@media (max-width: 1180px), (min-width: 1921px) { .coadjuvante { display: none; } }
 .prateleira { position: absolute; left: 0; right: 0; bottom: -2px; height: 6px; border-radius: 3px; background: #2c3734; border-top: 1px solid var(--linha); }
 .tela h1 { font: 400 clamp(2.4rem, 7vw, 3.6rem)/1 var(--display); color: var(--fosforo); text-shadow: var(--brilho); margin: 0 0 6px; }
 .tela .slogan { font: 400 1.5rem/1 var(--display); color: var(--ambar); text-shadow: var(--brilho-ambar); margin: 0 0 16px; }
@@ -183,22 +181,22 @@ p { margin: 0 0 .7em; }
 .placar b { color: var(--fosforo); font-weight: 600; }
 .barra-nivel { display: inline-block; width: 70px; height: 6px; background: rgba(178, 213, 130, .18); border-radius: 3px; overflow: hidden; }
 .barra-nivel i { display: block; height: 100%; background: var(--ambar); }
-.rodape-jogo { padding: 18px 20px 26px; color: var(--apagado); font-size: .86rem; border-top: 1px solid var(--linha); }
+.rodape-jogo { background: var(--grafite); padding: 18px 20px 26px; color: var(--apagado); font-size: .86rem; border-top: 1px solid var(--linha); }
 .rodape-jogo p { margin: 0 0 6px; }
 
 /* ---------- mapa: um caminho de monitores pela sala, ligados por um cabo aceso ---------- */
-.mapa-jogo { padding: 26px 0 10px; }
+.mapa-jogo { padding: 26px 20px 10px; }
 .mapa-cab { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
 .mapa-cab h1, .foco h1, .tela-simples h1 { font: 400 clamp(2rem, 5vw, 2.8rem)/1.05 var(--display); color: var(--papel); }
 .lead { color: var(--apagado); max-width: 62ch; }
 .continuar { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--ambar); border-radius: 8px; text-decoration: none; color: var(--texto); margin: 0 0 14px; background: rgba(216, 174, 99, .06); }
 .continuar b { display: block; color: var(--ambar); }
-.centro { position: relative; margin: 10px 0 30px; padding: 30px 16px 50px; border-radius: 24px; overflow: hidden;
-  background:
-    linear-gradient(to bottom, rgba(0, 0, 0, .25), transparent 12%, transparent 88%, rgba(0, 0, 0, .3)),
-    repeating-linear-gradient(to right, transparent 0 140px, rgba(100, 118, 109, .1) 140px 142px, transparent 142px 300px),
-    repeating-linear-gradient(to bottom, transparent 0 46px, rgba(100, 118, 109, .07) 46px 47px),
-    radial-gradient(ellipse at 50% 0%, rgba(178, 213, 130, .08), transparent 70%), #1c2322; }
+.centro { position: relative; margin: 10px 0 30px; padding: 30px 16px 50px; }
+/* no mapa, a sala fica atrás de tudo; os textos soltos ganham um fundo próprio */
+.mapa-jogo .mapa-cab { padding: 16px 20px; border: 1px solid var(--linha); border-radius: 12px; background: rgba(14, 20, 19, .9); }
+.mapa-jogo .continuar, .mapa-jogo .revisao-cartao, .mapa-jogo > .small { background: rgba(14, 20, 19, .92); }
+.mapa-jogo > .small { padding: 10px 14px; border-radius: 8px; }
+.mapa-jogo .placar { margin: 0; }
 .centro .cabo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .cabo path { fill: none; stroke-linecap: round; }
 .cabo .fio { stroke: #0f1514; stroke-width: 9; }
@@ -206,11 +204,11 @@ p { margin: 0 0 .7em; }
 .sem-crt .cabo .vivo, .alto-contraste .cabo .vivo { filter: none; }
 @keyframes corrente { to { stroke-dashoffset: -18; } }
 .trilha { list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; gap: 34px; }
-.trilha > li { --w: min(290px, 78%); width: var(--w); margin-left: calc((100% - var(--w)) * var(--x, .5)); position: relative; z-index: 1; }
+.trilha > li { --w: min(344px, 100%); width: var(--w); margin-left: calc((100% - var(--w)) * var(--x, .5)); position: relative; z-index: 1; }
 .placa-ato { --w: min(260px, 70%) !important; margin-bottom: -18px; }
 .placa { position: relative; display: inline-flex; flex-direction: column; gap: 2px; padding: 8px 16px 10px; border: 1px solid rgba(216, 174, 99, .55); border-radius: 6px;
   background: linear-gradient(#2a2418, #1d1a13); color: var(--ambar); font: 400 1.7rem/1 var(--display); text-shadow: var(--brilho-ambar); box-shadow: 0 10px 24px rgba(0, 0, 0, .4); }
-.placa::before, .placa::after { content: ""; position: absolute; top: -26px; width: 1px; height: 26px; background: rgba(216, 174, 99, .5); }
+.placa::before, .placa::after { content: ""; position: absolute; top: -84px; width: 1px; height: 84px; background: linear-gradient(to bottom, transparent, rgba(216, 174, 99, .6) 60%); }
 .placa::before { left: 18%; } .placa::after { right: 18%; }
 .placa span { font: 500 .72rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--apagado); text-shadow: none; }
 .console { }
@@ -221,6 +219,9 @@ p { margin: 0 0 .7em; }
 a.console-caixa:hover { transform: translateY(-3px); color: var(--texto); }
 .console-tela { position: relative; overflow: hidden; border-radius: 16px / 22px; background: radial-gradient(ellipse at 50% 40%, #121918, #080b0b 80%);
   box-shadow: inset 0 0 24px rgba(0, 0, 0, .9), inset 0 0 0 2px #0b0f0e; padding: 14px 16px 12px; min-height: 140px; display: flex; flex-direction: column; gap: 4px; }
+.console-janela { position: relative; display: block; margin: -14px -16px 8px; height: 180px; overflow: hidden; }
+.console-vista { position: absolute; left: 50%; top: 0; width: 320px; height: 180px; max-width: none; margin-left: -160px; image-rendering: pixelated; }
+.console.trancado .console-vista { filter: grayscale(.85) brightness(.5); }
 .console-n { font: 400 1.05rem/1 var(--display); color: var(--grafite-claro); letter-spacing: .06em; }
 .console h3 { font: 400 1.9rem/1 var(--display); color: var(--apagado); }
 .console-tema { font-size: .8rem; color: var(--apagado); margin: 0; }
@@ -238,15 +239,15 @@ a.console-caixa:hover { transform: translateY(-3px); color: var(--texto); }
 .console.feito .console-status { color: var(--fosforo); }
 .console.atual .console-caixa { border-color: var(--ambar); box-shadow: 0 0 0 2px rgba(216, 174, 99, .5), 0 0 40px rgba(216, 174, 99, .15), 0 18px 34px rgba(0, 0, 0, .45); }
 .console.atual .console-caixa::after { background: var(--ambar); box-shadow: 0 0 8px var(--ambar); animation: led 1.2s steps(2) infinite; }
+@keyframes led { 50% { opacity: .35; } }
 .console.atual .console-status { color: var(--ambar); }
 .console.atual .console-status::before { content: "▶"; }
 .console.aberto .console-status { color: var(--texto); }
 .console.trancado .console-tela { background: #070909; }
 .console.trancado h3, .console.trancado .console-tema { opacity: .75; }
 .console.final .console-caixa { background: linear-gradient(160deg, #3a3423, #221f16 60%); border-color: rgba(216, 174, 99, .6); }
-.console.atual { margin-top: 50px; }
-.console-poleiro { position: absolute; z-index: 3; right: 8px; width: 132px; top: calc(-132px * 138 / 214 * .925 + 2px); pointer-events: none; }
-.console-poleiro .personagem { width: 100%; }
+.console.com-ave { margin-top: 124px; }
+.console-poleiro { position: absolute; z-index: 3; right: 14px; bottom: calc(100% - 2px); pointer-events: none; }
 .console-niveis { display: inline-flex; gap: 3px; margin-left: 6px; }
 .console-niveis i { width: 10px; height: 4px; background: #34403e; }
 .console-niveis i.on { background: var(--fosforo); }
@@ -254,6 +255,8 @@ a.console-caixa:hover { transform: translateY(-3px); color: var(--texto); }
 
 /* ---------- tela focada (lição, missão, revisão, teste) ---------- */
 body.modo-foco #topo { display: none; }
+html:has(.foco) { scroll-padding: 76px 0 110px; }
+body:has(.fundo-sala) { background: none; }
 .foco { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 .foco-cab { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: rgba(18, 24, 23, .94); border-bottom: 1px solid var(--linha); min-height: 60px; }
 .foco-sair { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--linha); border-radius: 4px; color: var(--texto); text-decoration: none; font-size: 1.1rem; }
@@ -312,10 +315,6 @@ body.modo-foco #topo { display: none; }
 
 .painel { position: sticky; top: 76px; }
 .painel-blocos { display: grid; gap: 12px; }
-.painel.com-ave { padding-top: 96px; }
-.painel-poleiro { position: absolute; top: 0; right: 14px; width: 150px; height: 96px; display: flex; align-items: flex-end; pointer-events: none; }
-.painel-poleiro .personagem { width: 100%; height: auto; margin-bottom: -4px; }
-.painel-poleiro.poleiro-relay { width: 112px; }
 .painel { position: sticky; }
 .painel-bloco { border: 1px solid var(--linha); border-radius: 10px; background: rgba(14, 20, 19, .6); overflow: hidden; }
 .painel-bloco h2 { font: 400 1.25rem/1 var(--display); color: var(--ambar); padding: 8px 12px; border-bottom: 1px solid var(--linha); margin: 0; }
@@ -401,7 +400,7 @@ body.modo-foco #topo { display: none; }
 /* ---------- comemoração ---------- */
 .fim-missao { text-align: center; padding: 20px 0; }
 .fim-palco { position: relative; width: min(340px, 80vw); margin: 10px auto 0; }
-.fim-palco .personagem { width: 100%; }
+.fim-palco .personagem { --u: .5; margin: 0 auto; }
 .confete { position: absolute; inset: -20px; pointer-events: none; }
 .confete i { position: absolute; width: 6px; height: 6px; background: var(--fosforo); box-shadow: 0 0 6px var(--fosforo); opacity: 0; animation: faisca 1.6s ease-out forwards; }
 .confete i:nth-child(3n) { background: var(--ambar); box-shadow: 0 0 6px var(--ambar); }
@@ -441,11 +440,20 @@ body.modo-foco #topo { display: none; }
 .ajuste input { width: 20px; height: 20px; accent-color: var(--fosforo); }
 .aj-nota { margin-top: 4px; }
 .ajustes hr { border: 0; border-top: 1px solid var(--linha); margin: 12px 0; }
-.tela-simples { padding: 26px 0 40px; }
+.tela-simples { padding: 26px 20px 40px; }
+.quadro { margin-top: 30px; margin-bottom: 40px; padding: 26px 26px 30px; border: 1px solid var(--linha); border-radius: 14px; background: rgba(14, 20, 19, .94); }
 .certificado { border: 2px solid var(--fosforo); border-radius: 12px; padding: 24px; background: var(--tela); text-align: center; margin: 16px 0; box-shadow: var(--brilho); }
 .certificado .cert-marca { color: var(--ambar); letter-spacing: .1em; }
 .certificado .cert-nome { font: 400 2.4rem/1.1 var(--display); color: var(--fosforo); margin: 10px 0; }
-.cert-corvo { width: 160px; margin: 0 auto; }
+.cert-corvo .personagem { margin: 0 auto; }
+.pagina-cert > h1 { margin-bottom: 18px; } .pagina-cert > .sobre { margin-top: 16px; }
+.cert-campo { display: grid; gap: 6px; max-width: 420px; }
+.cert-campo input { min-height: 44px; padding: 8px 12px; background: var(--tela); border: 1px solid var(--linha-forte); color: var(--papel); font: inherit; border-radius: 4px; }
+.cert-labs { list-style: none; margin: 18px 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; font-size: .92rem; }
+.cert-labs b { color: var(--ambar); font-weight: 500; }
+.cert-selos { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 18px; margin: 14px 0; }
+.cert-selos .selo { display: grid; justify-items: center; gap: 4px; width: 96px; }
+.cert-selos svg { width: 30px; height: 30px; fill: none; stroke: var(--fosforo); stroke-width: 1.6; }
 .cert-qr svg { width: 120px; height: 120px; background: #fff; padding: 6px; }
 .campo { display: grid; gap: 6px; margin: 0 0 12px; }
 .campo input { min-height: 44px; padding: 8px 12px; background: var(--tela); border: 1px solid var(--linha-forte); color: var(--papel); font: inherit; border-radius: 4px; }
@@ -460,6 +468,8 @@ body.modo-foco #topo { display: none; }
 }
 @media (max-width: 640px) {
   :root { --topo-h: 56px; }
+  html:has(.foco) { scroll-padding: 76px 0 160px; }
+  .codigo { white-space: pre-wrap; overflow-wrap: anywhere; }
   .topo-linha { gap: 6px; }
   .voltar-cf .vt { display: none; }
   #topo .som-botao, .marca .prompt { display: none; }
@@ -468,16 +478,20 @@ body.modo-foco #topo { display: none; }
   .marca { font-size: 1.6rem; }
   .rot-ajustes { display: none; }
   .conta-botao { max-width: 46px; }
-  .sala { padding: 110px 10px 18px; }
-  .poleiro { width: 160px; top: calc(-160px * 138 / 214 * .925); right: 6%; }
-  .coadjuvante { display: none; }
+  .sala { padding: 170px 10px 24px; min-height: 640px; }
+  .poleiro { right: 5%; }
+  .sala .poleiro { left: 4%; }
+  .personagem.grande { --u: .5; }
   .tela { padding: 16px 14px; min-height: 0; }
   .boot-linhas { font-size: 1.1rem; }
-  .trilha > li { --w: min(290px, 86%); }
+  .centro { padding: 24px 0 40px; }
+  .mapa-jogo { padding: 14px 14px 10px; }
+  .quadro { margin: 12px 8px 24px; padding: 20px 14px 24px; }
   .rack { padding: 16px 20px; }
   .conquistas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .term-saida { height: 38vh; }
-  .placar-item { padding: 5px 9px; }
+  .placar { gap: 1px; background: var(--linha); }
+  .placar-item { padding: 5px 9px; flex: 1 1 auto; border: 0; background: var(--tela); }
   .barra-acao .btn.grande { flex: 1; }
 }
 @media (max-width: 380px) {
@@ -487,8 +501,7 @@ body.modo-foco #topo { display: none; }
 
 /* sem movimento: nada se mexe (preferência do sistema ou ajuste) */
 .sem-movimento *, .sem-movimento *::before, .sem-movimento *::after { animation: none !important; transition: none !important; }
-.sem-movimento .personagem .olho { transform: none !important; }
-@media print { .crt-camada, #topo, .barra-acao, .foco-cab { display: none; } body { background: #fff; color: #000; } }
+@media print { .fundo-sala, .crt-camada, #topo, .barra-acao, .foco-cab { display: none; } body { background: #fff; color: #000; } }
 .som-botao { font-size: 1.2rem; }
 .som-botao.mudo { color: var(--apagado); text-decoration: line-through; }
 .conta-btn .inicial { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fosforo); color: #14201A; font-weight: 600; }
@@ -498,12 +511,9 @@ body.modo-foco #topo { display: none; }
 .acoes.esq { justify-content: flex-start; }
 
 /* ---------- leitura dentro de um monitor (lição, perguntas) ---------- */
-.com-monitor { padding-top: 150px; }
+.com-monitor { padding-top: 168px; }
 .monitor-leitura { width: min(820px, 100%); }
 .monitor-leitura .tela { min-height: 0; padding: 22px 26px 24px; }
-.monitor-leitura .poleiro { width: 200px; top: calc(-200px * 138 / 214 * .925); right: 7%; }
-.monitor-leitura .poleiro-patch { width: 190px; top: calc(-190px * 94 / 178 * .9); }
-.monitor-leitura .poleiro-relay { width: 150px; top: calc(-150px * 108 / 146 * .92); }
 .monitor-leitura .tela h1 { font: 400 clamp(2rem, 5vw, 2.8rem)/1.05 var(--display); color: var(--fosforo); text-shadow: var(--brilho); margin: 0 0 14px; }
 .tela .janela { border: 0; background: none; border-radius: 0; margin: 20px 0 0; overflow: visible; }
 .tela .janela-barra { border: 0; background: none; padding: 0 0 6px; color: var(--fosforo); font-size: .88rem; }
@@ -516,27 +526,23 @@ code.cod, .pergunta code, .janela-corpo p code, .fala-balao code, .lead code, .o
   font-family: var(--mono); color: var(--fosforo); background: rgba(178, 213, 130, .1); padding: 0 .3em; border-radius: 3px; font-size: .95em; }
 h1 code.cod { background: none; padding: 0; }
 @media (max-width: 640px) {
-  .com-monitor { padding-top: 112px; }
+  .com-monitor { padding-top: 156px; }
   .monitor-leitura { padding: 8px; border-radius: 14px; }
   .monitor-leitura .tela { padding: 16px 14px; }
-  .monitor-leitura .poleiro { width: 150px; top: calc(-150px * 138 / 214 * .925); }
-  .monitor-leitura .poleiro-patch { width: 140px; top: calc(-140px * 94 / 178 * .9); }
-  .monitor-leitura .poleiro-relay { width: 112px; top: calc(-112px * 108 / 146 * .92); }
   .tela .janela-corpo { padding-left: 10px; }
 }
 
 /* ---------- Estação de trabalho da missão: monitor CRT com o personagem pousado, painéis tmux, impressora ---------- */
 .estacao { padding-bottom: 40px; }
 .estacao-cena { display: flex; align-items: flex-end; gap: 10px; position: relative; z-index: 3; }
-.estacao-texto { flex: 1; min-width: 0; padding-bottom: 18px; }
+.estacao-texto { flex: 1; min-width: 0; margin-bottom: 18px; padding: 4px 20px 18px; border: 1px solid var(--linha); border-radius: 14px; background: rgba(14, 20, 19, .94); }
 .estacao-texto .missao-topo { margin-bottom: 10px; }
-.estacao-ave { flex: none; width: 200px; margin: 0 5% -21px 0; pointer-events: none; }
-.estacao-ave.ave-patch { width: 190px; margin-bottom: -6px; }
-.estacao-ave.ave-relay { width: 150px; margin-bottom: -7px; }
-.estacao-ave .personagem { width: 100%; height: auto; display: block; }
+.estacao-ave { flex: none; margin: 0 4% -2px 0; pointer-events: none; }
 .estacao .fala .retrato { display: none; }
-.estacao .fala-balao { position: relative; border: 1px solid var(--linha-forte); border-radius: 16px; background: rgba(14, 20, 19, .82); padding: 12px 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
-.estacao .fala-balao::after { content: ""; position: absolute; right: -11px; bottom: 18px; width: 20px; height: 20px; background: inherit; border-right: 1px solid var(--linha-forte); border-top: 1px solid var(--linha-forte); transform: rotate(45deg) skew(12deg, 12deg); background: #121a19; }
+.estacao .fala-balao { border: 0; padding: 0; background: none; }
+/* o quadro inteiro é o balão: a ponta sai para a ave */
+.estacao-texto { position: relative; }
+.estacao-texto::after { content: ""; position: absolute; right: -9px; bottom: 34px; width: 16px; height: 16px; border: 1px solid var(--linha); border-left: 0; border-bottom: 0; background: #0e1413; transform: rotate(45deg); }
 .estacao-monitor { width: 100%; }
 .estacao-tela { padding: 0; min-height: 0; }
 .tmux { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
@@ -605,12 +611,10 @@ h1 code.cod { background: none; padding: 0; }
   .pane-estado { border-left: 0; border-top: 1px solid rgba(178, 213, 130, .28); }
 }
 @media (max-width: 640px) {
-  .estacao-ave { width: 120px; margin-right: 0; }
-  .estacao-ave.ave-patch { width: 120px; } .estacao-ave.ave-relay { width: 96px; }
   .estacao-cena { flex-direction: column; align-items: stretch; gap: 0; }
-  .estacao-texto { padding-bottom: 0; }
-  .estacao-cena .estacao-ave { align-self: flex-end; margin: 4px 8px -13px 0; }
-  .estacao .fala-balao::after { right: 40px; bottom: -11px; transform: rotate(135deg) skew(12deg, 12deg); }
+  .estacao-texto { margin-bottom: 0; padding: 4px 14px 14px; }
+  .estacao-cena .estacao-ave { align-self: flex-end; margin: 4px 8px -2px 0; }
+  .estacao-texto::after { right: 100px; bottom: -9px; transform: rotate(135deg); }
   .pane { padding: 12px 12px 14px; }
   .impressora { margin: 0 2%; }
   .impressora .pista { padding: 12px 28px; }
@@ -630,7 +634,6 @@ h1 code.cod { background: none; padding: 0; }
 .tela .ordenar li.errada::before { color: var(--erro); }
 .tela .ordenar button { border-color: transparent; }
 .tela .ordenar button:hover:not(:disabled) { border-color: var(--fosforo); background: rgba(178, 213, 130, .1); }
-.monitor-leitura .poleiro .personagem { width: 100% !important; height: auto !important; max-width: none; }
 .tela h1 code, .tela h1 .cod { font: inherit; background: transparent; padding: 0; color: var(--ambar); }
 /* fim da missão: conquista acende como lâmpada do rack; a despedida é um balão saindo do corvo */
 .fim-missao .retorno-info { border: 0; border-radius: 40px; background: radial-gradient(circle at 34px 50%, rgba(216, 174, 99, .35), transparent 60px), #1b2221; padding: 12px 20px 12px 66px; position: relative; box-shadow: inset 0 0 0 1px #3b4745, 0 6px 18px rgba(0, 0, 0, .35); text-align: left; }
@@ -642,3 +645,7 @@ h1 code.cod { background: none; padding: 0; }
 .aula-nav { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 28px 0; }
 .aula-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--linha-forte); border-radius: 6px; color: var(--fosforo); text-decoration: none; }
 .aula-nav a:hover { background: rgba(178, 213, 130, .1); }
+
+/* aula em texto: a sala do console abre a página */
+.vista-aula { height: 260px; margin: 0 0 20px; border: 1px solid var(--linha); border-radius: 12px; background: #0f1514 50% 50% / 960px auto no-repeat; image-rendering: pixelated; }
+@media (max-width: 640px) { .vista-aula { height: 200px; } }

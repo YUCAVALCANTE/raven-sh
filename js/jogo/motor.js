@@ -13,7 +13,7 @@ import { criarTerminal } from './terminal.js';
 import { criarPainel } from './painel.js';
 import { nivel, xp } from './logica.js';
 import { personagem, prepararPersonagem, reagir, reagirTodos } from './mascote.js';
-import { cabecaFoco, atualizarBarra } from './foco.js';
+import { cabecaFoco, atualizarBarra, fundoSala } from './foco.js';
 import { confete } from './cena.js';
 import { som } from './som.js';
 import { ev } from './metricas.js';
@@ -21,6 +21,7 @@ import { mundoDe, mundoFeito } from './jornada.js';
 import { calcularConquistas } from './conquistas.js';
 
 const dois = n => String(n).padStart(2, '0');
+const salaDe = m => (m.final ? 11 : m.numero);
 const NOMES_NIVEL = () => [null, L('Reconhecer', 'Recognise'), L('Aplicar', 'Apply'), L('Transferir', 'Transfer')];
 
 // ---------- lição ----------
@@ -29,7 +30,7 @@ export function mostrarLicao(C, id, raiz, { aoComecar }) {
   const cab = cabecaFoco(0);
   const palco = h('div', { class: 'foco-palco envelope-estreito' });
   const barra = h('div', { class: 'barra-acao' });
-  limpar(raiz).append(h('article', { class: 'foco licao' }, cab, palco, barra));
+  limpar(raiz).append(h('article', { class: 'foco licao' }, fundoSala(salaDe(m)), cab, palco, barra));
   ev('licao_inicio', { licao: id });
 
   const ret = h('div', { 'aria-live': 'polite' });
@@ -68,7 +69,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   const cab = cabecaFoco(passos);
   const palco = h('div', { class: 'foco-palco envelope' });
   const barra = h('div', { class: 'barra-acao' });
-  limpar(raiz).append(h('article', { class: 'foco missao' }, cab, palco, barra));
+  limpar(raiz).append(h('article', { class: 'foco missao' }, fundoSala(salaDe(m)), cab, palco, barra));
   ev('licao_inicio', { licao: id });
 
   function pintarPassos() {
@@ -341,7 +342,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     const mundoOk = mundoFeito(C, m);
     passos.querySelectorAll('li').forEach(li => { li.className = 'feito'; });
     atualizarBarra(cab, 1);
-    const raven = prepararPersonagem(personagem('raven'));
+    const raven = prepararPersonagem(personagem('raven', 'direita'));
     const palcoFim = h('div', { class: 'fim-palco' }, raven, confete());
     const conceitos = def.conceitos || [];
     limpar(palco).append(h('div', { class: 'fim-missao envelope-estreito' },

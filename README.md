@@ -48,7 +48,8 @@ js/jogo/                   app (rotas e telas), motor (lição e missão), shell
 css/jogo.css               tema CRT do jogo; css/raven.css é o da ementa
 fontes/                    IBM Plex Mono e VT323 servidas localmente (licenças OFL junto)
 supabase/esquema.sql       tabela progresso_sh com regras por linha e a linha do certificado
-ferramentas/               gerar_paginas.mjs (SEO, aulas e sitemap), gerar_corvo.py, gerar_imagens.mjs
+ferramentas/               gerar_paginas.mjs (SEO, aulas e sitemap), gerar_imagens.mjs (ícone e imagem de compartilhamento),
+                           arte/ (Blender: salas e aves em retículo de fósforo, em img/fosforo/)
 testes/                    verificar, shell.test, conteudo.test, acessibilidade, e2e/jogar
 docs/telas/                capturas das telas (computador e celular)
 ```

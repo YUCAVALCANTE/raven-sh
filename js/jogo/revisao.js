@@ -4,7 +4,7 @@
 import { tx, L, t } from './i18n.js';
 import { h, limpar, anunciar, escolha, retorno, rico, monitorCom } from './ui.js';
 import * as E from './estado.js';
-import { cabecaFoco, atualizarBarra } from './foco.js';
+import { cabecaFoco, atualizarBarra, fundoSala } from './foco.js';
 import { som } from './som.js';
 import { personagem, prepararPersonagem, reagir } from './mascote.js';
 
@@ -57,9 +57,8 @@ export function telaRevisao(C, raiz) {
   const cab = cabecaFoco(0);
   const palco = h('div', { class: 'foco-palco envelope-estreito' });
   const barra = h('div', { class: 'barra-acao' });
-  limpar(raiz).append(h('article', { class: 'foco revisao' }, cab, palco, barra));
+  limpar(raiz).append(h('article', { class: 'foco revisao' }, fundoSala(5), cab, palco, barra));
   const raven = prepararPersonagem(personagem('raven'));
-  raven.style.width = '120px';
   if (!fila.length) {
     palco.append(h('h1', { tabindex: '-1' }, L('Nada para revisar agora', 'Nothing to review right now')), raven,
       h('p', { class: 'lead' }, L('As perguntas das missões concluídas voltam aqui com o tempo: primeiro no dia seguinte, depois mais espaçadas.', 'Questions from completed missions come back here over time: first the next day, then further apart.')));
