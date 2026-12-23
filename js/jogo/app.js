@@ -2,7 +2,7 @@
 // #/ (a sala), #/mapa (os consoles), #/diagnostico, #/revisao, #/caderno, #/certificado,
 // #/licao/<missao>, #/missao/<missao>.
 import { t, tx, L, setLang, getLang } from './i18n.js';
-import { h, anunciar, limpar, escolha, retorno, rico, fala, monitorCom } from './ui.js';
+import { h, anunciar, limpar, escolha, retorno, rico, fala, monitorCom, icone } from './ui.js';
 import * as E from './estado.js';
 import { mostrarLicao, abrirMissao } from './motor.js';
 import { nivel } from './logica.js';
@@ -12,9 +12,9 @@ import { iniciarConta, botaoConta } from './conta.js';
 import { iniciarMetricas } from './metricas.js';
 import { telaCertificado, cursoCompleto } from './certificado.js';
 import { personagem, reagir, prepararPersonagem, olhosSeguemPonteiro } from './mascote.js';
-import { leds, desenharCabo, digitar } from './cena.js';
+import { desenharCabo, digitar } from './cena.js';
 import { som } from './som.js';
-import { botaoSom, voltarCF, cabecaFoco, atualizarBarra } from './foco.js';
+import { botaoSom, voltarCF, cabecaFoco, fundoSala, atualizarBarra } from './foco.js';
 import { xpTotal, nivelJornada, sequencia, mundoDe, mundoFeito, desbloqueada, proximaMissao, temProgresso } from './jornada.js';
 
 const raiz = document.getElementById('app');
@@ -70,7 +70,7 @@ function montarTopo() {
     h('div', { class: 'controles' },
       botaoConta(),
       botaoSom(),
-      h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('ajustes'), onclick: abrirAjustes }, '⚙', h('span', { class: 'rot-ajustes', 'aria-hidden': 'true' }, ' ', t('ajustes'))),
+      h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('ajustes'), onclick: abrirAjustes }, icone('ajustes'), h('span', { class: 'rot-ajustes', 'aria-hidden': 'true' }, ' ', t('ajustes'))),
       h('div', { class: 'idioma', role: 'group', 'aria-label': 'Idioma / Language' },
         ['pt', 'en'].map(l => h('button', { type: 'button', lang: l === 'en' ? 'en' : 'pt-BR', 'aria-pressed': String(getLang() === l), onclick: () => trocarIdioma(l) }, l.toUpperCase()))))));
   marcarMenu();
@@ -95,7 +95,7 @@ function abrirAjustes() {
   } }, L('Apagar meu progresso neste aparelho', 'Delete my progress on this device'));
   const fechar = () => { dlg.close(); dlg.remove(); document.querySelectorAll('.som-botao').forEach(x => x.dispatchEvent(new Event('repintar'))); voltar?.focus?.(); };
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
-    h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('fechar'), onclick: () => fechar() }, '✕')),
+    h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('fechar'), onclick: () => fechar() }, icone('fechar'))),
     caixa(L('Sons', 'Sounds'), a.som !== false, v => E.ajustar('som', v)),
     caixa(L('Efeito de monitor antigo (linhas e brilho)', 'Old monitor effect (scanlines and glow)'), a.crt !== false, v => E.ajustar('crt', v)),
     caixa(L('Texto maior', 'Larger text'), !!a.textoMaior, v => E.ajustar('textoMaior', v)),
@@ -149,8 +149,8 @@ const FALAS_CLIQUE = [
 function telaInicio() {
   const st = E.estado();
   const novato = !temProgresso(st) && !st.antesVisto;
-  const raven = prepararPersonagem(personagem('raven'));
-  const patch = prepararPersonagem(personagem('patch'));
+  const raven = prepararPersonagem(personagem('raven', 'grande direita'));
+  const patch = prepararPersonagem(personagem('patch', 'direita'));
   const relay = prepararPersonagem(personagem('relay'));
   let nFala = 0;
   const boot = h('p', { class: 'boot-linhas', 'aria-hidden': 'true' });
@@ -202,7 +202,7 @@ function telaInicio() {
       acoes),
     h('div', { class: 'prateleira', 'aria-hidden': 'true' }));
 
-  const sala = h('section', { class: 'sala', 'aria-label': L('Sala do centro de computação', 'Computing centre room') }, leds(),
+  const sala = h('section', { class: 'sala', 'aria-label': L('Sala do centro de computação', 'Computing centre room') },
     h('button', { class: 'ator coadjuvante patch', type: 'button', tabindex: '-1', 'aria-hidden': 'true', onclick: cutucar(patch, 'feliz', 'clique') }, patch),
     h('button', { class: 'ator coadjuvante relay', type: 'button', tabindex: '-1', 'aria-hidden': 'true', onclick: cutucar(relay, 'feliz', 'clique') }, relay),
     monitor);
@@ -239,7 +239,7 @@ function telaMapa() {
   const centro = h('div', { class: 'centro' }, trilha);
   const feitos = C.ordem.filter(id => st.missoes[id]?.concluida).length;
   const defProx = prox && C.missoes[prox];
-  const tela = h('div', { class: 'mapa-jogo envelope' },
+  const tela = h('div', { class: 'mapa-jogo envelope' }, fundoSala(0),
     h('div', { class: 'mapa-cab' },
       h('div', {}, h('p', { class: 'sobre' }, L('Centro de computação', 'Computing centre')),
         h('h1', { tabindex: '-1' }, L('Os consoles', 'The consoles')),
@@ -274,18 +274,21 @@ function consoleDe(m, st, prox, k = 0) {
   const classe = `console${feito ? ' feito' : atual ? ' atual' : aberto ? ' aberto' : ' trancado'}${m.final ? ' final' : ''}`;
   const status = feito ? 'ONLINE' : atual ? (reg ? L('EM ANDAMENTO', 'IN PROGRESS') : L('PRONTO PARA LIGAR', 'READY TO BOOT')) : aberto ? L('DISPONÍVEL', 'AVAILABLE') : 'OFFLINE';
   const href = st.licoes[id] || reg ? `#/missao/${id}` : `#/licao/${id}`;
-  const tela = h('span', { class: 'console-tela' },
+  const vista = h('img', { class: 'console-vista', alt: '', width: 320, height: 180, loading: 'lazy', decoding: 'async', src: `img/fosforo/mini-${m.final ? 11 : m.numero}.webp` });
+  const tela = h('span', { class: 'console-tela' }, h('span', { class: 'console-janela' }, vista),
     h('span', { class: 'console-n' }, m.final ? L('PROJETO FINAL', 'FINAL PROJECT') : `${L('console', 'console')} ${dois(m.numero)}`),
     h('h3', {}, tx(m.nome)),
     h('span', { class: 'console-tema' }, tx(m.tema)),
     h('span', { class: 'console-status' }, status,
       feito ? h('span', { class: 'console-niveis', role: 'img', 'aria-label': L(`nível ${nv} de 3`, `level ${nv} of 3`) }, [1, 2, 3].map(n => h('i', { class: n <= nv ? 'on' : '' }))) : null,
       !aberto ? h('span', { class: 'visualmente-oculto' }, L(': conclua o console anterior para ligar este', ': complete the previous console to switch this one on')) : null));
+  // Raven espera no próximo console; Patch e Relay ficam nos deles
+  const pousado = atual ? (m.final ? 'relay' : 'raven') : { 6: 'patch', 8: 'relay' }[m.numero];
   const caixa = aberto
     ? h('a', { class: 'console-caixa', href }, tela)
     : h('div', { class: 'console-caixa', 'aria-disabled': 'true' }, tela);
-  return h('li', { class: classe, style: `--x:${ONDA[k % ONDA.length]}` },
-    atual ? h('div', { class: 'console-poleiro', 'aria-hidden': 'true' }, prepararPersonagem(personagem(m.final ? 'relay' : 'raven'))) : null,
+  return h('li', { class: classe + (pousado ? ' com-ave' : ''), style: `--x:${ONDA[k % ONDA.length]}` },
+    pousado ? h('div', { class: 'console-poleiro', 'aria-hidden': 'true' }, prepararPersonagem(personagem(pousado))) : null,
     caixa, h('div', { class: 'console-pe', 'aria-hidden': 'true' }, h('i')));
 }
 
@@ -299,7 +302,7 @@ function telaCaderno() {
       h('div', { class: 'janela-corpo' }, h('h2', {}, `${dois(m.numero)} · ${tx(m.nome)}`),
         h('dl', { class: 'resumo' }, (def.conceitos || []).map(c => [h('dt', {}, h('b', {}, h('code', { class: 'cod' }, c.termo))), h('dd', { style: 'margin:0 0 8px' }, rico(tx(c.def)))]))));
   });
-  limpar(raiz).append(h('div', { class: 'tela-simples envelope-estreito' },
+  limpar(raiz).append(h('div', { class: 'tela-simples envelope-estreito quadro' }, fundoSala(0),
     h('p', { class: 'sobre' }, 'Raven.sh'), h('h1', { tabindex: '-1' }, L('Caderno de comandos', 'Command notebook')),
     h('p', { class: 'lead' }, L('Cada console que você abre deixa aqui os comandos e as ideias principais, para consultar quando precisar.', 'Every console you open leaves its key commands and ideas here, to look up whenever you need.')),
     grupos.length ? grupos : fala('raven', L('O caderno ainda está vazio. Abra o primeiro console e ele começa a encher.', 'The notebook is still empty. Open the first console and it starts filling up.')),
@@ -314,9 +317,8 @@ function telaDiagnostico() {
   const cab = cabecaFoco(0);
   const palco = h('div', { class: 'foco-palco envelope-estreito' });
   const barraAcao = h('div', { class: 'barra-acao' });
-  limpar(raiz).append(h('article', { class: 'foco diagnostico' }, cab, palco, barraAcao));
+  limpar(raiz).append(h('article', { class: 'foco diagnostico' }, fundoSala(0), cab, palco, barraAcao));
   const raven = prepararPersonagem(personagem('raven'));
-  raven.style.width = '110px';
 
   function mostrar() {
     atualizarBarra(cab, i / perguntas.length);

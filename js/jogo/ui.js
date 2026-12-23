@@ -22,6 +22,15 @@ export function s(tag, attrs = {}, ...filhos) {
   return el;
 }
 
+// Ícones de traço pontilhado em grade de 16, como os de um sistema antigo.
+const ICONES = {
+  fechar: 'M3 3h3v2H3zM10 3h3v2h-3zM5 5h6v2H5zM6 7h4v2H6zM5 9h6v2H5zM3 11h3v2H3zM10 11h3v2h-3z',
+  ajustes: 'M2 3h7v2H2zM13 3h1v2h-1zM10 2h2v4h-2zM2 7h2v2H2zM8 7h6v2H8zM5 6h2v4H5zM2 11h7v2H2zM13 11h1v2h-1zM10 10h2v4h-2z',
+  som: 'M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h2v10H6zM10 6h1v4h-1zM12 4h1v8h-1zM14 2h1v12h-1z',
+  mudo: 'M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h2v10H6zM10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v2h-1zM13 6h1v1h-1zM14 5h1v1h-1zM11 9h1v1h-1zM10 10h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1z',
+};
+export const icone = nome => s('svg', { class: 'icone', viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true', focusable: 'false', 'shape-rendering': 'crispEdges' }, s('path', { d: ICONES[nome] }));
+
 let vivo;
 export function anunciar(msg) {
   vivo = vivo || document.getElementById('anuncio');
@@ -32,8 +41,8 @@ export function anunciar(msg) {
 export const limpar = el => { el.replaceChildren(); return el; };
 
 export const NOMES = {
-  raven: { pt: 'Raven, curadora do centro', en: 'Raven, keeper of the centre' },
-  patch: { pt: 'Patch, colaborador', en: 'Patch, collaborator' },
+  raven: { pt: 'Raven, corvo curador do centro', en: 'Raven, keeper of the centre' },
+  patch: { pt: 'Patch, colaboradora', en: 'Patch, collaborator' },
   relay: { pt: 'Relay, operador de entregas', en: 'Relay, delivery operator' },
 };
 export const nomeQuem = q => tx(NOMES[q] || NOMES.raven);

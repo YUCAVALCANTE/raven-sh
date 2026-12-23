@@ -1,23 +1,6 @@
-// Raven.sh: os lugares do jogo. A sala do centro de computação (racks e luzinhas ao fundo)
-// e o cabo que liga os consoles do mapa, recalculado a partir da posição real de cada console.
+// Raven.sh: o cabo que liga os consoles do mapa, recalculado a partir da posição real de cada console,
+// as faíscas da comemoração e o texto digitado.
 import { h, s } from './ui.js';
-
-// Luzinhas dos racks sempre no mesmo lugar (sem Math.random, para a sala não mudar a cada visita)
-export function leds(n = 46, semente = 11) {
-  let v = semente;
-  const r = () => { v = (v * 9301 + 49297) % 233280; return v / 233280; };
-  const caixa = h('div', { class: 'leds', 'aria-hidden': 'true' });
-  for (let i = 0; i < n; i++) {
-    const coluna = Math.floor(r() * 9);
-    const el = h('i', { class: r() < .25 ? 'a' : '' });
-    el.style.left = `${4 + coluna * 11.5 + r() * 4}%`;
-    el.style.top = `${r() * 100}%`;
-    el.style.animationDelay = `${(r() * 3).toFixed(2)}s`;
-    el.style.animationDuration = `${(1.6 + r() * 3).toFixed(2)}s`;
-    caixa.append(el);
-  }
-  return caixa;
-}
 
 // O cabo: passa pelo centro de cada console, na ordem, contornando por baixo entre as fileiras.
 // A parte até o console atual fica acesa e com corrente correndo.

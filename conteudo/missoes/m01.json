@@ -32,8 +32,8 @@
   },
   "confira": {
    "pergunta": {
-    "pt": "Você está em /home/raven/projetos e digita `cd ..`. Onde vai parar?",
-    "en": "You're in /home/raven/projetos and type `cd ..`. Where do you end up?"
+    "pt": "Você está em /home/raven/projetos e digita `cd ..` no terminal. Onde vai parar?",
+    "en": "You're in /home/raven/projetos and type `cd ..` in the terminal. Where do you end up?"
    },
    "opcoes": [
     {

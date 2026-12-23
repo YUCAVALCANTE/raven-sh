@@ -74,7 +74,7 @@ function pagina({ m, def }, i) {
 <meta property="og:image" content="${URL_BASE}img/og.png">
 <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../css/fontes.css">
-<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/jogo.css?v=2">
 <script type="application/ld+json">${JSON.stringify(ldAula)}</script>
 <script src="/code-fauna/js/medicao.js" defer></script>
 </head>
@@ -86,6 +86,7 @@ function pagina({ m, def }, i) {
 <nav class="menu" aria-label="Curso"><a href="../../">Jogar</a><a href="../../ementa/">Ementa</a></nav>
 </div></header>
 <main id="conteudo" class="envelope-estreito tela-simples">
+<div class="vista-aula" aria-hidden="true" style="background-image:url(../../img/fosforo/sala-${m.final ? 11 : m.numero}.webp)"></div>
 <p class="sobre">${m.final ? 'Projeto final' : `Console ${dois(m.numero)} · ${esc(m.nome.pt)}`} · Raven.sh</p>
 <h1>${esc(def.seo.titulo.pt)}</h1>
 <p class="lead">${esc(def.seo.descricao.pt)}</p>

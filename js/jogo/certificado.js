@@ -3,6 +3,7 @@
 // Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
 import { t, tx, L, getLang } from './i18n.js';
 import { h, anunciar, limpar, monitorCom } from './ui.js';
+import { fundoSala } from './foco.js';
 import { personagem } from './mascote.js';
 import * as E from './estado.js';
 import { usuario, nomeUsuario, abrirConta, emitirCertificado, carregarAjudanteCert } from './conta.js';
@@ -26,7 +27,7 @@ export function telaCertificado(C, raiz) {
   const titulo = L('Certificado', 'Certificate');
 
   if (feitas < total) {
-    limpar(raiz).append(h('article', { class: 'pagina-cert envelope-estreito tela-simples com-monitor' }, monitorCom('raven', 'certificado: ~/pendente', voltar,
+    limpar(raiz).append(h('article', { class: 'pagina-cert envelope-estreito tela-simples com-monitor' }, fundoSala(11), monitorCom('raven', 'certificado: ~/pendente', voltar,
       h('p', { class: 'sobre' }, 'Raven.sh'), h('h1', { tabindex: '-1' }, titulo),
       h('p', { class: 'lead' }, L(`Você concluiu ${feitas} de ${total} missões. O certificado sai quando as ${total} estiverem concluídas.`, `You have completed ${feitas} of ${total} missions. The certificate is available once all ${total} are complete.`)),
       h('p', { class: 'small' }, L('Com a conta Code Fauna, ele vem com um código e um QR code que qualquer pessoa pode conferir.', 'With a Code Fauna account, it comes with a code and a QR code anyone can verify.')),
@@ -93,12 +94,12 @@ export function telaCertificado(C, raiz) {
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
-    h('div', { class: 'cert-corvo' }, personagem('raven')),
+    h('div', { class: 'cert-corvo' }, personagem('raven', 'direita')),
     h('p', { class: 'cert-marca' }, 'Code Fauna · Raven.sh'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
       L(`concluiu as ${total} missões de Raven.sh · Linux, Git e DevOps, operando um laboratório de terminal: arquivos, processos, scripts, histórico com Git, branches, esteira de testes, versões, containers e operação, além do projeto final.`, `completed all ${total} missions of Raven.sh · Linux, Git and DevOps, operating a terminal lab: files, processes, scripts, Git history, branches, test pipeline, releases, containers and operations, plus the final project.`)),
-    h('ul', { class: 'cert-labs' }, C.mundos.map(m => h('li', {}, h('b', {}, m.final ? L('Projeto final', 'Final project') : `${L('Console', 'Console')} ${String(m.numero).padStart(2, '0')}`), ` · ${tx(m.nome)}`))),
+    h('ul', { class: 'cert-labs' }, C.mundos.map(m => h('li', {}, h('b', {}, m.final ? L('Projeto final', 'Final project') : `${L('Console', 'Console')} ${String(m.numero).padStart(2, '0')}`), m.final ? '' : ` · ${tx(m.nome)}`))),
     carga,
     conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, seloSVG(c), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
     h('p', { class: 'cert-data' }, dataLonga(quando)),
@@ -113,7 +114,7 @@ export function telaCertificado(C, raiz) {
     if (hrs) { carga.textContent = L(`Carga horária: ${hrs} h`, `Workload: ${hrs} h`); carga.hidden = false; }
   }).catch(() => {});
 
-  limpar(raiz).append(h('article', { class: 'pagina-cert envelope tela-simples' }, voltar,
+  limpar(raiz).append(h('article', { class: 'pagina-cert envelope tela-simples quadro' }, fundoSala(11), voltar,
     h('p', { class: 'sobre' }, 'Raven.sh'), h('h1', { tabindex: '-1' }, titulo),
     blocoEmitir, certificado,
     h('div', { class: 'acoes esq' }, h('button', { class: 'btn alt', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))));
