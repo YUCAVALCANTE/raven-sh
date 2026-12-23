@@ -164,8 +164,8 @@
       },
       {
        "texto": {
-        "pt": "O -9 encerra 9 processos",
-        "en": "-9 stops 9 processes"
+        "pt": "O -9 encerra 9 processos, começando pelo 42",
+        "en": "-9 stops 9 processes, starting with number 42"
        },
        "ok": false
       },
@@ -373,8 +373,8 @@
      "opcoes": [
       {
        "texto": {
-        "pt": "Uma cópia da pasta",
-        "en": "A copy of the folder"
+        "pt": "Uma cópia da pasta, com todos os arquivos",
+        "en": "A copy of the folder, with all of its files"
        },
        "ok": false
       },
@@ -416,8 +416,8 @@
       },
       {
        "texto": {
-        "pt": "Deixar: o Git apaga sozinho",
-        "en": "Leave them: Git deletes them"
+        "pt": "Deixar como estão: o Git apaga as marcas sozinho no próximo commit",
+        "en": "Leave them as they are: Git deletes the markers itself at the next commit"
        },
        "ok": false
       },
@@ -534,8 +534,8 @@
       },
       {
        "texto": {
-        "pt": "Procurar o erro no código",
-        "en": "Search for the bug in the code"
+        "pt": "Procurar o erro no código e corrigir na hora",
+        "en": "Search for the bug in the code and fix it live"
        },
        "ok": false
       },
@@ -563,8 +563,8 @@
      "opcoes": [
       {
        "texto": {
-        "pt": "Criar uma branch",
-        "en": "Create a branch"
+        "pt": "Criar uma branch nova para a versão 1.2 do projeto",
+        "en": "Create a new branch for version 1.2 of the project"
        },
        "ok": false
       },
@@ -625,8 +625,8 @@
       },
       {
        "texto": {
-        "pt": "O container é o Dockerfile",
-        "en": "The container is the Dockerfile"
+        "pt": "O container é o Dockerfile; a imagem é o resultado dele",
+        "en": "The container is the Dockerfile; the image is its end result"
        },
        "ok": false
       }
@@ -724,8 +724,8 @@
       },
       {
        "texto": {
-        "pt": "Apaga todos os pods na mão",
-        "en": "Delete every pod by hand"
+        "pt": "Apaga todos os pods na mão e espera voltarem",
+        "en": "Delete every pod by hand and wait for them"
        },
        "ok": false
       },

@@ -344,8 +344,8 @@
     },
     {
      "texto": {
-      "pt": "Uma cópia da pasta inteira, incluindo o que não foi adicionado",
-      "en": "A copy of the whole folder, including what wasn't added"
+      "pt": "Uma cópia da pasta inteira naquele momento, incluindo o que ainda não foi adicionado",
+      "en": "A copy of the whole folder at that moment, including everything that wasn't added yet"
      },
      "ok": false,
      "fb": {

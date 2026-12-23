@@ -60,8 +60,8 @@
     },
     {
      "texto": {
-      "pt": "A imagem é uma foto da tela do container",
-      "en": "The image is a screenshot of the container"
+      "pt": "A imagem é uma foto da tela do container, tirada quando ele parou",
+      "en": "The image is a screenshot of the container, taken when it stopped running"
      },
      "ok": false,
      "fb": {
@@ -304,8 +304,8 @@
     },
     {
      "texto": {
-      "pt": "Dentro do container, que é mais rápido",
-      "en": "Inside the container, it's faster"
+      "pt": "Dentro do container, que é mais rápido e já guarda tudo sozinho",
+      "en": "Inside the container, which is faster and already stores everything itself"
      },
      "ok": false,
      "fb": {

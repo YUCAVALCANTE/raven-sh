@@ -145,8 +145,8 @@
     },
     {
      "texto": {
-      "pt": "Porque o Git não deixa entregar sem tag",
-      "en": "Because Git won't deliver without a tag"
+      "pt": "Porque o Git não deixa entregar um commit sem tag: o servidor recusa a versão e avisa que falta o nome dela",
+      "en": "Because Git won't deliver a commit without a tag: the server refuses that version and says that its name is missing"
      },
      "ok": false,
      "fb": {

@@ -314,8 +314,8 @@
     },
     {
      "texto": {
-      "pt": "Um arquivo com a lista de mudanças",
-      "en": "A file listing the changes"
+      "pt": "Um arquivo com a lista de todas as mudanças feitas desde o primeiro commit",
+      "en": "A file listing all of the changes made since the first commit in the project"
      },
      "ok": false,
      "fb": {

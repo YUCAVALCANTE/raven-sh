@@ -49,8 +49,8 @@
     },
     {
      "texto": {
-      "pt": "O -9 encerra 9 processos de uma vez",
-      "en": "-9 stops 9 processes at once"
+      "pt": "O -9 encerra 9 processos de uma vez, começando pelo 202; o kill simples encerra só um deles",
+      "en": "-9 stops 9 processes at once, starting with number 202; plain kill stops only one of them"
      },
      "ok": false,
      "fb": {
