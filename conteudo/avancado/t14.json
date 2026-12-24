@@ -306,7 +306,7 @@
    },
    "explica": {
     "pt": "Os casos do teste são 10, 20 e 30 (média 20) e 70, 80 e 90 (média 80). No farol a média deu 11.6667, e o `[` do bash só compara inteiros: reclama no diário, devolve erro, e o `if` cai no `else`, que apaga a luz. O teste estava certo e fazia a pergunta fácil.",
-    "en": "The test cases are 10, 20 and 30 (average 20) and 70, 80 and 90 (average 80). At the lighthouse the average was 11.6667, and bash’s `[` only compares integers: it complains in the journal, returns an error, and the `if` falls into the `else`, which turns the light off. The test was right, and asked the easy question."
+    "en": "The test cases are 10, 20 and 30 (average 20) and 70, 80 and 90 (average 80). At the lighthouse the average was 11.6667, and bash’s `[` only compares integers: it complains in the journal, returns an error, and the `if` goes to the `else`, which turns the light off. The test was right, and asked the easy question."
    },
    "opcoes": [
     {
@@ -597,7 +597,7 @@
      "prova": "grep -Eq \"^Inicio:.*(17:[0-9]|18:0|22:[0-9])\" ~/plantao.txt",
      "diga": {
       "pt": "Essa é a hora da entrega, ou a do aviso. O farol acertou enquanto a média era inteira e só depois começou a errar. O diário tem a primeira queixa.",
-      "en": "That is the time of the delivery, or of the call. The lighthouse was right while the average was an integer and only then began to be wrong. The journal has the first complaint."
+      "en": "That is the time of the delivery, or of the radio call. The lighthouse was right while the average was an integer and only then began to be wrong. The journal has the first complaint."
      }
     }
    ],

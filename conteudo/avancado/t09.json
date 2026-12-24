@@ -296,7 +296,7 @@
      "ok": true,
      "fb": {
       "pt": "Diz onde, o que acontece por causa disso e o que fazer. Dá para agir sem perguntar mais nada.",
-      "en": "It says where, what happens because of it and what to do. One can act on it with no further questions."
+      "en": "It says where, what happens because of it and what to do. Lumen can act on it with no further questions."
      }
     },
     {
@@ -607,7 +607,7 @@
    "termo": "@@ -3,4 +3,5 @@",
    "def": {
     "pt": "Onde o trecho fica na versão antiga e na nova.",
-    "en": "Where the stretch sits in the old and in the new version."
+    "en": "Where the hunk sits in the old and in the new version."
    }
   },
   {
@@ -644,7 +644,7 @@
  },
  "trabalho": {
   "pt": "Muitas equipes só juntam com a aprovação de outra pessoa, inclusive para quem tem vinte anos de casa. Comentários que dizem onde, o efeito e uma sugestão são o que as pessoas lembram de quem revisa bem. Em entrevistas técnicas, revisar um trecho de código em voz alta é um exercício comum.",
-  "en": "Many teams only merge with another person’s approval, even for someone with twenty years in the house. Comments that say where, the effect and a suggestion are what people remember about good reviewers. In technical interviews, reviewing a piece of code out loud is a common exercise."
+  "en": "Many teams only merge with another person’s approval, even for someone with twenty years at the company. Comments that say where, the effect and a suggestion are what people remember about good reviewers. In technical interviews, reviewing a piece of code out loud is a common exercise."
  },
  "despedida": {
   "pt": "Boa revisão. Lumen aprendeu, a `main` está inteira e o 87 voltou a ser só um número.",

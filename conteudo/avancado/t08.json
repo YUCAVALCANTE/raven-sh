@@ -349,7 +349,7 @@
    ],
    "pedido": {
     "pt": "Enquanto isso, Relay colocou `raio=15` na `main`, no fim do mesmo `limites.conf`. A sua branch nasceu antes disso, e o pull request daria conflito.\n\nTraga a `main` do servidor para a sua branch, resolva o conflito mantendo **os dois** limites, teste e publique.",
-    "en": "Meanwhile, Relay put `raio=15` (lightning) on `main`, at the end of the same `limites.conf`. Your branch was born before that, and the pull request would conflict.\n\nBring the server’s `main` into your branch, solve the conflict keeping **both** limits, test and publish."
+    "en": "Meanwhile, Relay put `raio=15` (lightning) on `main`, at the end of the same `limites.conf`. Your branch started before that, and the pull request would conflict.\n\nBring the server’s `main` into your branch, solve the conflict keeping **both** limits, test and publish."
    },
    "objetivos": [
     {
@@ -640,7 +640,7 @@
  ],
  "limites": {
   "pt": "O `rebase` refaz os seus commits com códigos novos. Ele é ótimo no que só você tem e atrapalha se outra pessoa já trabalha em cima daqueles commits: nesse caso, junte com merge.\n\nJunção sem conflito não quer dizer junção certa. O Git compara linhas, e não entende o programa: duas mudanças em arquivos diferentes podem quebrar uma à outra. Quem descobre é o teste.",
-  "en": "`rebase` remakes your commits with new codes. It is great for what only you have and gets in the way if someone else is already building on those commits: in that case, use a merge.\n\nA merge without conflicts is not the same as a correct merge. Git compares lines and does not understand the program: two changes in different files can break each other. It is the test that finds out."
+  "en": "`rebase` remakes your commits with new hashes. It is great for what only you have and gets in the way if someone else is already building on those commits: in that case, use a merge.\n\nA merge without conflicts is not the same as a correct merge. Git compares lines and does not understand the program: two changes in different files can break each other. It is the test that finds out."
  },
  "trabalho": {
   "pt": "É o dia a dia de quase toda equipe de software. Branches curtas, de um ou dois dias, conflitam pouco; branches de um mês viram um projeto só para juntar. No primeiro emprego, saber clonar, publicar uma branch, atualizar e responder a um pull request já deixa você útil na primeira semana.",

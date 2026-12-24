@@ -363,7 +363,7 @@
    },
    "pedido": {
     "pt": "A Patch jura que tirou a senha do `enviar.sh`. Na versão atual ela não está mesmo.\n\nDescubra o que ficou no histórico. Grave em `~/vazamento.txt` duas linhas: na primeira, o código curto do commit que **colocou** a senha; na segunda, a própria senha.",
-    "en": "Patch swears the password was removed from `enviar.sh`. And it really is not in the current version.\n\nFind out what stayed in the history. Write two lines to `~/vazamento.txt`: first, the short code of the commit that **added** the password; second, the password itself."
+    "en": "Patch swears the password was removed from `enviar.sh`. And it really is not in the current version.\n\nFind out what stayed in the history. Write two lines to `~/vazamento.txt`: first, the short hash of the commit that **added** the password; second, the password itself."
    },
    "objetivos": [
     {
@@ -737,7 +737,7 @@
  ],
  "limites": {
   "pt": "Um `.env` protege do Git, e só dele: quem entra na máquina lê o arquivo. Em produção, as equipes usam um cofre de segredos, que entrega a senha na hora, registra quem pediu e troca de tempos em tempos.\n\nReescrever o histórico é possível (a ferramenta recomendada hoje é o `git filter-repo`), mas muda o código de todos os commits dali em diante e obriga a equipe inteira a clonar de novo. Não substitui a troca da senha.",
-  "en": "A `.env` file protects you from Git, and only from Git: whoever gets into the machine can read it. In production, teams use a secrets vault, which hands over the password on demand, records who asked and rotates it from time to time.\n\nRewriting history is possible (the tool recommended today is `git filter-repo`), but it changes the code of every commit from there on and forces the whole team to clone again. It does not replace changing the password."
+  "en": "A `.env` file protects you from Git, and only from Git: whoever gets into the machine can read it. In production, teams use a secrets vault, which hands over the password on demand, records who asked and rotates it from time to time.\n\nRewriting history is possible (the tool recommended today is `git filter-repo`), but it changes the hash of every commit from there on and forces the whole team to clone again. It does not replace changing the password."
  },
  "trabalho": {
   "pt": "Programas varrem repositórios públicos atrás de chaves e costumam achá-las em minutos. Por isso as plataformas oferecem alerta de segredo, que bloqueia o push quando reconhece uma chave. Um `.gitignore` bem escrito e um `.env.exemplo` são das primeiras coisas que alguém repara ao abrir o seu projeto.",

@@ -308,7 +308,7 @@
      "prova": "docker image inspect painel:1 >/dev/null 2>&1 && docker run --rm --entrypoint whoami painel:1 2>&1 | grep -q \"unable to find user\"",
      "diga": {
       "pt": "A imagem foi construída, mas o contêiner não nasce: `USER painel` cita uma conta que ninguém criou. Falta o `RUN adduser` antes.",
-      "en": "The image was built, but the container is never born: `USER painel` names an account nobody created. The `RUN adduser` before it is missing."
+      "en": "The image was built, but the container never starts: `USER painel` names an account nobody created. The `RUN adduser` before it is missing."
      }
     },
     {
@@ -347,8 +347,8 @@
     "en": "What does the trial panel get?"
    },
    "explica": {
-    "pt": "O nome existe e a resposta é imediata: o pedido foi para `127.0.0.1` do próprio painel de ensaio, onde a porta 9000 está vazia. “Recusada” quer dizer que alguém atendeu e disse não. Espera longa costuma ser rede que engole o pedido.",
-    "en": "The name exists and the answer is immediate: the request went to `127.0.0.1` of the trial panel itself, where port 9000 is empty. “Refused” means someone answered and said no. A long wait is usually a network swallowing the request."
+    "pt": "O nome existe e a resposta é imediata: o pedido foi para `127.0.0.1` do próprio painel de ensaio, onde a porta 9000 está vazia. “Recusada” quer dizer que a máquina respondeu, e nenhum programa ouvia naquela porta. Espera longa costuma ser rede que engole o pedido.",
+    "en": "The name exists and the answer is immediate: the request went to `127.0.0.1` of the trial panel itself, where port 9000 is empty. “Refused” means the machine answered, and no program was listening on that port. A long wait is usually a network swallowing the request."
    },
    "opcoes": [
     {
@@ -736,7 +736,7 @@
  ],
  "limites": {
   "pt": "O laboratório imita o Docker 29 com as imagens `busybox` e `alpine`. Para imagens grandes, constrói-se em duas fases, com um `FROM` para compilar e outro para rodar: isso fica para o seu projeto. Volume também não é cópia de segurança, pois mora no mesmo computador.",
-  "en": "The lab imitates Docker 29 with the `busybox` and `alpine` images. For large images one builds in two stages, one `FROM` to compile and another to run: that is left for your own project. A volume is not a backup either, since it lives on the same computer."
+  "en": "The lab imitates Docker 29 with the `busybox` and `alpine` images. Large images are built in two stages, one `FROM` to compile and another to run: that is left for your own project. A volume is not a backup either, since it lives on the same computer."
  },
  "trabalho": {
   "pt": "Num projeto novo, um `compose.yml` que sobe tudo com um comando vale mais que uma página de instruções. Quando algo não conecta, comece por `docker compose ps -a` e `docker compose logs`, e só depois mexa no código.",

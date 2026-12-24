@@ -337,7 +337,7 @@
      "prova": "kubectl get deploy painel >/dev/null 2>&1 && test -z \"$(kubectl get deploy painel -o jsonpath='{.spec.template.spec.containers[0].readinessProbe}')\"",
      "diga": {
       "pt": "Subiu sem sonda. Para o cluster, o painel está pronto assim que o processo nasce, mesmo que ainda não responda. Acrescente a `readinessProbe`.",
-      "en": "It went up with no probe. To the cluster, the panel is ready as soon as the process is born, even if it does not answer yet. Add the `readinessProbe`."
+      "en": "It went up with no probe. To the cluster, the panel is ready as soon as the process starts, even if it does not answer yet. Add the `readinessProbe`."
      }
     }
    ],
@@ -456,7 +456,7 @@
      "prova": "sleep 40; kubectl get pods | grep -q Crash",
      "diga": {
       "pt": "Apagou, e nasceu outro igual. O pod é filho da receita: enquanto ela pedir a 1.1 sem a variável, todos vão nascer com o mesmo problema.",
-      "en": "You deleted it, and another just like it was born. The pod is a child of the recipe: while the recipe asks for 1.1 without the variable, every one of them will be born with the same problem."
+      "en": "You deleted it, and another just like it appeared. The pod is a child of the recipe: while the recipe asks for 1.1 without the variable, every new one will have the same problem."
      }
     },
     {
@@ -949,7 +949,7 @@
   },
   "pedido": {
    "pt": "Outra equipe pede socorro: o correio da vila não responde em `http://correio/`. O programa está certo e atende na porta 5000. A senha dele já existe no cluster, num Secret chamado `correio-acesso`.\n\nHá mais de uma causa, e consertar a primeira deixa ver a segunda. No fim, duas cópias de pé **sem reiniciar** e o Service respondendo, sem a senha escrita no arquivo.",
-   "en": "Another team is asking for help: the village post office does not answer at `http://correio/`. The program is right and listens on port 5000. Its password already exists in the cluster, in a Secret called `correio-acesso`.\n\nThere is more than one cause, and fixing the first lets you see the second. In the end, two copies standing **without restarting** and the Service answering, with no password written in the file."
+   "en": "Another team is asking for help: the village post office does not answer at `http://correio/`. The program is right and listens on port 5000. Its password already exists in the cluster, in a Secret called `correio-acesso`.\n\nThere is more than one cause, and fixing the first lets you see the second. In the end, two copies running **without restarting** and the Service answering, with no password written in the file."
   },
   "objetivos": [
    {

@@ -334,7 +334,7 @@
      "prova": "! sudo -u lumen ls /srv/mapas && test \"$(stat -c %G /srv/mapas)\" = root",
      "diga": {
       "pt": "O modo está bom, mas o grupo da pasta ainda é `root`: a `lumen` caiu em “outros”. Troque o grupo.",
-      "en": "The mode is fine, but the folder’s group is still `root`: `lumen` falls under “others”. Change the group."
+      "en": "The mode is fine, but the folder’s group is still `root`: `lumen` counts as “others”. Change the group."
      }
     }
    ],
@@ -355,13 +355,13 @@
    "raiz": "/srv/mapas",
    "pedido": {
     "pt": "Falta um detalhe. Todo arquivo novo nasce com o grupo principal de quem o criou. O da `lumen` é `equipe`, e a pasta voltaria a ficar misturada.\n\nUma pasta com a marca **setgid** (`chmod g+s`, ou um 2 na frente: 2770) passa o próprio grupo para tudo o que nasce dentro. Ligue essa marca em `/srv/mapas` e nas pastas de dentro, só nas pastas.",
-    "en": "One detail is missing. Every new file is born with its creator’s main group. For `lumen` that is `equipe`, and the folder would get mixed up again.\n\nA folder with the **setgid** mark (`chmod g+s`, or a 2 in front: 2770) passes its own group on to everything born inside. Turn this mark on for `/srv/mapas` and the folders inside, folders only."
+    "en": "One detail is missing. Every new file starts out with its creator’s main group. For `lumen` that is `equipe`, and the folder would get mixed up again.\n\nA folder with the **setgid** mark (`chmod g+s`, or a 2 in front: 2770) passes its own group on to everything created inside. Turn this mark on for `/srv/mapas` and the folders inside, folders only."
    },
    "objetivos": [
     {
      "texto": {
       "pt": "Arquivo novo da `lumen` na raiz nasce do grupo `mapas`",
-      "en": "A new file by `lumen` at the top is born in group `mapas`"
+      "en": "A new file by `lumen` at the top gets the `mapas` group"
      },
      "como": "root",
      "prova": "sudo -u lumen touch /srv/mapas/novo.txt && test \"$(stat -c %G /srv/mapas/novo.txt)\" = mapas"
@@ -416,7 +416,7 @@
    ],
    "sucesso": {
     "pt": "Agora a regra se mantém sozinha: arquivo novo já nasce do grupo certo.",
-    "en": "Now the rule keeps itself: new files are born in the right group."
+    "en": "Now the rule keeps itself: new files get the right group."
    }
   },
   {
@@ -725,7 +725,7 @@
    "termo": "chmod g+s",
    "def": {
     "pt": "Na pasta, faz o que nasce dentro herdar o grupo dela.",
-    "en": "On a folder, makes whatever is born inside inherit its group."
+    "en": "On a folder, makes whatever is created inside inherit its group."
    }
   },
   {
@@ -745,7 +745,7 @@
  ],
  "limites": {
   "pt": "Dono, grupo e outros são só três casas. Quando a regra é “a equipe escreve, a auditoria só lê e o resto nada”, faltam casas, e entram as ACLs (`setfacl`), que dão permissão por pessoa ou por mais de um grupo.\n\nPermissão também não segura o `root`, nem quem leva o disco embora: para isso existe criptografia. E o modo com que um arquivo nasce depende do `umask` de quem o cria: o setgid herda o grupo, mas a escrita do grupo pode precisar de `umask 002`.",
-  "en": "Owner, group and others are only three slots. When the rule is “the team writes, the auditors only read and others get nothing”, you run out of slots, and that is where ACLs (`setfacl`) come in, granting permission per person or to more than one group.\n\nPermissions also do not stop `root`, nor someone who walks away with the disk: encryption exists for that. And the mode a file is born with depends on its creator’s `umask`: setgid passes on the group, but group write may need `umask 002`."
+  "en": "Owner, group and others are only three slots. When the rule is “the team writes, the auditors only read and others get nothing”, you run out of slots, and that is where ACLs (`setfacl`) come in, granting permission per person or to more than one group.\n\nPermissions also do not stop `root`, nor someone who walks away with the disk: encryption exists for that. And the mode a file starts with depends on its creator’s `umask`: setgid passes on the group, but group write may need `umask 002`."
  },
  "trabalho": {
   "pt": "“Permission denied” é um dos chamados mais comuns em servidor. Quem responde com 777 cria o próximo incidente; quem pergunta “qual conta, em qual pasta, para fazer o quê?” resolve em dois comandos. Num servidor de verdade, você entra em grupos com `usermod -aG`, e a mudança só vale depois de sair e entrar de novo.",

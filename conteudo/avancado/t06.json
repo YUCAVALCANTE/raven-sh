@@ -12,7 +12,7 @@
  },
  "abertura": {
   "pt": "Cinco acidentes numa manhã só: um arquivo estragado, um rascunho no pacote errado, um commit torto, uma mudança ruim já publicada e um conserto urgente no meio do trabalho.\n\nTodos têm volta. O que muda é a ferramenta, e escolher a errada é que transforma um tropeço em perda.",
-  "en": "Five accidents in a single morning: a ruined file, a draft in the wrong bundle, a crooked commit, a bad change already published and an urgent fix in the middle of other work.\n\nAll of them can be undone. What changes is the tool, and picking the wrong one is what turns a stumble into a loss."
+  "en": "Five accidents in a single morning: a ruined file, a draft staged by mistake, a botched commit, a bad change already published and an urgent fix in the middle of other work.\n\nAll of them can be undone. What changes is the tool, and picking the wrong one is what turns a stumble into a loss."
  },
  "licao": {
   "ideia": {
@@ -32,7 +32,7 @@
     },
     "codigo": {
      "pt": "só na pasta             git restore ARQUIVO          joga fora a edição\npreparada por engano    git restore --staged ARQUIVO tira do pacote, mantém a edição\ncommit que só eu tenho  git commit --amend           refaz o último commit\n                        git reset --soft HEAD~1      desfaz o commit, mantém tudo preparado\ncommit já publicado     git revert CODIGO            commit novo com o efeito contrário\ntrabalho pela metade    git stash -u / git stash pop guarda e devolve",
-     "en": "only in the folder      git restore FILE             throws the edit away\nstaged by mistake       git restore --staged FILE    leaves the bundle, keeps the edit\ncommit only I have      git commit --amend           redoes the last commit\n                        git reset --soft HEAD~1      undoes the commit, keeps it all staged\ncommit already pushed   git revert CODE              new commit with the opposite effect\nhalf-finished work      git stash -u / git stash pop puts away and brings back"
+     "en": "only in the folder      git restore FILE             throws the edit away\nstaged by mistake       git restore --staged FILE    unstages it, keeps the edit\ncommit only I have      git commit --amend           redoes the last commit\n                        git reset --soft HEAD~1      undoes the commit, keeps it all staged\ncommit already pushed   git revert HASH              new commit with the opposite effect\nhalf-finished work      git stash -u / git stash pop puts away and brings back"
     },
     "nota": {
      "pt": "Desta lista, só o `git restore ARQUIVO` joga fora edição que o Git ainda não guardou. Fora dela, o `git reset --hard` faz o mesmo com a pasta inteira. Antes de qualquer um dos dois, olhe o `git diff`.",
@@ -47,12 +47,12 @@
     },
     "texto": {
      "pt": "Num outro projeto, a troca do horário do refeitório deu errado. Depois dela já veio outro commit, então apagar o final do histórico levaria o trabalho alheio. O `revert` recebe o **código** do commit ruim e desfaz só ele.",
-     "en": "In another project, changing the canteen hours went wrong. Another commit came after it, so chopping off the end of the history would take someone else’s work with it. `revert` takes the **code** of the bad commit and undoes only that one."
+     "en": "In another project, changing the canteen hours went wrong. Another commit came after it, so chopping off the end of the history would take someone else’s work with it. `revert` takes the **hash** (the code) of the bad commit and undoes only that one."
     },
     "codigo": "$ git log --oneline\n9c1e4d2 Cardapio de abril\n5b7a013 Muda o horario do almoco\n2f60c8e Primeira versao\n$ git revert --no-edit 5b7a013\n[main 71d3f0a] Revert \"Muda o horario do almoco\"\n 1 file changed, 1 insertion(+), 1 deletion(-)\n$ git log --oneline\n71d3f0a Revert \"Muda o horario do almoco\"\n9c1e4d2 Cardapio de abril\n5b7a013 Muda o horario do almoco\n2f60c8e Primeira versao",
     "nota": {
      "pt": "E se um commit local sumir depois de um `reset --hard`? Ele continua guardado por semanas. `git reflog` lista por onde a sua branch passou, e o código que aparece ali serve para voltar.",
-     "en": "What if a local commit vanishes after `reset --hard`? It stays stored for weeks. `git reflog` lists where your branch has been, and the code shown there is enough to go back."
+     "en": "What if a local commit vanishes after `reset --hard`? It stays stored for weeks. `git reflog` lists where your branch has been, and the hash shown there is enough to go back."
     }
    }
   ],
@@ -214,7 +214,7 @@
    },
    "pedido": {
     "pt": "Veja o `git status`. O `escala.txt` ganhou o domingo e está certo. O `luz.conf` perdeu todos os valores num `sed` infeliz. E o `rascunho.txt` entrou no pacote por engano: ele é seu e deve continuar na pasta.\n\nDeixe o `luz.conf` como no último commit e faça um commit só com a escala.",
-    "en": "Look at `git status`. `escala.txt` (the rota) gained Sunday and is right. `luz.conf` lost every value to an unlucky `sed`. And `rascunho.txt` (a draft) got into the bundle by mistake: it is yours and must stay in the folder.\n\nPut `luz.conf` back as in the last commit and make a commit with the rota only."
+    "en": "Look at `git status`. `escala.txt` (the rota) gained Sunday and is right. `luz.conf` lost every value to an unlucky `sed`. And `rascunho.txt` (a draft) was staged by mistake: it is yours and must stay in the folder.\n\nPut `luz.conf` back as in the last commit and make a commit with the rota only."
    },
    "objetivos": [
     {
@@ -268,14 +268,14 @@
      "prova": "cd ~/farol; git ls-files | grep -q rascunho && ! test -z \"$(git log --oneline origin/main..HEAD)\"",
      "diga": {
       "pt": "O rascunho foi junto no commit. Como ele ainda é só seu, dá para refazer: `git reset --soft HEAD~1` e tire o arquivo do pacote.",
-      "en": "The draft went into the commit. Since it is still only yours, you can redo it: `git reset --soft HEAD~1` and take the file out of the bundle."
+      "en": "The draft went into the commit. Since it is still only yours, you can redo it: `git reset --soft HEAD~1` and unstage the file."
      }
     },
     {
      "prova": "cd ~/farol; ! test -e rascunho.txt",
      "diga": {
       "pt": "O rascunho saiu do pacote e da pasta. Para tirar só do pacote, é `git restore --staged`.",
-      "en": "The draft left the bundle and the folder too. To take it out of the bundle only, use `git restore --staged`."
+      "en": "The draft was unstaged and deleted from the folder too. To unstage it only, use `git restore --staged`."
      }
     }
    ],
@@ -354,7 +354,7 @@
      "prova": "cd ~/farol; test $(git log --oneline origin/main..HEAD | wc -l) -gt 1",
      "diga": {
       "pt": "Agora são dois commits: o torto e o remendo. Como nada foi publicado, junte tudo com `git reset --soft HEAD~2` e um commit novo.",
-      "en": "Now there are two commits: the crooked one and the patch. Since nothing was published, join them with `git reset --soft HEAD~2` and a new commit."
+      "en": "Now there are two commits: the botched one and the fix. Since nothing was published, join them with `git reset --soft HEAD~2` and a new commit."
      }
     },
     {
@@ -374,7 +374,7 @@
    ],
    "sucesso": {
     "pt": "O código do commit mudou: é outro commit no lugar do antigo. Por isso o `--amend` só serve antes do push.",
-    "en": "The commit code changed: it is a different commit in place of the old one. That is why `--amend` is only for before the push."
+    "en": "The commit hash changed: it is a different commit in place of the old one. That is why `--amend` is only for before the push."
    }
   },
   {
@@ -430,11 +430,11 @@
    "pistas": [
     {
      "pt": "Ache o código do commit com `git log --oneline`.",
-     "en": "Find the commit’s code with `git log --oneline`."
+     "en": "Find the commit’s hash with `git log --oneline`."
     },
     {
      "pt": "`git revert --no-edit CODIGO` cria o commit contrário. Depois, `git push`.",
-     "en": "`git revert --no-edit CODE` creates the opposite commit. Then, `git push`."
+     "en": "`git revert --no-edit HASH` creates the opposite commit. Then, `git push`."
     }
    ],
    "comentario": {
@@ -467,7 +467,7 @@
      "prova": "cd ~/farol; git show HEAD:luz.conf | grep -qx neblina=automatica",
      "diga": {
       "pt": "Você desfez o commit da Patch, que era o último. O seu é o anterior: confira o código no `git log --oneline`.",
-      "en": "You undid Patch’s commit, which was the last one. Yours comes before it: check the code in `git log --oneline`."
+      "en": "You undid Patch’s commit, which was the last one. Yours comes before it: check the hash in `git log --oneline`."
      }
     }
    ],
@@ -676,7 +676,7 @@
    "termo": "git restore [--staged]",
    "def": {
     "pt": "Devolve o arquivo à versão preparada; com `--staged`, tira do pacote e mantém a edição.",
-    "en": "Puts the file back to the staged version; with `--staged`, takes it out of the bundle and keeps the edit."
+    "en": "Puts the file back to the staged version; with `--staged`, unstages it and keeps the edit."
    }
   },
   {

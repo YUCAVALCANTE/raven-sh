@@ -12,12 +12,12 @@
  },
  "abertura": {
   "pt": "O mapa caiu de vez. Reiniciar não adianta: ele sobe e cai na mesma hora.\n\nQuem cuida dele é o systemd, o programa que liga os serviços do servidor e anota o que cada um disse antes de cair. Vamos ler essas anotações antes de mexer em qualquer coisa.",
-  "en": "The map is down for good. Restarting does not help: it starts and falls right away.\n\nIt is looked after by systemd, the program that starts the server’s services and writes down what each one said before it fell. Let’s read those notes before touching anything."
+  "en": "The map is down for good. Restarting does not help: it starts and crashes right away.\n\nIt is looked after by systemd, the program that starts the server’s services and writes down what each one said before it crashed. Let’s read those notes before touching anything."
  },
  "licao": {
   "ideia": {
    "pt": "Um **serviço** é um programa que o sistema mantém ligado sem ninguém com o terminal aberto. O systemd guarda, para cada um, como iniciar, com qual conta e o que fazer se cair.\n\nQuando um serviço não sobe, a ordem que economiza tempo é: **estado** (`systemctl status`), **diário** (`journalctl -u`), **recurso** (disco, porta, permissão, configuração), **conserto**, **conferência**. Reiniciar sem ler o diário só repete a queda.",
-   "en": "A **service** is a program the system keeps running with nobody at the terminal. For each one, systemd knows how to start it, under which account, and what to do if it falls.\n\nWhen a service will not start, the order that saves time is: **state** (`systemctl status`), **journal** (`journalctl -u`), **resource** (disk, port, permission, configuration), **fix**, **check**. Restarting without reading the journal just repeats the fall."
+   "en": "A **service** is a program the system keeps running with nobody at the terminal. For each one, systemd knows how to start it, under which account, and what to do if it crashes.\n\nWhen a service will not start, the order that saves time is: **state** (`systemctl status`), **journal** (`journalctl -u`), **resource** (disk, port, permission, configuration), **fix**, **check**. Restarting without reading the journal just repeats the crash."
   },
   "blocos": [
    {
@@ -28,7 +28,7 @@
     },
     "texto": {
      "pt": "Este é o diário de um serviço de avisos que caiu. As linhas do `systemd` contam o que ele fez; as do programa contam o porquê. A que importa costuma estar logo **antes** de “Main process exited”.",
-     "en": "This is the journal of an alerts service that fell. The `systemd` lines tell what it did; the program’s lines tell why. The one that matters is usually right **before** “Main process exited”."
+     "en": "This is the journal of an alerts service that crashed. The `systemd` lines tell what it did; the program’s lines tell why. The one that matters is usually right **before** “Main process exited”."
     },
     "codigo": "$ systemctl is-active avisos\nfailed\n$ journalctl -u avisos -n 4\nMar 09 21:10:02 centro systemd[1]: Started avisos.service - Avisos da estacao.\nMar 09 21:10:02 centro avisos.sh[812]: /opt/avisos/avisos.sh: line 4: /etc/avisos.conf: No such file or directory\nMar 09 21:10:02 centro systemd[1]: avisos.service: Main process exited, code=exited, status=1/FAILURE\nMar 09 21:10:02 centro systemd[1]: avisos.service: Failed with result 'exit-code'.",
     "nota": {
@@ -74,13 +74,13 @@
      "ok": false,
      "fb": {
       "pt": "A repetição incomoda, mas não é a causa. E sem ele o serviço não volta sozinho de uma queda boba.",
-      "en": "The repetition is annoying, but it is not the cause. And without it the service cannot recover from a silly fall."
+      "en": "The repetition is annoying, but it is not the cause. And without it the service cannot recover from a silly crash."
      }
     },
     {
      "texto": {
       "pt": "Aumentar o disco, que é a causa mais comum de queda",
-      "en": "Enlarge the disk, the most common cause of a fall"
+      "en": "Enlarge the disk, the most common cause of a crash"
      },
      "ok": false,
      "fb": {
@@ -91,7 +91,7 @@
     {
      "texto": {
       "pt": "Ler no diário o que o programa disse antes de cair",
-      "en": "Read in the journal what the program said before falling"
+      "en": "Read in the journal what the program said before crashing"
      },
      "ok": true,
      "fb": {
@@ -199,7 +199,7 @@
    "tipo": "terminal",
    "titulo": {
     "pt": "O que ele disse antes de cair",
-    "en": "What it said before falling"
+    "en": "What it said before crashing"
    },
    "painel": [
     "servicos",
@@ -252,7 +252,7 @@
      "linha": "systemctl (re)?start",
      "diga": {
       "pt": "Reiniciar repete a queda e enche o diário. Leia primeiro o que ele disse: `journalctl -u mapa -n 20`.",
-      "en": "Restarting repeats the fall and fills the journal. First read what it said: `journalctl -u mapa -n 20`."
+      "en": "Restarting repeats the crash and fills the journal. First read what it said: `journalctl -u mapa -n 20`."
      }
     },
     {
@@ -478,7 +478,7 @@
     {
      "texto": {
       "pt": "Cerca de 57%, e o serviço cai por ficar sem o próprio log",
-      "en": "About 57%, and the service falls for lack of its own log"
+      "en": "About 57%, and the service crashes for lack of its own log"
      },
      "ok": false
     }
@@ -673,7 +673,7 @@
    },
    "pedido": {
     "pt": "Depois de uma atualização, o mapa caiu de novo, e desta vez há disco de sobra. Descubra quem está no lugar dele, tire só esse programa e suba o serviço.",
-    "en": "After an update the map fell again, and this time there is plenty of disk. Find out who is in its place, remove only that program and start the service."
+    "en": "After an update the map crashed again, and this time there is plenty of disk. Find out who is in its place, remove only that program and start the service."
    },
    "objetivos": [
     {
@@ -729,7 +729,7 @@
      "prova": "! systemctl is-active mapa",
      "diga": {
       "pt": "Caiu de novo pelo mesmo motivo: a porta 8080 continua ocupada. Tire primeiro quem está nela.",
-      "en": "It fell again for the same reason: port 8080 is still taken. First remove whoever is on it."
+      "en": "It crashed again for the same reason: port 8080 is still taken. First remove whoever is on it."
      }
     }
    ],
@@ -929,7 +929,7 @@
    "termo": "journalctl -u nome -n 20",
    "def": {
     "pt": "O que o serviço disse, inclusive antes de cair.",
-    "en": "What the service said, including before it fell."
+    "en": "What the service said, including before it crashed."
    }
   },
   {

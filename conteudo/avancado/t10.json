@@ -44,7 +44,7 @@
     },
     "texto": {
      "pt": "`gh run list` mostra as últimas execuções. `gh run view` mostra o job que caiu, e `--log-failed`, só o texto do passo que falhou. A linha “exit code” diz que caiu; a causa está **acima** dela.",
-     "en": "`gh run list` shows the latest runs. `gh run view` shows the job that fell, and `--log-failed`, only the text of the failing step. The “exit code” line says it fell; the cause is **above** it."
+     "en": "`gh run list` shows the latest runs. `gh run view` shows the job that failed, and `--log-failed`, only the text of the failing step. The “exit code” line says it failed; the cause is **above** it."
     },
     "codigo": "$ gh run view --log-failed\nconferir  Conferir  regua.sh: line 3: medidas.txt: No such file or directory\nconferir  Conferir  ##[error]Process completed with exit code 1.",
     "nota": {

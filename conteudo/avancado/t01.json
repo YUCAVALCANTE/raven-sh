@@ -314,7 +314,7 @@
    ],
    "pedido": {
     "pt": "A manutenção pediu o trecho do acidente, sem o ruído. Grave em `janela.txt` as linhas de 01:50 até 01:53 (o minuto 53 inteiro entra), menos as de nível INFO.",
-    "en": "Maintenance asked for the stretch around the accident, without the noise. Write to `janela.txt` the lines from 01:50 to 01:53 (all of minute 53 included), except the INFO ones."
+    "en": "Maintenance asked for the part around the accident, without the noise. Write to `janela.txt` the lines from 01:50 to 01:53 (all of minute 53 included), except the INFO ones."
    },
    "objetivos": [
     {
@@ -550,7 +550,7 @@
  },
  "trabalho": {
   "pt": "É a primeira coisa que se faz num chamado: medir, achar o começo, recortar e avisar. Em entrevistas de suporte e operação, “você tem um log enorme e um sistema fora do ar, o que faz?” é uma pergunta comum, e a resposta é esta sequência.",
-  "en": "It is the first thing people do on a call: measure, find the start, cut out the stretch and tell the team. In support and operations interviews, “you have a huge log and a system that is down, what do you do?” is a common question, and the answer is this sequence."
+  "en": "It is the first thing people do on a call: measure, find the start, cut out that window and tell the team. In support and operations interviews, “you have a huge log and a system that is down, what do you do?” is a common question, and the answer is this sequence."
  },
  "despedida": {
   "pt": "Chamado entregue com causa e hora. O disco ainda está cheio, mas agora sabem disso.",
