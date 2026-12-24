@@ -38,7 +38,7 @@ export async function carregarChamado(C, id) {
 }
 
 const img = n => new URL(`../../img/fosforo/turno-${n}.webp`, import.meta.url).href;
-const frase = C => { const n = resolvidos(C), a = C.turno.filter(c => aberto(C, c.id) && !resolvido(c.id)).length; return n === C.turno.length ? L('Os 14 chamados estão resolvidos.', 'All 14 calls are resolved.') : L(`${n} de ${C.turno.length} chamados resolvidos · ${a} ${a === 1 ? 'aberto' : 'abertos'}`, `${n} of ${C.turno.length} calls resolved · ${a} open`); };
+const frase = C => { const n = resolvidos(C), a = C.turno.filter(c => aberto(C, c.id) && !resolvido(c.id)).length; return n === C.turno.length ? L('Os 14 chamados estão resolvidos.', 'All 14 calls are resolved.') : L(`${n} de ${C.turno.length} chamados resolvidos. ${a ? `Você já pode atender ${n ? 'mais ' : ''}${a}.` : 'Os outros abrem com os consoles.'}`, `${n} of ${C.turno.length} calls resolved. ${a ? `You can take ${a} ${n ? 'more ' : ''}now.` : 'The others open with the consoles.'}`); };
 
 // a entrada, mostrada na sala inicial e no mapa, mesmo para quem ainda não abriu nada
 export function entradaTurno(C) {
@@ -47,16 +47,17 @@ export function entradaTurno(C) {
     h('img', { src: img(0), alt: '', width: 1280, height: 260, loading: 'lazy', decoding: 'async' }),
     h('span', { class: 'entrada-placa' }, h('b', {}, L('Turno da noite', 'Night shift')),
       h('span', {}, L('Nível avançado: 14 chamados com log, serviço, Git remoto, contêiner e cluster.', 'Advanced level: 14 calls with logs, services, remote Git, containers and a cluster.')),
-      h('span', { class: 'entrada-estado' }, algum ? frase(C) : L(`O primeiro chamado abre quando você religar o ${nomeMundo(m)}.`, `The first call opens once you bring back ${nomeMundo(m)}.`))));
+      h('span', { class: 'entrada-estado' }, algum ? frase(C) : L(`O primeiro chamado abre quando você religar o ${nomeMundo(m)}.`, `The first call opens once you bring back ${nomeMundo(m)}.`)),
+      h('span', { class: 'btn primario' }, L('Entrar no turno', 'Go to the shift'))));
 }
 
 function sala(C, c) {
-  const r = reg(c.id), ok = resolvido(c.id), ab = aberto(C, c.id), m = mundo(C, c), nv = r ? nivel(r, c.etapas) : 0, comecou = r && !ok && (r.passo || Object.keys(r.etapas || {}).length);
-  const estado = ok ? L('RESOLVIDO', 'RESOLVED') : comecou ? L('EM ANDAMENTO', 'IN PROGRESS') : ab ? L('CHAMADO ABERTO', 'CALL OPEN') : L(`Abre com o ${nomeMundo(m)}`, `Opens with ${nomeMundo(m)}`);
+  const r = reg(c.id), ok = resolvido(c.id), ab = aberto(C, c.id), m = mundo(C, c), nv = ok ? Math.max(1, nivel(r, c.etapas)) : 0, comecou = r && !ok && (r.passo || Object.keys(r.etapas || {}).length);
+  const estado = ok ? L('RESOLVIDO', 'RESOLVED') : comecou ? L('EM ANDAMENTO', 'IN PROGRESS') : ab ? L('DISPONÍVEL', 'AVAILABLE') : L(`Abre com o ${nomeMundo(m)}`, `Opens with ${nomeMundo(m)}`);
   const [w, a] = { 4: [640, 200], 5: [640, 200], 14: [1280, 300] }[c.numero] || [320, 200];
   const dentro = [h('span', { class: 'ala-vista' }, h('img', { src: img(c.numero), alt: '', width: w, height: a, loading: c.numero > 5 ? 'lazy' : null, decoding: 'async' })),
     h('span', { class: 'ala-placa' }, h('span', { class: 'ala-n' }, `${L('chamado', 'call')} ${dois(c.numero)}`), h('h2', {}, tx(c.titulo)), h('span', { class: 'ala-tema' }, tx(c.tema)),
-      h('span', { class: 'ala-estado' }, h('i', { class: 'ala-luz', 'aria-hidden': 'true' }), estado, ok ? h('span', { class: 'console-niveis', role: 'img', 'aria-label': L(`nível ${nv} de 3`, `level ${nv} of 3`) }, [1, 2, 3].map(n => h('i', { class: n <= nv ? 'on' : '' }))) : null))];
+      h('span', { class: 'ala-estado' }, h('i', { class: 'ala-luz', 'aria-hidden': 'true' }), estado, ok ? h('span', { class: 'console-niveis', role: 'img', 'aria-label': L(`nível ${nv} de 3`, `level ${nv} of 3`) }, [1, 2, 3].map(n => h('i', { class: n <= nv ? 'on' : '' }))) : null, ok ? h('span', { class: 'ala-nivel', 'aria-hidden': 'true' }, L(`nível ${nv} de 3`, `level ${nv} of 3`)) : null))];
   return h('li', { class: `ala ala-${c.numero} ${ok ? 'resolvida' : ab ? 'aberta' : 'apagada'}` }, ab ? h('a', { class: 'ala-caixa', href: ok ? `#/licao/${c.id}` : destino(c.id) }, dentro) : h('div', { class: 'ala-caixa' }, dentro));
 }
 

@@ -50,12 +50,13 @@ function juntarMissoes(aqui, la) {
     if (!l) { aqui[id] = m; continue; }
     l.etapas = { ...m.etapas, ...l.etapas };
     l.transf = l.transf || m.transf || null;
+    // concluída volta ao começo; quem está jogando de novo aqui fica onde está
+    l.passo = l.concluida ? l.passo || 0 : m.concluida ? m.passo || 0 : Math.max(l.passo || 0, m.passo || 0);
     l.concluida = l.concluida || m.concluida;
     l.concluidaEm = Math.min(l.concluidaEm || Infinity, m.concluidaEm || Infinity);
     if (!isFinite(l.concluidaEm)) delete l.concluidaEm;
     l.previsoes = { ...m.previsoes, ...l.previsoes };
     l.erros = [...(m.erros || []), ...(l.erros || [])].slice(-10);
-    l.passo = Math.max(l.passo || 0, m.passo || 0);
   }
 }
 export function juntarProgresso(nuvem) {
@@ -77,7 +78,31 @@ export function juntarProgresso(nuvem) {
   salvar();
 }
 
-export function limparProgresso() { const aj = E.ajustes; E = novo(); E.ajustes = aj; salvar(); }
+// O que vai para a nuvem, com o que só ela tem. A gravação troca a linha inteira, e outro aparelho pode ter gravado depois
+// da última leitura (ou ter uma versão antiga do jogo aberta, que não conhece o turno). O estado deste aparelho não muda.
+export function progressoCom(nuvem) {
+  const meu = structuredClone(progresso()); if (!nuvem || nuvem.v !== VERSAO) return meu;
+  const uniao = (a, b) => [...new Set([...(a || []), ...(b || [])])].sort((x, y) => x - y).slice(-400);
+  // a nuvem costuma ter os mesmos erros daqui: não junta duas vezes
+  const juntar = (aqui, la) => juntarMissoes(aqui, Object.fromEntries(Object.entries(la || {}).map(([id, m]) => [id, aqui[id]?.erros?.length ? { ...m, erros: [] } : m])));
+  juntar(meu.missoes, nuvem.missoes); juntar(meu.avancado.missoes, nuvem.avancado?.missoes);
+  meu.licoes = { ...nuvem.licoes, ...meu.licoes }; meu.avancado.licoes = { ...nuvem.avancado?.licoes, ...meu.avancado.licoes };
+  meu.dias = uniao(nuvem.dias, meu.dias); meu.revisoes = uniao(nuvem.revisoes, meu.revisoes);
+  for (const [id, x] of Object.entries(nuvem.revisao || {})) if (!meu.revisao[id] || x.t > meu.revisao[id].t) meu.revisao[id] = x;
+  meu.antesVisto = meu.antesVisto || nuvem.antesVisto; meu.liberado = Math.max(meu.liberado || 0, nuvem.liberado || 0); meu.comandos = Math.max(meu.comandos || 0, nuvem.comandos || 0);
+  return meu;
+}
+
+// Cópia do turno guardada neste aparelho quando a pessoa sai da conta: uma versão antiga do jogo aberta em outro aparelho
+// grava a linha da conta sem o turno. Volta (e some daqui) quando a mesma pessoa entra de novo.
+const chaveTurno = quem => `raven-sh:turno:${quem}`;
+export function guardarTurno(quem) { try { if (Object.keys(E.avancado.missoes).length) localStorage.setItem(chaveTurno(quem), JSON.stringify(E.avancado)); } catch { /* sem armazenamento */ } }
+export function voltarTurno(quem) { try { const a = JSON.parse(localStorage.getItem(chaveTurno(quem))); if (a) juntarProgresso({ v: VERSAO, avancado: a }); } catch { /* cópia ilegível */ } esquecerTurno(quem); }
+export function esquecerTurno(quem) { try { if (quem) localStorage.removeItem(chaveTurno(quem)); else for (const k of Object.keys(localStorage)) if (k.startsWith(chaveTurno(''))) localStorage.removeItem(k); } catch { /* sem armazenamento */ } }
+
+let apagou = false; // "Apagar progresso" vale para a conta também: a próxima gravação não traz nada de volta
+export const apagouAgora = (fica = false) => { const v = apagou; apagou = fica; return v; };
+export function limparProgresso() { const aj = E.ajustes; E = novo(); E.ajustes = aj; apagou = true; salvar(); }
 
 export function missao(id) {
   const g = gaveta(id).missoes;

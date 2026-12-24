@@ -19,8 +19,11 @@ export function xp(reg) {
 
 // Cada regra recebe a linha de erro e devolve { pt, en } com o que ela quer dizer e o que tentar.
 const ERROS = [
+  [/broke the simulator/, () => ({ pt: 'Esse comando derrubou o simulador: o defeito é do laboratório, seu trabalho está guardado. Escreva de outro jeito e siga.', en: 'That command crashed the simulator: the fault is the lab\'s, and your work is safe. Write it another way and carry on.' })],
+  [/this command is not available in the lab/, () => ({ pt: 'Esse comando existe de verdade, mas o laboratório ainda não faz. Nada foi alterado. Digite help para ver os que ele conhece.', en: 'That command is real, but the lab doesn\'t do it yet. Nothing was changed. Type help to see the ones it knows.' })],
   [/is not available in the lab/, () => ({ pt: 'Essa opção existe no Linux, mas o laboratório ainda não faz. Nada foi alterado: tente de outro jeito ou digite help para ver o que ele entende.', en: 'That option exists on Linux, but the lab doesn\'t do it yet. Nothing was changed: try another way or type help to see what it understands.' })],
   [/^(?:bash: |sh: )?(?:line \d+: )?(\S+): (?:command )?not found/, m => ({ pt: `O terminal não conhece o comando “${m[1]}”. Confira a grafia (letras minúsculas contam) ou digite help para ver os comandos do laboratório.`, en: `The terminal doesn't know the command “${m[1]}”. Check the spelling (lower case matters) or type help to see the lab's commands.` })],
+  [/['‘ ]\/proc\b.*No such file/, () => ({ pt: 'O laboratório não mostra a pasta /proc. O que ela traria está em ps, em ss e em lsof.', en: 'The lab does not show the /proc folder. What it would hold is in ps, ss and lsof.' })],
   [/No such file or directory/, () => ({ pt: 'Esse caminho não existe a partir de onde você está. Use pwd para ver onde está e ls para ver o que há aqui. Caminhos sem / no começo são relativos à pasta atual.', en: 'That path doesn\'t exist from where you are. Use pwd to see where you are and ls to see what\'s here. Paths without a leading / are relative to the current folder.' })],
   // ferramentas do turno da noite
   [/no space left on device/i, () => ({ pt: 'O disco encheu. df -h mostra qual partição; du -xh --max-depth=1 / | sort -h mostra o que ocupa.', en: 'The disk is full. df -h shows which partition; du -xh --max-depth=1 / | sort -h shows what takes the space.' })],

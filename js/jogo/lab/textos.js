@@ -173,8 +173,9 @@ export const TEXTOS = {
     return c;
   },
   grep(a, io) {
-    const { o, r } = opcoes(a.map(x => x.replace(/^--colou?r(=.*)?$/, '--color')), 'invcEFlLqhHorRwxse:A:B:C:m:', { color: 's', count: 'c', 'line-number': 'n', 'ignore-case': 'i', 'invert-match': 'v', recursive: 'r', 'only-matching': 'o', 'files-with-matches': 'l', include: 'I', regexp: 'e', quiet: 'q', word: 'w', 'word-regexp': 'w', 'extended-regexp': 'E', 'fixed-strings': 'F' });
+    const { o, r } = opcoes(a.map(x => x.replace(/^--colou?r(=.*)?$/, '--color')), 'invcEFlLqhHorRwxse:f:A:B:C:m:', { color: 's', count: 'c', 'line-number': 'n', 'ignore-case': 'i', 'invert-match': 'v', recursive: 'r', 'only-matching': 'o', 'files-with-matches': 'l', include: 'I', regexp: 'e', file: 'f', quiet: 'q', word: 'w', 'word-regexp': 'w', 'extended-regexp': 'E', 'fixed-strings': 'F' });
     const pads = (o['*'] || []).filter(x => x[0] === 'e').map(x => x[1]);
+    for (const x of (o['*'] || []).filter(x => x[0] === 'f')) { const t = x[1] === '-' ? io.entrada() : abrirTexto(this, 'grep', x[1], io); if (t == null) return 2; pads.push(...t.replace(/\n$/, '').split('\n')); }
     if (!pads.length) { if (!r.length) { io.erro('Usage: grep [OPTION]... PATTERNS [FILE]...'); return io.erro("Try 'grep --help' for more information.", 2); } pads.push(...r.shift().split('\n')); }
     let res;
     try { res = pads.map(p => regexPosix(o.F ? literal(p) : p, { ext: !!o.E, i: !!o.i, g: true, inteira: !!o.x, palavra: !!o.w })); } catch (e) { return io.erro(`grep: ${e.message}`, 2); }
@@ -354,7 +355,7 @@ export const TEXTOS = {
     const l = o.w ? Math.max(...n.map(x => x.length)) : 0;
     if (n.length) io.sai(n.map(x => x.padStart(l, '0')).join(o.s ?? '\n'));
   },
-  basename(a, io) { const x = a[0].replace(/(.)\/+$/, '$1'), b = x.slice(x.lastIndexOf('/') + 1) || '/'; io.sai(a[1] && b !== a[1] && b.endsWith(a[1]) ? b.slice(0, -a[1].length) : b); },
-  dirname(a, io) { for (const x of a) { const y = x.replace(/(.)\/+$/, '$1'); io.sai(y.includes('/') ? pai(y) : '.'); } },
+  basename(a, io) { const { o, r } = opcoes(a, 'as:', { multiple: 'a', suffix: 's' }); if (!r.length) { io.erro('basename: missing operand'); return io.erro("Try 'basename --help' for more information."); } if (o.a || o.s) { for (const y of r) TEXTOS.basename.call(this, ['--', y, ...(o.s ? [o.s] : [])], io); return 0; } a = r; const x = a[0].replace(/(.)\/+$/, '$1'), b = x.slice(x.lastIndexOf('/') + 1) || '/'; io.sai(a[1] && b !== a[1] && b.endsWith(a[1]) ? b.slice(0, -a[1].length) : b); },
+  dirname(a, io) { a = a.filter(x => x !== '--'); for (const x of a) { const y = x.replace(/(.)\/+$/, '$1'); io.sai(y.includes('/') ? pai(y) : '.'); } },
 };
 export { Balde };

@@ -6,3 +6,4 @@ import './ssh.js';
 import './caixas.js';
 import './cluster.js';
 import './esteira.js';
+import './extras.js';

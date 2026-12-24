@@ -35,8 +35,8 @@
      "en": "only in the folder      git restore FILE             throws the edit away\nstaged by mistake       git restore --staged FILE    leaves the bundle, keeps the edit\ncommit only I have      git commit --amend           redoes the last commit\n                        git reset --soft HEAD~1      undoes the commit, keeps it all staged\ncommit already pushed   git revert CODE              new commit with the opposite effect\nhalf-finished work      git stash -u / git stash pop puts away and brings back"
     },
     "nota": {
-     "pt": "Só dois itens desta lista destroem trabalho que o Git ainda não guardou: `git restore ARQUIVO` e o irmão bruto dele, `git reset --hard`. Antes deles, olhe o `git diff`.",
-     "en": "Only two things destroy work Git has not stored yet: `git restore FILE` and its rough sibling, `git reset --hard`. Look at `git diff` before using them."
+     "pt": "Desta lista, só o `git restore ARQUIVO` joga fora edição que o Git ainda não guardou. Fora dela, o `git reset --hard` faz o mesmo com a pasta inteira. Antes de qualquer um dos dois, olhe o `git diff`.",
+     "en": "On this list, only `git restore FILE` throws away edits Git has not stored yet. Off it, `git reset --hard` does the same to the whole folder. Before either one, look at `git diff`."
     }
    },
    {

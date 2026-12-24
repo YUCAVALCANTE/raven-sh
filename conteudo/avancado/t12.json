@@ -984,8 +984,8 @@
     "en": "Normal log and restarts going up? Someone outside is taking it down: see the `Liveness` line in `describe`."
    },
    {
-    "pt": "`kubectl get endpoints correio` mostra quem o Service encontrou. Vazio quer dizer que o `selector` não bate com o rótulo dos pods.",
-    "en": "`kubectl get endpoints correio` shows who the Service found. Empty means the `selector` does not match the pods’ label."
+    "pt": "`kubectl describe service correio` mostra o `Selector` e, em `Endpoints`, quem o Service encontrou. Vazio quer dizer que o `selector` não bate com o rótulo dos pods.",
+    "en": "`kubectl describe service correio` shows the `Selector` and, under `Endpoints`, who the Service found. Empty means the `selector` does not match the pods’ label."
    }
   ],
   "solucao": [
@@ -997,7 +997,7 @@
    "sleep 60; kubectl get pods",
    "kubectl describe pod -l app=correio | grep Liveness",
    "sed -i 's/port: 8080/port: 5000/' correio.yaml",
-   "kubectl get endpoints correio",
+   "kubectl describe service correio",
    "sed -i 's/app: correios/app: correio/' correio.yaml",
    "kubectl apply -f correio.yaml",
    "kubectl rollout status deploy/correio",
@@ -1033,7 +1033,7 @@
    }
   ],
   "sucesso": {
-   "pt": "Chave trocada, sonda na porta errada, Service procurando um nome no plural. Três letras no lugar errado, e a vila sem carta.",
+   "pt": "Chave trocada, sonda na porta errada, Service procurando um nome no plural. Pouca coisa fora do lugar, e a vila sem carta.",
    "en": "A wrong key, a probe on the wrong port, a Service looking for a plural name. A few characters out of place, and the village without mail."
   }
  },

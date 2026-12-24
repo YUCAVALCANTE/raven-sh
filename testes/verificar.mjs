@@ -2,6 +2,7 @@
 // 1. Todo texto com data-pt tem data-en (e o mesmo para aria-label).
 // 2. Arquivos locais citados em href/src existem.
 // 3. O manifesto é JSON válido.
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,10 @@ for (const pagina of paginas) {
   }
   if (!/http-equiv="Content-Security-Policy"/.test(html)) falhas.push(`${pagina}: sem CSP`);
   if (pagina !== 'jogar/index.html' && /<script(?![^>]*\ssrc=)[^>]*>(?!\s*<\/script>)/.test(html) && !/sha256-/.test(html) && !/application\/ld\+json/.test(html)) falhas.push(`${pagina}: script embutido sem hash na CSP`);
+  for (const [, mapa] of html.matchAll(/<script type="importmap">([^<]*)<\/script>/g)) { // o navegador ignora o mapa se a CSP não tiver o hash dele
+    if (!html.includes(`'sha256-${createHash('sha256').update(mapa).digest('base64')}'`)) falhas.push(`${pagina}: a CSP não libera o import map`);
+    for (const alvo of Object.values(JSON.parse(mapa).imports)) if (!existsSync(join(raiz, dirname(pagina), alvo.split('?')[0]))) falhas.push(`${pagina}: import map aponta para arquivo que não existe: ${alvo}`);
+  }
 }
 
 try { JSON.parse(readFileSync(join(raiz, 'manifest.webmanifest'), 'utf8')); }

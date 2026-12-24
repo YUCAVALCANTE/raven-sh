@@ -176,6 +176,7 @@ export class Nucleo {
       case '@': case '*': return this.args.join(' ');
       case '$': return '4021'; case '!': return this.ultimoFundo || ''; case '-': return Object.keys(this.opc).filter(k => k.length === 1 && this.opc[k]).join('');
       case 'RANDOM': this.sorte = ((this.sorte || 4021) * 1103515245 + 12345) & 0x7fffffff; return String(this.sorte % 32768);
+      case 'BASH_SOURCE': return this.script ? this.nome0 : undefined;
       case 'LINENO': return String(this.linha);
       case 'HOSTNAME': return this.host;
       case 'UID': case 'EUID': return String(this.contas[this.usuario]?.uid ?? 1000);
@@ -185,10 +186,12 @@ export class Nucleo {
   }
   gravar(n, v) {
     if (this.somenteLeitura?.has(n)) throw new ErroExpansao(`${n}: readonly variable`);
-    this.vars[n] = v;
+    if (this.inteiras?.has(n) && typeof v === 'string') v = String(this.conta(v)); // declare -i
+    this.vars[n] = v; if (this.opc.a) this.exportadas.add(n); // set -a: o que for definido vai para os programas chamados
   }
   // valor de uma parte { v, op, arg... }: texto, ou lista para "$@" e "${a[@]}"
   variavel(p) {
+    if (p.v === 'BASH_SOURCE' && p.idx) p = { ...p, idx: null };
     const lista = () => p.v === '@' || p.v === '*' ? this.args.slice() : [this.vars[p.v]].flat().filter(x => x !== undefined);
     const idx = p.idx ? this.texto(p.idx) : null;
     const todos = p.v === '@' || p.v === '*' || idx === '@' || idx === '*';
@@ -224,10 +227,13 @@ export class Nucleo {
       const por = p.arg2 ? this.texto(p.arg2) : '';
       return x.replace(new RegExp((op === '/#' ? '^' : '') + `(?:${pad})` + (op === '/%' ? '$' : ''), op === '//' ? 'g' : ''), () => por);
     };
+    if (todos && op === ':') { const m = this.texto(p.arg).match(/^\s*([^:]*)(?::(.*))?$/), L = p.v === '@' || p.v === '*' ? [this.nome0, ...v] : v; let i = this.conta(m[1] || '0'); if (i < 0) i = Math.max(0, L.length + i); return L.slice(i, m[2] == null ? undefined : i + this.conta(m[2])); }
     return Array.isArray(v) ? v.map(um) : um(v);
   }
   conta(t) { try { return conta(t, n => this.valorDe(n), (n, v) => this.gravar(n, String(v))); } catch (e) { if (e instanceof ErroExpansao) throw e; throw new ErroExpansao(e.message); } }
   substituir(arv) { // $( ... )
+    const so = arv.itens?.length === 1 && arv.itens[0], rd = so?.tipo === 'simples' && !so.palavras.length && !so.atrib.length && so.redir.length === 1 && so.redir[0];
+    if (rd && rd.op === '<') { const f = this.redirecionar(so.redir, this.fds); if (!f) { this.ultimaSub = 1; return ''; } this.ultimaSub = 0; return f[0].resto().replace(/\n+$/, ''); } // $(< arquivo): o conteúdo dele
     const b = new Balde();
     this.nivel = (this.nivel || 0) + 1; try { this.ultimaSub = this.subshell(() => this.exec(arv, { ...this.fds, 1: b })); } finally { this.nivel--; }
     return b.t.replace(/\n+$/, '');
@@ -486,6 +492,7 @@ export class Nucleo {
       const [x, op, y] = a;
       if (op === '=' || op === '==') return x === y; if (op === '!=') return x !== y;
       if (/^-(eq|ne|lt|le|gt|ge)$/.test(op)) { for (const n of [x, y]) if (!/^\s*[-+]?\d+\s*$/.test(n)) throw new ErroExpansao(`[: ${n}: integer expression expected`); return this.compara(Number(x), op, Number(y)); }
+      if (op === '<' || op === '>') return op === '<' ? x < y : x > y;
       if (op === '-nt' || op === '-ot') { const m = [x, y].map(p => this.achar(p).no?.mtime ?? -1); return op === '-nt' ? m[0] > m[1] : m[0] < m[1]; }
       throw new ErroExpansao(`[: ${op}: binary operator expected`);
     }
@@ -501,7 +508,8 @@ export class Nucleo {
     const f = this.comandos[cmd];
     const noPath = this.noPath(cmd);
     if (noPath) return this.rodarArquivo(noPath, a, fds, true);
-    if (!f) { this.reclamar(fds, `${cmd}: command not found`); return 127; }
+    if (!f && this.apelidos?.[cmd] && !this.script) return this.chamar([...this.apelidos[cmd], ...a], fds); // alias só vale na linha digitada
+    if (!f) { this.reclamar(fds, `${cmd}: ${EXISTEM.has(cmd) && !this.caixa ? 'this command is not available in the lab' : 'command not found'}`); return 127; }
     return this.externo(cmd, f, a, fds);
   }
   noPath(cmd) { for (const d of (this.vars.PATH || '').split(':')) { const p = (d || '.') + '/' + cmd, no = this.fs.get(this.caminho(p)); if (no?.tipo === 'f' && this.pode(no, 'x')) return p; } return null; }
@@ -635,8 +643,11 @@ export function opcoes(a, letras, longas = {}, { ate = false, extra = '' } = {})
 }
 
 // ---------- comandos internos do shell ----------
+// comandos que existem num Linux de verdade e o laboratório não tem: melhor dizer isso do que "não existe"
+export const EXISTEM = new Set('ln md5sum install split join column jq python python3 perl ruby node npm make gcc shuf factor bc yes fold expand unexpand od xxd strings zgrep csplit numfmt pushd popd dirs ulimit hash fc bind coproc disown fg bg jobs complete compgen shopt select rsync scp sftp telnet nc ncat netstat ifconfig ip ping traceroute dig nslookup host tcpdump strace ltrace vmstat iostat sar free lsblk blkid mount umount fdisk mkfs fsck lvs parted screen tmux apt apt-get dpkg snap yum dnf pip pip3 useradd usermod userdel groupadd groupdel passwd visudo setfacl getfacl chattr lsattr update-rc.d at batch anacron timedatectl hostnamectl loginctl resolvectl networkctl ufw iptables nft openssl gpg git-lfs helm k9s podman terraform ansible ansible-playbook aws gcloud az emacs dd sync shutdown reboot poweroff fuser patch zcat bzip2 xz zip unzip less more'.split(' '));
 export const INTERNOS = {
   cd(a, io) {
+    if (a[0] === '--') a = a.slice(1);
     const x = a[0] === '-' ? this.vars.OLDPWD || '.' : a[0] ?? '~';
     const { abs, no, erro } = this.achar(x === '~' ? this.casa : x);
     if (a.length > 1) { this.reclamar(io.fds, 'cd: too many arguments'); return 1; }
@@ -678,7 +689,7 @@ export const INTERNOS = {
       if (!/^[-+]\w+$/.test(x)) { this.args = a.slice(i); return; }
       for (const c of x.slice(1)) {
         const on = x[0] === '-';
-        if (c === 'o') { const n = a[++i]; if (!['pipefail', 'errexit', 'nounset', 'xtrace'].includes(n)) throw new SemOpcao(`-o ${n}`); this.opc[{ errexit: 'e', nounset: 'u', xtrace: 'x' }[n] || n] = on; } else if ('euxf'.includes(c)) this.opc[c] = on; else throw new SemOpcao('-' + c);
+        if (c === 'o') { const n = a[++i]; if (!['pipefail', 'errexit', 'nounset', 'xtrace', 'allexport'].includes(n)) throw new SemOpcao(`-o ${n}`); this.opc[{ errexit: 'e', nounset: 'u', xtrace: 'x', allexport: 'a' }[n] || n] = on; } else if ('aeuxf'.includes(c)) this.opc[c] = on; else throw new SemOpcao('-' + c);
       }
     }
   },
@@ -692,6 +703,11 @@ export const INTERNOS = {
     if (!this.locais) { this.reclamar(io.fds, 'local: can only be used in a function'); return 1; }
     for (const x of a.filter(x => x[0] !== '-')) { const i = x.indexOf('='), n = i < 0 ? x : x.slice(0, i); if (!this.locais.has(n)) this.locais.set(n, this.vars[n]); this.vars[n] = i < 0 ? '' : x.slice(i + 1); }
   },
+  mapfile(a, io) { // também se chama readarray: cada linha da entrada vira um item da lista
+    const { o, r } = opcoes(a, 'td:n:s:'); if (o.d) throw new SemOpcao('-d'); if (!io.fds[0]) io.entrada(); let L = []; for (let x; (x = io.fds[0].linha());) L.push(x.l + (o.t || !x.inteira ? '' : '\n'));
+    if (o.s) L = L.slice(Number(o.s)); if (Number(o.n)) L = L.slice(0, Number(o.n)); this.gravar(r[0] || 'MAPFILE', L);
+  },
+  readarray(a, io) { return INTERNOS.mapfile.call(this, a, io); },
   read(a, io) {
     const { o, r } = opcoes(a, 'rp:a:d:sn:t:');
     if (!io.fds[0]) { io.entrada(); }

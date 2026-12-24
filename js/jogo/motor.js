@@ -113,7 +113,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       h('div', { class: 'monitor estacao-monitor' },
         h('div', { class: 'monitor-barra', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'), h('b', {}, def.turno ? L(`turno da noite: chamado ${dois(def.numero)}`, `night shift: call ${dois(def.numero)}`) : `raven@centro: console-${dois(m.numero)}`)),
         h('div', { class: 'tela estacao-tela' },
-          h('div', { class: 'tmux' }, h('div', { class: 'pane pane-trab' }, ...esquerda), h('div', { class: 'pane pane-estado' }, direita)),
+          h('div', { class: `tmux${def.turno ? ' largo' : ''}${def.turno && !(e.painel || []).some(x => ['git', 'esteira', 'containers', 'cluster'].includes(x)) ? ' folgado' : ''}` }, h('div', { class: 'pane pane-trab' }, ...esquerda), h('div', { class: 'pane pane-estado' }, direita)),
           h('div', { class: 'tmux-status', 'aria-hidden': 'true' },
             h('span', { class: 'tmux-sessao' }, `[${maquina(def, m)}]`), h('span', {}, '0:bash*'), h('span', {}, L('1:estado', '1:state')),
             h('span', { class: 'espaco' }), status || h('span', {}, 'raven-os'))),

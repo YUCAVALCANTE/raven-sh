@@ -40,4 +40,17 @@ teste('os 14 chamados resolvidos cabem com folga no limite de 200 kB da conta', 
   abrir(antigo(curso)); for (let i = 1; i < 15; i++) { const id = `t${String(i).padStart(2, '0')}`; for (let k = 0; k < 12; k++) E.registrarErro(id, 'x'.repeat(400)); E.concluirMissao(id); }
   assert.ok(JSON.stringify(E.progresso()).length < 100000);
 });
+teste('gravar na conta junta o que outro aparelho pôs lá, sem mexer neste', () => {
+  abrir({ ...antigo({ m01: feita(), m02: feita({ concluida: false, passo: 3 }) }), avancado: { missoes: { t01: feita({ erros: ['a'] }) }, licoes: {} } });
+  const antes = structuredClone(E.estado()), linha = { ...antigo({ m01: feita({ passo: 4, concluida: false }), m02: feita({ concluida: false, passo: 1 }), m03: feita() }), avancado: { missoes: { t01: feita({ erros: ['a'] }), t02: feita() }, licoes: { t02: true } } }, vai = E.progressoCom(linha);
+  assert.deepEqual(E.estado(), antes); assert.deepEqual(Object.keys(vai.missoes).sort(), ['m01', 'm02', 'm03']); assert.equal(vai.missoes.m01.passo, 0); assert.equal(vai.missoes.m02.passo, 3); assert.deepEqual(Object.keys(vai.avancado.missoes).sort(), ['t01', 't02']); assert.deepEqual(vai.avancado.missoes.t01.erros, ['a']); assert.equal(vai.avancado.licoes.t02, true);
+  assert.deepEqual(E.progressoCom(null), E.progresso()); const { avancado, ...velha } = linha; void avancado; assert.ok(E.progressoCom(velha).avancado.missoes.t01.concluida);
+});
+teste('sair e entrar de novo devolve o turno, mesmo que uma versão antiga do jogo o tenha tirado da conta', () => {
+  abrir({ ...antigo(curso), avancado: { missoes: { t03: feita() }, licoes: { t03: true } } }); E.guardarTurno('ana'); E.limparProgresso(); assert.deepEqual(E.estado().avancado.missoes, {});
+  E.voltarTurno('bia'); assert.deepEqual(E.estado().avancado.missoes, {}); E.juntarProgresso(antigo(curso)); E.voltarTurno('ana'); assert.ok(E.estado().avancado.missoes.t03.concluida); assert.equal(caixa.has('raven-sh:turno:ana'), false);
+});
+teste('concluir e juntar com a conta não volta ao meio do chamado', () => {
+  abrir({ ...antigo({}), avancado: { missoes: { t03: feita() }, licoes: {} } }); E.juntarProgresso({ ...antigo({}), avancado: { missoes: { t03: feita({ concluida: false, passo: 4 }) } } }); assert.equal(E.estado().avancado.missoes.t03.passo, 0);
+});
 console.log(`estado ok: ${n} testes`);

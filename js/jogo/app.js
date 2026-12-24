@@ -14,7 +14,7 @@ import { telaCertificado, cursoCompleto } from './certificado.js';
 import { personagem, reagir, prepararPersonagem, olhosSeguemPonteiro } from './mascote.js';
 import { desenharCabo, digitar } from './cena.js';
 import { som } from './som.js';
-import { eChamado, aberto, carregarChamado, proximoChamado, entradaTurno, telaTurno } from './turno.js';
+import { eChamado, aberto, carregarChamado, proximoChamado, entradaTurno, telaTurno, resolvidos } from './turno.js';
 import { botaoSom, voltarCF, cabecaFoco, fundoSala, atualizarBarra } from './foco.js';
 import { xpTotal, nivelJornada, sequencia, mundoDe, mundoFeito, desbloqueada, proximaMissao, temProgresso } from './jornada.js';
 
@@ -92,7 +92,7 @@ function abrirAjustes() {
   let confirmar = false;
   const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: () => {
     if (!confirmar) { confirmar = true; apagar.textContent = L('Tem certeza? Clique de novo para apagar.', 'Are you sure? Click again to delete.'); return; }
-    E.limparProgresso(); anunciar(L('Progresso apagado.', 'Progress deleted.')); fechar(); rota();
+    E.limparProgresso(); E.esquecerTurno(); anunciar(L('Progresso apagado.', 'Progress deleted.')); fechar(); rota();
   } }, L('Apagar meu progresso neste aparelho', 'Delete my progress on this device'));
   const fechar = () => { dlg.close(); dlg.remove(); document.querySelectorAll('.som-botao').forEach(x => x.dispatchEvent(new Event('repintar'))); voltar?.focus?.(); };
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
@@ -189,6 +189,7 @@ function telaInicio() {
           h('span', { class: 'proxima-seta', 'aria-hidden': 'true' }, '›')) : null,
         h('div', { class: 'acoes' },
           prox ? null : h('a', { class: 'btn primario grande', href: '#/certificado' }, L('Ver o certificado', 'See the certificate')),
+          !prox && resolvidos(C) < C.turno.length ? h('a', { class: 'btn primario', href: '#/turno' }, L('Turno da noite', 'Night shift')) : null,
           h('a', { class: prox ? 'btn primario' : 'btn alt', href: '#/mapa' }, L('Abrir os consoles', 'Open the consoles')),
           h('a', { class: 'btn alt', href: '#/revisao' }, L('Revisar', 'Review'))));
 

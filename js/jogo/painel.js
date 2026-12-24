@@ -137,7 +137,7 @@ function doTurno(snap, tem, quais) {
   }
   if (tem('cluster') && snap.cluster) {
     const K = snap.cluster; add('Cluster', !K.deploys.length && !K.pods.length ? nada(L('Nada aplicado no cluster ainda.', 'Nothing applied to the cluster yet.')) : [K.deploys.map(d => h('p', { class: 'git-estado' }, h('b', {}, d.nome), ` · ${d.prontos}/${d.quer} · ${d.imagem}`)),
-      h('ul', { class: 'luzes' }, K.pods.map(p => luz(p.pronto ? 'ok' : /Err|Crash|BackOff/.test(p.estado) ? 'falha' : 'espera', `${p.nome} · ${p.estado}`, p.reinicios ? L(` · ${p.reinicios} reinício(s)`, ` · ${p.reinicios} restart(s)`) : ''))),
+      h('ul', { class: 'luzes' }, K.pods.map(p => luz(p.pronto ? 'ok' : /Err|Crash|BackOff/.test(p.estado) ? 'falha' : 'espera', `${p.nome} · ${p.estado}`, p.reinicios ? L(` · ${p.reinicios} ${p.reinicios === 1 ? 'reinício' : 'reinícios'}`, ` · ${p.reinicios} ${p.reinicios === 1 ? 'restart' : 'restarts'}`) : ''))),
       K.servicos.map(s => nada(`service ${s.nome}:${s.porta} → ${s.pontas} pod${s.pontas === 1 ? '' : 's'}`))]);
   }
   if (tem('esteira') && snap.esteira) {

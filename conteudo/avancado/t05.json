@@ -305,10 +305,10 @@
     },
     {
      "texto": {
-      "pt": "Funciona chamado da raiz `/`, com o caminho inteiro do arquivo",
-      "en": "Works when called from `/`, with the file’s full path"
+      "pt": "Funciona chamado de outra pasta, com o caminho do arquivo inteiro ou escrito a partir dali",
+      "en": "Works when called from another folder, with the file’s path in full or written from there"
      },
-     "prova": "cd /; bash ~/copias/guardar.sh ~/copias/dados.db && test -s ~/copias/guardados/2026-03-10-dados.db"
+     "prova": "cd /; bash ~/copias/guardar.sh ~/copias/dados.db && test -s ~/copias/guardados/2026-03-10-dados.db && rm ~/copias/guardados/* && cd ~ && bash copias/guardar.sh copias/dados.db && test -s ~/copias/guardados/2026-03-10-dados.db"
     },
     {
      "texto": {
@@ -324,12 +324,12 @@
      "en": "Keep the destination in a variable: `destino=\"guardados/$(date +%F)-$(basename \"$1\")\"`. `basename` strips the folders from the path."
     },
     {
-     "pt": "Para achar `guardados` de qualquer lugar, use a pasta do próprio script: `\"$(dirname \"$0\")/guardados\"`, ou um `cd \"$(dirname \"$0\")\"` no começo.",
-     "en": "To find `guardados` from anywhere, use the script’s own folder: `\"$(dirname \"$0\")/guardados\"`, or a `cd \"$(dirname \"$0\")\"` at the start."
+     "pt": "Para achar `guardados` de qualquer lugar, use a pasta do próprio script: `\"$(dirname \"$0\")/guardados\"`. O `$1` fica como veio.",
+     "en": "To find `guardados` from anywhere, use the script’s own folder: `\"$(dirname \"$0\")/guardados\"`. Leave `$1` as it came."
     }
    ],
    "solucao": [
-    "cat > guardar.sh <<'FIM'\n#!/bin/bash\nset -eu\ncd \"$(dirname \"$0\")\"\nif [ $# -ne 1 ]; then\n  echo \"uso: $0 ARQUIVO\" >&2\n  exit 2\nfi\nif [ ! -f \"$1\" ]; then\n  echo \"erro: $1 nao existe ou nao e um arquivo\" >&2\n  exit 1\nfi\ndestino=\"guardados/$(date +%F)-$(basename \"$1\")\"\ncp \"$1\" \"$destino\"\ncmp -s \"$1\" \"$destino\"\necho \"copia pronta: $destino\"\nFIM",
+    "cat > guardar.sh <<'FIM'\n#!/bin/bash\nset -eu\nif [ $# -ne 1 ]; then\n  echo \"uso: $0 ARQUIVO\" >&2\n  exit 2\nfi\nif [ ! -f \"$1\" ]; then\n  echo \"erro: $1 nao existe ou nao e um arquivo\" >&2\n  exit 1\nfi\npasta=\"$(dirname \"$0\")\"\ndestino=\"$pasta/guardados/$(date +%F)-$(basename \"$1\")\"\ncp \"$1\" \"$destino\"\ncmp -s \"$1\" \"$destino\"\necho \"copia pronta: $destino\"\nFIM",
     "bash guardar.sh dados.db",
     "ls -l guardados"
    ],
@@ -343,7 +343,15 @@
     },
     {
      "linha": "cat >|bash|nano|editar",
-     "prova": "cd ~/copias; bash guardar.sh dados.db >/dev/null 2>&1; cd /; ! bash ~/copias/guardar.sh ~/copias/dados.db >/dev/null 2>&1",
+     "prova": "cd ~/copias; bash guardar.sh dados.db >/dev/null 2>&1 && cd / && bash ~/copias/guardar.sh ~/copias/dados.db >/dev/null 2>&1 && cd ~ && ! bash copias/guardar.sh copias/dados.db >/dev/null 2>&1",
+     "diga": {
+      "pt": "Com o caminho inteiro funciona; com `copias/dados.db`, chamado da sua pasta pessoal, não. O `cd` no script muda o lugar de onde o `$1` é lido. Deixe o `cd` de fora e monte o caminho de `guardados` com `$(dirname \"$0\")`.",
+      "en": "With the full path it works; with `copias/dados.db`, called from your home folder, it does not. The `cd` in the script changes the place `$1` is read from. Leave the `cd` out and build the path to `guardados` with `$(dirname \"$0\")`."
+     }
+    },
+    {
+     "linha": "cat >|bash|nano|editar",
+     "prova": "cd ~/copias; bash guardar.sh dados.db >/dev/null 2>&1 && cd / && ! bash ~/copias/guardar.sh ~/copias/dados.db >/dev/null 2>&1",
      "diga": {
       "pt": "Daqui funciona, mas chamado de outra pasta ele procura `guardados` no lugar errado. Parta de `$(dirname \"$0\")`, a pasta onde o script mora.",
       "en": "It works from here, but called from another folder it looks for `guardados` in the wrong place. Start from `$(dirname \"$0\")`, the folder where the script lives."
@@ -780,8 +788,8 @@
   }
  ],
  "limites": {
-  "pt": "`set -e` tem exceções: dentro de um `if`, ou à esquerda de `&&` e `||`, a falha não encerra o script. Ele ajuda, e a conferência explícita do que importa continua necessária.\n\nCópia no mesmo disco não protege contra o disco morrer. A regra que as empresas usam é ter três cópias, em dois tipos de lugar, com uma longe dali. E cópia só vale depois de um teste de restauração.\n\nQuando o script passa de umas cem linhas, com muitas listas e contas, costuma compensar mudar para uma linguagem como Python.",
-  "en": "`set -e` has exceptions: inside an `if`, or on the left of `&&` and `||`, a failure does not end the script. It helps, and explicitly checking what matters is still necessary.\n\nA copy on the same disk does not protect you from the disk dying. The rule companies use is three copies, in two kinds of place, one of them far away. And a copy only counts after a restore test.\n\nWhen a script grows past a hundred lines or so, with many lists and sums, it usually pays to move to a language like Python."
+  "pt": "`set -e` tem exceções: dentro de um `if`, ou à esquerda de `&&` e `||`, a falha não encerra o script. Ele ajuda, e a conferência explícita do que importa continua necessária.\n\nNa tabela do cron, `%` tem outro sentido: ele corta a linha ali. Por isso o `$(date +%F)` mora no script. Se um dia precisar dele direto na tabela, escreva `\\%`.\n\nCópia no mesmo disco não protege contra o disco morrer. A regra que as empresas usam é ter três cópias, em dois tipos de lugar, com uma longe dali. E cópia só vale depois de um teste de restauração.\n\nQuando o script passa de umas cem linhas, com muitas listas e contas, costuma compensar mudar para uma linguagem como Python.",
+  "en": "`set -e` has exceptions: inside an `if`, or on the left of `&&` and `||`, a failure does not end the script. It helps, and explicitly checking what matters is still necessary.\n\nIn the cron table `%` means something else: it cuts the line there. That is why `$(date +%F)` lives in the script. If you ever need it straight in the table, write `\\%`.\n\nA copy on the same disk does not protect you from the disk dying. The rule companies use is three copies, in two kinds of place, one of them far away. And a copy only counts after a restore test.\n\nWhen a script grows past a hundred lines or so, with many lists and sums, it usually pays to move to a language like Python."
  },
  "trabalho": {
   "pt": "Cópias, relatórios da madrugada, limpezas e publicações ainda são, em muito lugar, scripts de shell chamados pelo cron ou por uma esteira. Em revisão de código, as perguntas são as deste chamado: e se o argumento vier vazio? E se faltar o arquivo? Quem fica sabendo quando falha?",

@@ -2,7 +2,7 @@
 // completa nomes com Tab, abre o editor quando a pessoa digita nano, e explica cada erro do terminal.
 // Nada do que se digita sai do navegador.
 import { L, getLang } from './i18n.js';
-import { h, limpar, anunciar } from './ui.js';
+import { h, limpar, anunciar, rico } from './ui.js';
 import { normalizar } from './shell.js';
 import { explicarErro } from './logica.js';
 import { som } from './som.js';
@@ -26,7 +26,7 @@ export const prompt = sh => sh.pergunta && sh.copia ? '…' : sh.caixa ? (sh.usu
 export function criarTerminal(sh, { aoRodar = () => {}, avisar = null, titulo = 'tty1', id = 'term' } = {}) {
   const saida = h('div', { class: 'term-saida', role: 'log', 'aria-live': 'polite', 'aria-label': L('Saída do terminal', 'Terminal output'), tabindex: '0' });
   const rotulo = h('label', { for: `${id}-entrada` }, prompt(sh));
-  const entrada = h('input', { id: `${id}-entrada`, type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'send',
+  const entrada = h('input', { id: `${id}-entrada`, type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'send', placeholder: L('digite um comando', 'type a command'),
     'aria-describedby': `${id}-dica` });
   const form = h('form', { class: 'term-form', onsubmit: e => { e.preventDefault(); executar(entrada.value); } },
     rotulo, entrada, h('button', { class: 'term-enviar', type: 'submit', 'aria-label': L('Executar comando', 'Run command') }, '⏎'));
@@ -47,7 +47,7 @@ export function criarTerminal(sh, { aoRodar = () => {}, avisar = null, titulo = 
     saida, form, teclas, dica);
 
   function linha(classe, texto) {
-    const p = h('p', { class: `term-linha ${classe}` }, texto);
+    const p = h('p', { class: `term-linha ${classe}` }, classe === 'explica' ? rico(texto) : texto); // a explicação traz comando entre crases
     saida.append(p);
     return p;
   }

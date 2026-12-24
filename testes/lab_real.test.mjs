@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { Lab } from '../js/jogo/lab/lab.js';
+import { Lab } from '../js/jogo/lab/tudo.js';
 
 const LOG = Array.from({ length: 60 }, (_, i) => `10.0.0.${i * 7 % 5} [10/Mar/2026:02:${String(i).padStart(2, '0')}:00] "GET ${['/pedidos', '/login', '/', '/pedidos/7', '/estoque'][i * 3 % 5]} HTTP/1.1" ${[200, 200, 500, 404, 200, 502, 200][i % 7]} ${i * 37 % 900}`).join('\n') + '\n';
 const ARQUIVOS = {
@@ -322,6 +322,23 @@ for ((i=0; i<3; i++)); do echo $i; done
 diff <(sort v1.txt) <(sort v2.txt)
 time_=3; ((time_++)); echo $time_; ((time_ > 9)); echo $?
 let_=1; echo $((let_ += 4)) $let_
+sha256sum v1.txt > s.txt; sha256sum -c s.txt; echo x >> v1.txt; sha256sum -c s.txt; echo $?
+printf 'patch\\nbruno\\n' > f.txt; grep -f f.txt nomes.txt | sort | uniq -c
+basename -s .txt v1.txt v2.txt; basename -- p/a.txt; basename p/a.txt .txt; dirname -- p/sub/c.txt
+expr 3 + 4 \\* 2; expr 1 = 2; echo $?; expr length abc; expr abc : 'a\\(.\\)c'
+expr \\( 2 + 3 \\) \\* 4 - 1; expr 7 / 0; echo $?; expr a + 1; echo $?; expr substr abcdef 2 3; expr index abc c; expr 3; expr 1 +; expr 5 5; expr 0; echo $?
+let x=3+4; echo $x; let "x -= 7"; echo $?
+declare -i n=5; n=n+2; echo $n; declare -r fixo=1; fixo=2; echo $?
+mapfile -t L < nomes.txt; echo \${#L[@]} "\${L[2]}"; echo "\${L[@]:1:2}"
+x=$(< v1.txt); echo "$x" | head -n 2
+set -a; Q=oi; set +a; bash -c 'echo $Q'
+[ a \\< b ] && echo menor; [ b \\< a ] || echo maior
+f() { local OPTIND o; while getopts "ab:" o; do case $o in a) echo A;; b) echo "B=$OPTARG";; *) echo ruim;; esac; done; shift $((OPTIND - 1)); echo "resto: $*"; }; f -a -b 3 x y
+readlink -f p/../v1.txt | sed 's|.*/||'; realpath p/sub/../a.txt | sed 's|.*/p/|p/|'
+mkdir -- vaziap && rmdir -- vaziap && ls -d vaziap; echo $?
+date -d '2026-03-10 05:00' -I; date -u -d '2026-03-10T05:00:00-03:00' '+%F %T %Z'
+du -b v1.txt; du -sb v1.txt v2.txt | awk '{ s += $1 } END { print s }'
+cd -- p && ls a.txt
 `.trim().split('\n').map(l => l === "cat <<FIM | tr a-z A-Z" ? 'x=oi\ncat <<FIM | tr a-z A-Z\nvalor $x $(echo y)\n  recuo\nFIM' : l === "cat <<'FIM'" ? "cat <<'FIM'\n$x fica\nFIM" : l);
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'raven-lab-'));

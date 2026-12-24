@@ -12,7 +12,7 @@ export const FAROL = 'git@github.com:centro/farol.git';
 export const gravar = (arq, linhas) => `cat > ${arq} <<'FIM'\n${linhas.join('\n')}\nFIM`;
 export const como = nome => `git -c user.name=${nome} -c user.email=${nome.toLowerCase()}@centro.local`;
 // a esteira mais simples do curso: um job que roda testes.sh em cada push na main e em cada pull request
-export const ESTEIRA = ['name: esteira', 'on:', '  push:', '    branches: [main]', '  pull_request:', 'jobs:', '  testes:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v4', '      - name: Testes', '        run: bash testes.sh'];
+export const ESTEIRA = ['name: esteira', 'on:', '  push:', '    branches: [main]', '  pull_request:', 'jobs:', '  testes:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v7', '      - name: Testes', '        run: bash testes.sh'];
 // uma imagem do cluster: um servidor pequeno que se recusa a subir quando falta alguma das variáveis pedidas
 export const servidor = (nome, versao, vars = [], porta = 8080, sai = 'ok') => ({ arquivos: { Dockerfile: ['FROM busybox:1.36', 'WORKDIR /app', 'COPY . .', 'RUN chmod +x iniciar.sh', `ENV VERSAO=${versao}`, 'USER 1000', 'CMD ["./iniciar.sh"]'],
   'iniciar.sh': ['#!/bin/sh', `echo "${nome} $VERSAO: lendo a configuracao"`, ...vars.map(v => `[ -n "$${v}" ] || { echo "erro: a variavel ${v} nao foi definida" >&2; exit 1; }`), `echo "${nome} no ar na porta ${porta}"`, `exec httpd -f -p ${porta} -h /app/www`], 'www/index.html': `${nome} ${versao}`, 'www/saude': sai } });

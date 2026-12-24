@@ -125,7 +125,8 @@ function systemctl(a, io) {
 const podeDiario = sh => sh.usuario === 'root' || sh.gruposDe(sh.usuario).some(g => g === 'adm' || g === 'systemd-journal');
 function tempoDiario(t, agora) { const m = /^(\d\d):(\d\d)(?::(\d\d))?$/.exec(t); if (m) { const d = new Date(agora); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), m[1], m[2], m[3] || 0); } if (t === 'today') { const d = new Date(agora); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); } if (t === 'yesterday') { const d = new Date(agora); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - 1); } return lerData(t.replace(/(\d+)\s*(m|h|d|s)\b(?!in|on)/g, (_, n, u) => `${n} ${{ m: 'min', h: 'hour', d: 'day', s: 'sec' }[u]}`), agora); }
 function journalctl(a, io) {
-  const { o } = opcoes(a, 'u:n:feb:rxp:o:g:kqS:U:t:', { unit: 'u', lines: 'n', follow: 'f', since: 'S', until: 'U', priority: 'p', output: 'o', grep: 'g', reverse: 'r', 'no-pager': 'q', identifier: 't', 'disk-usage': 'D', 'vacuum-size': 'V' });
+  for (let i = 0; i < a.length; i++) if (/^(-b|--boot)$/.test(a[i]) && /^-?\d+$/.test(a[i + 1] || '')) { if (Number(a[i + 1])) throw new SemOpcao(`${a[i]} ${a[i + 1]}`); a = [...a.slice(0, i + 1), ...a.slice(i + 2)]; } // o número depois de -b é opcional: o laboratório guarda só a partida atual
+  const { o } = opcoes(a, 'u:n:febrxp:o:g:kqS:U:t:', { boot: 'b', unit: 'u', lines: 'n', follow: 'f', since: 'S', until: 'U', priority: 'p', output: 'o', grep: 'g', reverse: 'r', 'no-pager': 'q', identifier: 't', 'disk-usage': 'D', 'vacuum-size': 'V' });
   if (!podeDiario(this)) { io.erro("Hint: You are currently not seeing messages from other users and the system.\n      Users in groups 'adm', 'systemd-journal' can see all messages.\n      Pass -q to turn off this notice."); io.erro('No journal files were opened due to insufficient permissions.'); return 1; }
   let L = (this.sis.diario || []).slice(); const us = (o['*'] || []).filter(x => x[0] === 'u').map(x => arqUnidade(x[1]));
   if (us.length) L = L.filter(l => us.includes(l.unidade)); if (o.t) L = L.filter(l => l.ident === o.t);
@@ -239,7 +240,7 @@ export function lerCrontab(t) { // { tarefas, vars } ou { erro, linha }
     const m = /^(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(.+)$/.exec(at ? `${x} ${at[2]}` : l); const cs = (at ? `${x} ${at[2]}` : l).split(/\s+/);
     const campos = []; for (let i = 0; i < 5; i++) { const [a, b, n] = LIM[i], S = new Set(); let ok = cs[i] != null; for (const p of (cs[i] || '').split(',')) { const q = /^(\*|\w+)(?:-(\w+))?(?:\/(\d+))?$/.exec(p); if (!q) { ok = false; break; } const num = z => i === 3 && MESN.includes(z.toLowerCase()) ? MESN.indexOf(z.toLowerCase()) + 1 : i === 4 && DIAN.includes(z.toLowerCase()) ? DIAN.indexOf(z.toLowerCase()) : /^\d+$/.test(z) ? Number(z) : NaN; let d = q[1] === '*' ? a : num(q[1]), f = q[1] === '*' ? (i === 4 ? 6 : b) : q[2] ? num(q[2]) : q[3] ? NaN : d; if (!(d >= a && f <= b && d <= f)) { ok = false; break; } for (let y = d; y <= f; y += Number(q[3] || 1)) S.add(i === 4 ? y % 7 : y); } if (!ok) return { erro: `bad ${n}`, linha: k + 1 }; campos.push({ S, estrela: cs[i][0] === '*' }); }
     if (!m) return { erro: 'bad command', linha: k + 1 };
-    tarefas.push({ campos, cmd: m[6], vars: { ...vars } });
+    tarefas.push({ campos, cmd: m[6].replace(/^((?:\\.|[^\\%])*)%.*$/, '$1').replace(/\\%/g, '%'), vars: { ...vars } });
   }
   return { tarefas, vars };
 }

@@ -348,7 +348,7 @@ function mostrarCommit(io, r, h, o, filtro) {
     io.sai(`commit ${h}${rot}`, 'git'); if (c.pais.length > 1) io.sai(`Merge: ${c.pais.map(c7).join(' ')}`); io.sai(`Author: ${quem(c)}`); io.sai(`Date:   ${dataG(c.data)}`); io.sai(''); linhasDe(c.corpo).forEach(l => io.sai('    ' + l.replace(/\t/g, (_, i) => ' '.repeat(8 - i % 8))));
   }
   if (o.cc && c.pais.length === 2) { const [x, y] = c.pais.map(q => r.commits[q].arvore), L = Object.keys(c.arvore).filter(p => x[p] && y[p] && !igual(x[p], c.arvore[p]) && !igual(y[p], c.arvore[p])); io.sai(''); for (const p of L.sort(porByte)) mostrarCC(io, p, x[p].c, y[p].c, c.arvore[p].c, c7(hashBlob(c.arvore[p].c))); }
-  if ((o.p || o.S || o.N) && c.pais.length < 2) { const L = mudou(arvDe(r, c.pais[0]), c.arvore).filter(d => filtro(d.p)); if (L.length) { if (!o.O || o.S) o.O || io.sai(''); if (o.S) mostrarStat(io, L); else if (o.N) L.forEach(d => io.sai(o.N === 's' ? `${d.t}\t${d.p}` : d.p)); else mostrarDiff(io, L); } }
+  if ((o.p || o.S || o.N) && c.pais.length < 2) { const L = mudou(arvDe(r, c.pais[0]), c.arvore).filter(d => filtro(d.p) && (!o.T || passaTipo(o.T, d.t))); if (L.length) { if (!o.O || o.S) o.O || io.sai(''); if (o.S) mostrarStat(io, L); else if (o.N) L.forEach(d => io.sai(o.N === 's' ? `${d.t}\t${d.p}` : d.p)); else mostrarDiff(io, L); } }
 }
 function topologica(r, hs) { // como o --graph: um ramo inteiro de cada vez
   const em = new Set(hs), grau = {}; for (const h of hs) for (const p of r.commits[h].pais) if (em.has(p)) grau[p] = (grau[p] || 0) + 1;
@@ -375,6 +375,7 @@ function grafoLog(io, r, hs, o) { // o desenho do git log --graph
 }
 
 const h1_ = headDe;
+const passaTipo = (f, t) => f.toUpperCase() === f ? f.includes(t) : !f.toUpperCase().includes(t);
 const G = {
   status(a, io, raiz, r) {
     const { o } = opcoes(a, 'sbu', { short: 's', porcelain: 's', branch: 'b', ignored: 'I' }.s ? { short: 's', porcelain: 's', branch: 'b' } : {});
@@ -415,7 +416,7 @@ const G = {
   },
   log(a, io, raiz, r) {
     const k = a.indexOf('--'), curto = (k < 0 ? a : a.slice(0, k)).flatMap(x => /^-\d+$/.test(x) ? ['-n', x.slice(1)] : [x]).concat(k < 0 ? [] : a.slice(k));
-    const { o, r: resto } = opcoes(curto.map(x => x === '--' ? '\0--' : x), 'pn:S:G:', { oneline: 'O', graph: 'g', all: 'T', patch: 'p', stat: 'S_', decorate: 'D', reverse: 'V', author: 'A:', 'name-only': 'N1', 'name-status': 'N2', format: 'F:', pretty: 'F:', grep: 'R:', follow: 'w', 'no-merges': 'M' });
+    const { o, r: resto } = opcoes(curto.map(x => x === '--' ? '\0--' : x === '-g' ? '--walk-reflogs' : x), 'pn:S:G:', { oneline: 'O', graph: 'g', all: 'T', patch: 'p', stat: 'S_', decorate: 'D', reverse: 'V', author: 'A:', 'name-only': 'N1', 'name-status': 'N2', format: 'F:', pretty: 'F:', grep: 'R:', follow: 'w', 'no-merges': 'M', 'diff-filter': 'E:', 'walk-reflogs': 'W' }); if (o.W) { return G.reflog.call(this, [], io, raiz, r) || 0; }
     const val = n => curto.find(x => x.startsWith(`--${n}=`))?.slice(n.length + 3);
     const h0 = headDe(r); if (!h0) return io.erro(`fatal: your current branch '${r.HEAD}' does not have any commits yet`, 128);
     const s = separar(this, raiz, r, resto.map(x => x === '\0--' ? '--' : x), io); if (!s) return 128;
@@ -423,9 +424,9 @@ const G = {
     if (s.cam.length) hs = hs.filter(h => mudou(arvDe(r, r.commits[h].pais[0]), r.commits[h].arvore).some(d => s.filtro(d.p)) && r.commits[h].pais.length < 2);
     if (o.S) hs = hs.filter(h => r.commits[h].pais.length < 2 && mudou(arvDe(r, r.commits[h].pais[0]), r.commits[h].arvore).some(d => (d.a?.c.split(o.S).length || 1) !== (d.b?.c.split(o.S).length || 1)));
     if (o.G) { const re = regexPosix(o.G); hs = hs.filter(h => mudou(arvDe(r, r.commits[h].pais[0]), r.commits[h].arvore).some(d => diferenca(linhasDe(d.a?.c ?? ''), linhasDe(d.b?.c ?? '')).some(l => l[0] !== ' ' && re.test(l[1])))); }
-    if (val('author')) hs = hs.filter(h => quem(r.commits[h]).includes(val('author'))); if (val('grep')) hs = hs.filter(h => regexPosix(val('grep')).test(r.commits[h].corpo)); if (o.M) hs = hs.filter(h => r.commits[h].pais.length < 2);
+    const filtra = val('diff-filter'); if (filtra) hs = hs.filter(h => (/[A-Z]/.test(filtra) || o.p || o.S_ || o.N1 || o.N2) && r.commits[h].pais.length < 2 && mudou(arvDe(r, r.commits[h].pais[0]), r.commits[h].arvore).some(d => s.filtro(d.p) && passaTipo(filtra, d.t))); if (val('author')) hs = hs.filter(h => quem(r.commits[h]).includes(val('author'))); if (val('grep')) hs = hs.filter(h => regexPosix(val('grep')).test(r.commits[h].corpo)); if (o.M) hs = hs.filter(h => r.commits[h].pais.length < 2);
     if (o.n) hs = hs.slice(0, Number(o.n)); if (o.V) hs.reverse();
-    const f = val('format') ?? val('pretty'), op = { O: o.O || f === 'oneline', D: o.D, p: o.p, S: o.S_, N: o.N2 ? 's' : o.N1 ? 'n' : null, f: f && !/^(oneline|medium|short|full)$/.test(f) ? f.replace(/^t?format:/, '') : null };
+    const f = val('format') ?? val('pretty'), op = { O: o.O || f === 'oneline', D: o.D, p: o.p, S: o.S_, N: o.N2 ? 's' : o.N1 ? 'n' : null, T: filtra, f: f && !/^(oneline|medium|short|full)$/.test(f) ? f.replace(/^t?format:/, '') : null };
     if (o.g) { grafoLog(io, r, hs, op); return 0; }
     hs.forEach((h, i) => { if (i && !op.O && !op.f) io.sai(''); mostrarCommit(io, r, h, op, s.filtro); });
   },
@@ -480,7 +481,7 @@ const G = {
     const lado = a.find(x => x === '--ours' || x === '--theirs'), n = q => `${q} path${q === 1 ? '' : 's'}`;
     if (lado) { const fs = a.filter(x => x !== lado && x !== '--'), c = G.restore.call(this, [lado, ...fs], io, raiz, r); if (!c) io.erro(`Updated ${n(fs.length)} from the index`); return c; }
     if (a[0] === '-b') return G.switch.call(this, ['-c', ...a.slice(1)], io, raiz, r);
-    const k = a.indexOf('--'); if (k >= 0 || (a[0] && !(a[0] in r.branches) && !resolver(r, a[0]) && a[0] !== '-' && rel(this, raiz, a[0]) in r.index)) { const fs = k >= 0 ? a.slice(k + 1) : a, rv = k > 0 ? a[0] : null; const t0 = trabalho(this, raiz).arv, fnt = rv ? arvDe(r, resolver(r, rv)) : r.index, qt = Object.keys(fnt).filter(p => fs.some(f => casa(rel(this, raiz, f))(p)) && !igual(t0[p] && { c: t0[p].c, x: t0[p].x }, fnt[p])).length; const c = G.restore.call(this, rv ? ['--source=' + rv, '--staged', '--worktree', ...fs] : fs, io, raiz, r); if (!c && !(k >= 0)) io.erro(`Updated ${n(qt)} from ${rv ? c7(hashArvore(arvDe(r, resolver(r, rv)))) : 'the index'}`); return c; }
+    const k = a.indexOf('--'); if (k >= 0 || (a[0] && !(a[0] in r.branches) && !resolver(r, a[0]) && a[0] !== '-' && Object.keys(r.index).some(casa(rel(this, raiz, a[0]))))) { const fs = k >= 0 ? a.slice(k + 1) : a, rv = k > 0 ? a[0] : null; const t0 = trabalho(this, raiz).arv, fnt = rv ? arvDe(r, resolver(r, rv)) : r.index, qt = Object.keys(fnt).filter(p => fs.some(f => casa(rel(this, raiz, f))(p)) && !igual(t0[p] && { c: t0[p].c, x: t0[p].x }, fnt[p])).length; const c = G.restore.call(this, rv ? ['--source=' + rv, '--staged', '--worktree', ...fs] : fs, io, raiz, r); if (!c && !(k >= 0)) io.erro(`Updated ${n(qt)} from ${rv ? c7(hashArvore(arvDe(r, resolver(r, rv)))) : 'the index'}`); return c; }
     if (a.length > 1 && resolver(r, a[0])) { const t0 = trabalho(this, raiz).arv, h = resolver(r, a[0]), fnt = arvDe(r, h), qt = Object.keys(fnt).filter(p => a.slice(1).some(f => casa(rel(this, raiz, f))(p)) && t0[p]?.c !== fnt[p].c).length, c = G.restore.call(this, ['--source=' + a[0], '--staged', '--worktree', ...a.slice(1)], io, raiz, r); if (!c) io.erro(`Updated ${n(qt)} from ${c7(hashArvore(fnt))}`); return c; }
     if (a[0] in r.branches || a[0] === '-' || Object.keys(r.rem).some(q => q.slice(q.indexOf('/') + 1) === a[0])) return G.switch.call(this, a, io, raiz, r);
     const h = resolver(r, a[0] || ''); if (!h) return io.erro(`error: pathspec '${a[0]}' did not match any file(s) known to git`);
@@ -501,7 +502,8 @@ const G = {
     }
   },
   reset(a, io, raiz, r) {
-    const { o, r: x } = opcoes(a, 'q', { soft: 's', mixed: 'm', hard: 'h', keep: 'k' }), ultimo = x[0] && resolver(r, x[0]) && !this.existe(x[0]);
+    if (a.some(y => y === '-q' || y === '--quiet')) io = { ...io, sai() {} };
+    const { o, r: x } = opcoes(a, 'q', { quiet: 'q', soft: 's', mixed: 'm', hard: 'h', keep: 'k' }), ultimo = x[0] && resolver(r, x[0]) && !this.existe(x[0]);
     const h = resolver(r, ultimo ? x[0] : 'HEAD'), arqs = ultimo ? x.slice(1) : x.filter(y => y !== '--');
     if (arqs.length) { const arv = arvDe(r, h); for (const f of arqs) { const pre = rel(this, raiz, f), L = [...new Set([...Object.keys(arv), ...Object.keys(r.index)])].filter(casa(pre)); if (!L.length) return desconhecido(io, f); for (const p of L) if (arv[p]) r.index[p] = arv[p]; else delete r.index[p]; } const m = mudancas(this, raiz, r).naoPrep; if (m.length) { io.sai('Unstaged changes after reset:'); m.forEach(([k, p]) => io.sai(`${k === 'deleted' ? 'D' : 'M'}\t${p}`)); } return 0; }
     if (!h) { r.index = {}; return 0; } const alvo = arvDe(r, h); r.orig = headDe(r);
@@ -531,13 +533,13 @@ const G = {
     const sub = a[0] && a[0][0] !== '-' ? a[0] : 'push', resto = sub === a[0] ? a.slice(1) : a, k = Number(/\d+/.exec(resto.find(x => x[0] !== '-') || '0')?.[0] || 0), h0 = headDe(r);
     if (sub === 'list') { r.stash.forEach((s, i) => io.sai(`stash@{${i}}: ${s.msg}`)); return 0; }
     if (sub === 'push' || sub === 'save') {
-      const { o, r: x } = opcoes(resto, 'm:u', { message: 'm', 'include-untracked': 'u', 'keep-index': 'K' }); if (o.K || (sub === 'push' && x.length)) throw new SemOpcao(o.K ? '--keep-index' : 'stash push <file>'); if (!h0) return io.erro('You do not have the initial commit yet');
-      const m = mudancas(this, raiz, r); if (!m.prep.length && !m.naoPrep.length && !(o.u && m.novos.length)) { io.sai('No local changes to save'); return 0; }
-      const t = trabalho(this, raiz).arv, trab = Object.fromEntries(Object.keys(r.index).filter(p => t[p]).map(p => [p, { c: t[p].c, x: t[p].x }])), c = r.commits[h0], onde = r.HEAD[0] === '@' ? '(no branch)' : r.HEAD, novos = o.u ? Object.fromEntries(Object.entries(t).filter(([p, e]) => !e.ig && !(p in r.index)).map(([p, e]) => [p, { c: e.c, x: e.x }])) : null;
+      const { o, r: x } = opcoes(resto, 'm:u', { message: 'm', 'include-untracked': 'u', 'keep-index': 'K', staged: 'S', patch: 'P' }), so = sub === 'push' && x.length ? x.map(f => rel(this, raiz, f)) : null, dentro = p => !so || so.some(q => casa(q)(p)); if (o.K || o.S || o.P) throw new SemOpcao(o.K ? '--keep-index' : o.S ? '--staged' : '--patch'); if (!h0) return io.erro('You do not have the initial commit yet');
+      const m = mudancas(this, raiz, r), fora = so?.findIndex(q => ![...Object.keys(r.index), ...(o.u ? m.novos : [])].some(casa(q))); if (so && fora >= 0) return io.erro(`error: pathspec ':(,prefix:0)${x[fora]}' did not match any file(s) known to git\nDid you forget to 'git add'?`); if (![...m.prep, ...m.naoPrep].some(q => dentro(q[1])) && !(o.u && m.novos.some(dentro))) { io.sai('No local changes to save'); return 0; }
+      const t = trabalho(this, raiz).arv, trab = Object.fromEntries(Object.keys(r.index).filter(p => t[p] || !dentro(p)).map(p => [p, dentro(p) ? { c: t[p].c, x: t[p].x } : r.index[p]])), c = r.commits[h0], onde = r.HEAD[0] === '@' ? '(no branch)' : r.HEAD, novos = o.u ? Object.fromEntries(Object.entries(t).filter(([p, e]) => !e.ig && !(p in r.index) && dentro(p)).map(([p, e]) => [p, { c: e.c, x: e.x }])) : null;
       const n0 = r.n, i = criarCommit(r, { arvore: r.index, pais: [h0], msg: `index on ${onde}: ${c7(h0)} ${c.msg}`, ...eu(this) }), un = novos && criarCommit(r, { arvore: novos, pais: [], msg: `untracked files on ${onde}: ${c7(h0)} ${c.msg}`, ...eu(this) });
-      const msg = o.m || x.join(' ') ? `On ${onde}: ${o.m || x.join(' ')}` : `WIP on ${onde}: ${c7(h0)} ${c.msg}`, h = criarCommit(r, { arvore: trab, pais: [h0, i, ...(un ? [un] : [])], msg, semNl: true, ...eu(this) });
+      const dito = o.m || (so ? '' : x.join(' ')), msg = dito ? `On ${onde}: ${dito}` : `WIP on ${onde}: ${c7(h0)} ${c.msg}`, h = criarCommit(r, { arvore: trab, pais: [h0, i, ...(un ? [un] : [])], msg, semNl: true, ...eu(this) });
       const S = { msg, h, base: h0, idx: { ...r.index }, trab, novos }; for (const q of [i, un, h]) if (q) delete r.commits[q]; r.n = n0; r.stash.unshift(S);
-      porNaPasta(this, raiz, Object.fromEntries([...Object.keys(r.index), ...Object.keys(novos || {})].map(p => [p, { c: '\0' }])), arvDe(r, h0)); r.index = arvDe(r, h0); anotar(r, h0, 'reset: moving to HEAD'); io.sai(`Saved working directory and index state ${msg}`); return 0;
+      const H = arvDe(r, h0), parte = A => Object.fromEntries(Object.entries(A).filter(([p]) => dentro(p))); porNaPasta(this, raiz, Object.fromEntries([...Object.keys(parte(r.index)), ...Object.keys(novos || {})].map(p => [p, { c: '\0' }])), parte(H)); r.index = so ? { ...Object.fromEntries(Object.entries(r.index).filter(([p]) => !dentro(p))), ...parte(H) } : H; if (!so) anotar(r, h0, 'reset: moving to HEAD'); io.sai(`Saved working directory and index state ${msg}`); return 0;
     }
     const s = r.stash[k]; if (sub === 'clear') { r.stash = []; return 0; }
     if (!s) return io.erro(r.stash.length ? `error: stash@{${k}} is not a valid reference` : 'No stash entries found.');
@@ -587,9 +589,10 @@ const G = {
     if (rb && !o.N && div) return rebasear(this, io, raiz, r, h); return juntar(this, io, raiz, r, h, `${n}/${b}`, { verbo: 'pull', ffOnly: o.f });
   },
   push(a, io, raiz, r) {
-    const { o, r: x } = opcoes(a, 'ufdq', { quiet: 'q', 'set-upstream': 'u', force: 'f', 'force-with-lease': 'l', tags: 't', delete: 'd' }), n = x[0] || r.ups[r.HEAD]?.split('/')[0] || 'origin';
+    const { o, r: x } = opcoes(a, 'ufdqn', { quiet: 'q', 'set-upstream': 'u', force: 'f', 'force-with-lease': 'l', tags: 't', delete: 'd', 'dry-run': 'n', 'follow-tags': 'T', all: 'A' }); if (o.n || o.T || o.A) throw new SemOpcao(o.n ? '--dry-run' : o.T ? '--follow-tags' : '--all'); for (let i = 1; i < x.length; i++) if (x[i] === 'tag' && x[i + 1]) x.splice(i, 1); else x[i] = x[i].replace(/(^|:|\+)refs\/(heads|tags)\//g, '$1'); if (x.length < 2 && !o.t && !r.ups[r.HEAD] && Object.keys(r.remotos).length && r.HEAD[0] !== '@' && /^(true|yes|on|1)$/i.test(r.config['push.autoSetupRemote'] ?? this.gitConfig?.['push.autoSetupRemote'] ?? '')) o.u = true;
+    const n = x[0] || r.ups[r.HEAD]?.split('/')[0] || 'origin';
     if (!Object.keys(r.remotos).length && !x[0]) return io.erro('fatal: No configured push destination.\nEither specify the URL from the command-line or configure a remote repository using\n\n    git remote add <name> <url>\n\nand then push using the remote name\n\n    git push <name>\n', 128);
-    if (x.length < 2 && !o.t && !r.ups[r.HEAD]) return io.erro(`fatal: The current branch ${r.HEAD} has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin ${r.HEAD}\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\n`, 128);
+    if (x.length < 2 && !o.t && !r.ups[r.HEAD] && !o.u) return io.erro(`fatal: The current branch ${r.HEAD} has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin ${r.HEAD}\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.\n`, 128);
     const q = remoto(this, io, r, n); if (!q) return 128; const { url, R } = q, refs = x.length > 1 ? x.slice(1) : o.t ? [] : [r.HEAD], L = [], dep = []; let falhou = null;
     for (let f of refs) {
       let forca = o.f || o.l; if (f[0] === '+') { forca = true; f = f.slice(1); } let [de, para = de] = f.split(':'); if (de === 'HEAD') { de = r.HEAD; if (para === 'HEAD') para = de; } if (o.d) { para = de; de = ''; }
@@ -619,6 +622,33 @@ const G = {
     while (h && vivo.length) { const c = r.commits[h], p = c.pais[0], ant = p && r.commits[p].arvore[f]; const d = diferenca(linhasDe(ant?.c ?? ''), linhasDe(c.arvore[f].c)); let i = 0, j = 0; const mapa = {}; for (const [s] of d) { if (s === ' ') mapa[j++] = i++; else if (s === '-') i++; else j++; } vivo = vivo.filter(v => { if (mapa[v[0]] == null) { v[1].h = h; return false; } v[0] = mapa[v[0]]; return true; }); if (!ant) break; h = p; }
     const w = Math.max(...L.map(l => r.commits[l.h].autor.length)), n = String(L.length).length; for (const l of L) { const c = r.commits[l.h]; io.sai(`${c.pais.length ? l.h.slice(0, 8) : '^' + c7(l.h)} (${c.autor.padEnd(w)} ${formatarData(c.data, '%F %T -0300')} ${String(l.i + 1).padStart(n)}) ${l.t}`); }
   },
+  apply(a, io, raiz, r) { // remendo no formato do git diff: tudo ou nada
+    const { o, r: x } = opcoes(a, '3Rvp:', { '3way': '3', reverse: 'R', check: 'C', index: 'I', cached: 'D', stat: 'S', verbose: 'v' }); if (o.D || o.S || o.p) throw new SemOpcao(o.D ? '--cached' : o.S ? '--stat' : '-p');
+    const T = x.length ? x.map(f => { const t = this.ler(f); if (t == null) io.erro(`error: can't open patch '${f}': No such file or directory`, 128); return t; }) : [io.entrada()]; if (T.includes(null)) return 128; const L = T.flatMap(linhasDe), P = []; let q = null;
+    for (let i = 0; i < L.length; i++) { const l = L[i]; if (/^diff --git /.test(l)) { q = { H: [] }; P.push(q); } else if (/^--- /.test(l) && /^\+\+\+ /.test(L[i + 1] || '')) { if (!q || q.H.length) { q = { H: [] }; P.push(q); } const c = y => y.slice(4).split('\t')[0], n = y => y === '/dev/null' ? null : y.replace(/^[ab]\//, ''); q.de = n(c(l)); q.para = n(c(L[++i])); } else if (/^new file mode 100755|^new mode 100755/.test(l) && q) q.x = true; else if (/^@@ /.test(l) && q) { const m = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(l); if (!m) return io.erro(`error: corrupt patch at line ${i + 1}`, 128); let v = Number(m[2] ?? 1), w = Number(m[4] ?? 1); const h = { ini: Number(o.R ? m[3] : m[1]), L: [] }; while ((v > 0 || w > 0) && i + 1 < L.length) { let y = L[++i]; if (y[0] === '\\') continue; if (y === '') y = ' '; if (!/^[ +-]/.test(y)) return io.erro(`error: corrupt patch at line ${i + 1}`, 128); if (y[0] !== '+') v--; if (y[0] !== '-') w--; h.L.push([o.R ? { '+': '-', '-': '+', ' ': ' ' }[y[0]] : y[0], y.slice(1)]); if (/^\\/.test(L[i + 1] || '')) h.semNl = y[0] !== (o.R ? '+' : '-'); } q.H.push(h); } }
+    const bons = P.filter(y => y.H.length); if (!bons.length) return io.erro('error: No valid patches in input (allow with "--allow-empty")', 128); const novo = []; let ruim = 0;
+    for (const y of bons) {
+      const [de, para] = o.R ? [y.para, y.de] : [y.de, y.para], abs = raiz + '/' + (de ?? para), no = this.fs.get(abs); if (de && no?.tipo !== 'f') { ruim = io.erro(`error: ${de}: No such file or directory`); continue; } if (!de && no) { ruim = io.erro(`error: ${para}: already exists in working directory`); continue; } const F = de ? linhasDe(no.conteudo) : []; let desvio = 0, nl = true;
+      for (const h of y.H) { const velho = h.L.filter(l => l[0] !== '+').map(l => l[1]), antes = h.L.findIndex(l => l[0] !== ' '), cauda = [...h.L].reverse().findIndex(l => l[0] !== ' '), cabe = k => k >= 0 && !(h.ini <= 1 && k > 0) && !(!cauda && antes && k + velho.length !== F.length) && velho.every((l, i) => F[k + i] === l), alvo = Math.max(0, h.ini - (velho.length ? 1 : 0)) + desvio; let k = -1; for (let d = 0; d <= F.length + 1 && k < 0; d++) k = cabe(alvo - d) ? alvo - d : cabe(alvo + d) ? alvo + d : -1; if (k < 0) { ruim = io.erro(`error: patch failed: ${de}:${h.ini}\nerror: ${de}: patch does not apply`); break; } const novoT = h.L.filter(l => l[0] !== '-').map(l => l[1]); F.splice(k, velho.length, ...novoT); desvio += novoT.length - velho.length; if (h.semNl) nl = false; }
+      novo.push([de, para, F.length ? F.join('\n') + (nl ? '\n' : '') : '', y.x]);
+    }
+    if (ruim || o.C) return ruim; for (const [de, para, c, x2] of novo) { const abs = raiz + '/' + (para ?? de); if (para === null) { this.fs.delete(abs); if (o.I || o['3']) delete r.index[de]; continue; } this.mkdirp(pai(abs)); const v = this.fs.get(abs); this.fs.set(abs, v ? { ...v, conteudo: c } : this.novoNo('f', { conteudo: c, modo: x2 ? 0o755 : 0o644 })); if (o.I || o['3']) { r.index[para] = { c, x: !!(this.fs.get(abs).modo & 0o100) }; if (o['3']) io.erro(de ? `Applied patch to '${para}' cleanly.` : 'Falling back to direct application...', 0); } }
+    return 0;
+  },
+  describe(a, io, raiz, r) {
+    const { o, r: x } = opcoes(a, 'b:', { tags: 't', always: 'A', long: 'L', 'exact-match': 'e', abbrev: 'b' }), h = resolver(r, x[0] || 'HEAD'); if (!h) return io.erro(`fatal: Not a valid object name ${x[0] || 'HEAD'}`, 128); const T = Object.entries(r.tags).filter(([, t]) => o.t || t.msg);
+    const alc = ancestrais(r, h), C = T.filter(([, t]) => alc.has(t.h)).map(([k, t]) => ({ k, n: [...alc].filter(y => !ancestrais(r, t.h).has(y)).length, m: !!t.msg })).sort((p, q) => p.n - q.n || q.m - p.m || porByte(q.k, p.k)), m = o.e ? C.find(y => !y.n) : C[0];
+    if (!m) { if (o.A) { io.sai(c7(h)); return 0; } return io.erro(o.e ? `fatal: no tag exactly matches '${h}'` : Object.keys(r.tags).length && !o.t ? `fatal: No annotated tags can describe '${h}'.\nHowever, there were unannotated tags: try --tags.` : Object.keys(r.tags).length ? `fatal: No tags can describe '${h}'.\nTry --always, or create some tags.` : 'fatal: No names found, cannot describe anything.', 128); }
+    io.sai(m.n && o.b !== '0' || o.L ? `${m.k}-${m.n}-g${c7(h)}` : m.k);
+  },
+  grep(a, io, raiz, r) {
+    const { o, r: x } = opcoes(a.filter(y => y !== '--'), 'nilceFEw', { 'line-number': 'n', 'ignore-case': 'i', 'files-with-matches': 'l', count: 'c', cached: 'C' }), [pad, ...resto] = x; if (pad == null) return io.erro('fatal: no pattern given', 128); const re = regexPosix(o.F ? pad.replace(/[.*[\]^$\\]/g, '\\$&') : pad, { ext: o.E, i: o.i, palavra: o.w }), revs = [], cam = [];
+    for (const y of resto) if (!cam.length && !this.existe(y) && resolver(r, y)) revs.push(y); else cam.push(rel(this, raiz, y)); const t = trabalho(this, raiz).arv, ok = p => !cam.length || cam.some(q => casa(q)(p)); let achou = 1;
+    for (const v of revs.length ? revs : [null]) { const A = v ? arvDe(r, resolver(r, v)) : o.C ? r.index : Object.fromEntries(Object.keys(r.index).filter(p => t[p]).map(p => [p, t[p]])); for (const p of Object.keys(A).filter(ok).sort(porByte)) { const L = linhasDe(A[p].c).map((l, i) => [i + 1, l]).filter(l => re.test(l[1])), f = (v ? v + ':' : '') + (v ? p : p); if (!L.length) continue; achou = 0; if (o.l) io.sai(f); else if (o.c) io.sai(`${f}:${L.length}`); else L.forEach(([i, l]) => io.sai(`${f}:${o.n ? i + ':' : ''}${l}`)); } }
+    return achou;
+  },
+  shortlog(a, io, raiz, r) { const { o, r: x } = opcoes(a, 'sne'), h = resolver(r, x[0] || 'HEAD'), Q = {}; if (!h) return desconhecido(io, x[0] || 'HEAD'); for (const c of ordenados(r, [h], new Set()).map(k => r.commits[k])) (Q[o.e ? quem(c) : c.autor] ??= []).unshift(c.msg); let L = Object.entries(Q).sort((p, q) => porByte(p[0], q[0])); if (o.n) L = L.sort((p, q) => q[1].length - p[1].length); for (const [k, v] of L) if (o.s) io.sai(`${String(v.length).padStart(6)}\t${k}`); else { io.sai(`${k} (${v.length}):`); v.forEach(m => io.sai('      ' + m)); io.sai(''); } },
+  'rev-list'(a, io, raiz, r) { const { o, r: x } = opcoes(a, '', { count: 'c', all: 'A' }), I = x.map(t => intervalo(r, t)); if (I.some(i => !i)) return desconhecido(io, x[I.findIndex(i => !i)]); if (!o.A && !x.length) return io.erro('usage: git rev-list [<options>] <commit>... [--] [<path>...]', 129); const L = ordenados(r, o.A ? [...Object.values(r.branches), ...Object.values(r.rem), ...Object.values(r.tags).map(t => t.h)] : I.flatMap(i => i.em), new Set(I.flatMap(i => i.fora).flatMap(h => [...ancestrais(r, h)]))); if (o.c) io.sai(String(L.length)); else L.forEach(h => io.sai(h)); },
   clean(a, io, raiz, r) { const { o } = opcoes(a, 'fdnx'); if (!o.f && !o.n) return io.erro('fatal: clean.requireForce defaults to true and neither -i, -n, nor -f given; refusing to clean', 128); for (const p of mudancas(this, raiz, r).novos) { if (p.endsWith('/') && !o.d) continue; io.sai(`${o.n ? 'Would remove' : 'Removing'} ${p}`); if (!o.n) for (const q of [...this.fs.keys()]) if (casa(p.replace(/\/$/, ''))(q.slice(raiz.length + 1))) this.fs.delete(q); } },
 };
 function inverter(sh, io, raiz, r, a, rev) {
@@ -641,11 +671,12 @@ function inverter(sh, io, raiz, r, a, rev) {
   return 0;
 }
 
+const DE_VERDADE = new Set('am archive bisect bundle cat-file cherry commit-tree count-objects credential daemon diff-files diff-index diff-tree difftool fast-export fast-import filter-branch filter-repo for-each-ref format-patch fsck gc gui hash-object lfs ls-tree maintenance merge-base merge-file mergetool notes prune range-diff read-tree repack replace request-pull rerere send-email show-branch show-ref sparse-checkout submodule symbolic-ref update-index update-ref var verify-commit whatchanged worktree write-tree'.split(' '));
 const git = function (a, io) {
   let [sub, ...r] = a, cwd = null;
   while (sub === '-C' || sub === '-c' || sub === '--no-pager') { if (sub === '--no-pager') { [sub, ...r] = r; continue; } if (sub === '-C') { const { abs, no } = this.achar(r[0]); if (no?.tipo !== 'd') return io.erro(`fatal: cannot change to '${r[0]}': No such file or directory`, 128); cwd = abs; } [, sub, ...r] = r; }
   if (cwd) { const v = this.cwd; this.cwd = cwd; try { return git.call(this, [sub, ...r], io); } finally { this.cwd = v; } }
-  if (!sub || sub === 'help' || sub === '--help') { io.sai('usage: git <command> [<args>]\n\nIn the lab: init clone status add commit log show diff branch switch checkout restore reset revert\n  merge rebase cherry-pick stash rm mv tag remote fetch pull push config blame reflog ls-files check-ignore clean'); return sub ? 0 : 1; }
+  if (!sub || sub === 'help' || sub === '--help') { io.sai('usage: git <command> [<args>]\n\nIn the lab: init clone status add commit log show diff branch switch checkout restore reset revert\n  merge rebase cherry-pick stash rm mv tag remote fetch pull push config blame reflog ls-files check-ignore clean\n  apply describe grep shortlog rev-list rev-parse ls-remote'); return sub ? 0 : 1; }
   if (sub === '--version' || sub === 'version') { io.sai('git version 2.43.0'); return 0; }
   if (sub === 'init') {
     let ramo = 'main', quieto = false; const pos = [], sai = t => { if (!quieto) io.sai(t); }; let bare = false;
@@ -662,7 +693,7 @@ const git = function (a, io) {
     io.erro(`Cloning into '${nome}'...`); this.mkdirp(abs); this.fs.set(abs + '/.git', this.novoNo('d')); const n = novoRepo(); this.repos.set(abs, n); n.remotos.origin = acharRemoto(this, url) && url;
     for (const [b, h] of Object.entries(R.branches)) { trazer(R, n, h); n.rem[`origin/${b}`] = h; } n.tags = Object.fromEntries(Object.entries(R.tags).map(([k, v]) => [k, { ...v }])); const b = R.HEAD; if (R.branches[b]) { n.HEAD = b; n.branches[b] = R.branches[b]; n.ups[b] = `origin/${b}`; n.index = arvDe(n, R.branches[b]); porNaPasta(this, abs, {}, n.index); anotar(n, R.branches[b], `clone: from ${url}`); } else { io.erro('warning: You appear to have cloned an empty repository.'); n.ups.main = 'origin/main'; } if (R.branches[b]) n.remHead = { origin: b }; if (/^\//.test(url)) io.erro('done.'); return 0;
   }
-  const raiz = this.repoDe(); if (sub === 'config') return G.config.call(this, r, io, raiz, raiz && this.repos.get(raiz)); if (!Object.hasOwn(G, sub)) return io.erro(`git: '${sub}' is not a git command. See 'git --help'.`);
+  const raiz = this.repoDe(); if (sub === 'config') return G.config.call(this, r, io, raiz, raiz && this.repos.get(raiz)); if (!Object.hasOwn(G, sub)) return DE_VERDADE.has(sub) ? io.erro(`git ${sub}: this command is not available in the lab`, 129) : io.erro(`git: '${sub}' is not a git command. See 'git --help'.`);
   if (!raiz) return io.erro(sub === 'diff' ? 'warning: Not a git repository. Use --no-index to compare two paths outside a working tree' : naoRepo, sub === 'diff' ? 129 : 128);
   const repo = this.repos.get(raiz);
   if (r.length === 1 && r[0] === '-h') { io.sai(`usage: git ${sub}`); return 129; }

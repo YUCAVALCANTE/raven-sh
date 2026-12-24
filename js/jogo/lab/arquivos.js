@@ -1,5 +1,5 @@
 // Raven.sh: os comandos que mexem em arquivos, pastas, donos e datas (ls, cp, mv, rm, chmod, chown, find, stat, du, df, date, tar...).
-import { opcoes, SemOpcao, modoTexto, pai, nome, porByte, linhasDe, Servindo, normalizar } from './nucleo.js';
+import { EXISTEM, opcoes, SemOpcao, modoTexto, pai, nome, porByte, linhasDe, Servindo, normalizar } from './nucleo.js';
 import { padraoRegex } from './bash.js';
 
 const MES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DIA = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -14,7 +14,7 @@ export function formatarData(ms, f) {
 export function lerData(t, agora) {
   let s = t.trim().toLowerCase(), base = agora, m;
   if ((m = /^@(\d+)$/.exec(s))) return Number(m[1]) * 1000 - 108e5;
-  if ((m = /^(\d{4})-(\d\d)-(\d\d)(?:[t ]+(\d\d):(\d\d)(?::(\d\d))?)?/.exec(s))) { base = Date.UTC(m[1], m[2] - 1, m[3], m[4] || 0, m[5] || 0, m[6] || 0); s = s.slice(m[0].length).trim(); } else if ((m = /^(now|today|yesterday|tomorrow)/.exec(s))) { base += { now: 0, today: 0, yesterday: -864e5, tomorrow: 864e5 }[m[1]]; s = s.slice(m[0].length).trim(); }
+  if ((m = /^(\d{4})-(\d\d)-(\d\d)(?:[t ]+(\d\d):(\d\d)(?::(\d\d))?)?/.exec(s))) { base = Date.UTC(m[1], m[2] - 1, m[3], m[4] || 0, m[5] || 0, m[6] || 0); s = s.slice(m[0].length).trim(); const f = /^(z|utc|[-+]\d\d:?\d\d)\s*/.exec(s); if (f && m[4]) { const h = /^[-+]/.test(f[1]) ? Number(f[1].replace(':', '')) : 0; base -= (Math.trunc(h / 100) * 60 + h % 100) * 6e4 + 108e5; s = s.slice(f[0].length).trim(); } } else if ((m = /^(now|today|yesterday|tomorrow)/.exec(s))) { base += { now: 0, today: 0, yesterday: -864e5, tomorrow: 864e5 }[m[1]]; s = s.slice(m[0].length).trim(); }
   while (s) {
     m = /^([-+]?\d*)\s*(second|sec|minute|min|hour|day|week)s?(\s+ago)?\s*/.exec(s);
     if (!m) return null;
@@ -146,7 +146,7 @@ export const ARQUIVOS = {
     }
     return c;
   },
-  rmdir(a, io) { let c = 0; for (const d of a) { const { abs, no, erro } = this.achar(d); const e = erro || (no.tipo !== 'd' ? 'Not a directory' : this.filhos(abs, true).length ? 'Directory not empty' : this.podeCriarEm(abs)); if (e) c = io.erro(`rmdir: failed to remove '${d}': ${e}`); else this.fs.delete(abs); } return c; },
+  rmdir(a, io) { a = a.filter(x => x !== '--'); let c = 0; for (const d of a) { const { abs, no, erro } = this.achar(d); const e = erro || (no.tipo !== 'd' ? 'Not a directory' : this.filhos(abs, true).length ? 'Directory not empty' : this.podeCriarEm(abs)); if (e) c = io.erro(`rmdir: failed to remove '${d}': ${e}`); else this.fs.delete(abs); } return c; },
   rm(a, io) {
     const { o, r } = opcoes(a, 'rRfvid', { recursive: 'r', force: 'f' }); let c = 0;
     if (!r.length) { if (o.f) return 0; io.erro('rm: missing operand'); return io.erro("Try 'rm --help' for more information."); }
@@ -232,12 +232,13 @@ export const ARQUIVOS = {
   },
   file(a, io) { for (const f of a) { const { no, erro } = this.achar(f); io.sai(`${f}: ${erro ? `cannot open \`${f}' (${erro})` : no.tipo === 'd' ? 'directory' : !no.conteudo ? 'empty' : /^#!.*sh/.test(no.conteudo) ? 'Bourne-Again shell script, ASCII text executable' : /\r\n/.test(no.conteudo) ? 'ASCII text, with CRLF line terminators' : 'ASCII text'}`); } },
   du(a, io) {
-    const { o, r } = opcoes(a, 'shacxkmd:', { summarize: 's', 'human-readable': 'h', all: 'a', 'max-depth': 'd', total: 'c' }); let c = 0, tot = 0;
-    const f = n => o.h ? (n ? humano(n) : '0') : o.m ? String(Math.ceil(n / 2 ** 20)) : String(Math.ceil(n / 1024));
+    const { o, r } = opcoes(a.flatMap(x => x === '--apparent-size' ? [] : /^-\w*b/.test(x) ? [x.replace('b', '')].filter(y => y !== '-') : [x]), 'shacxkmd:', { summarize: 's', 'human-readable': 'h', all: 'a', 'max-depth': 'd', total: 'c' }); let c = 0, tot = 0;
+    const exato = a.some(x => /^-\w*b|^--apparent-size$/.test(x)), emB = a.some(x => /^-\w*b/.test(x));
+    const f = n => emB ? String(n) : o.h ? (n ? humano(n) : '0') : o.m ? String(Math.ceil(n / 2 ** 20)) : String(Math.ceil(n / 1024));
     for (const p of r.length ? r : ['.']) {
       const { abs, no, erro } = this.achar(p); if (erro) { c = io.erro(`du: cannot access '${p}': ${erro}`); continue; }
       const vai = (q, x, n, prof) => { // depois dos filhos, como o du
-        let s = this.blocosDu(n);
+        let s = exato ? (n.tipo === 'd' ? 4096 : this.tamanho(n)) : this.blocosDu(n);
         if (n.tipo === 'd') { if (!this.pode(n, 'r') || !this.pode(n, 'x')) c = io.erro(`du: cannot read directory '${q}': Permission denied`); else for (const k of this.filhos(x, true)) s += vai(q.replace(/\/$/, '') + '/' + nome(k), k, this.fs.get(k), prof + 1); }
         if (prof === 0 || (!o.s && (n.tipo === 'd' || o.a) && prof <= Number(o.d ?? 99))) io.sai(`${f(s)}\t${q}`);
         return s;
@@ -248,13 +249,13 @@ export const ARQUIVOS = {
     return c;
   },
   df(a, io) {
-    const { o, r } = opcoes(a, 'hikmO:', { 'human-readable': 'h', output: 'O' });
+    const { o, r } = opcoes(a, 'hikmTO:', { 'print-type': 'T', 'human-readable': 'h', output: 'O' });
     const ds = r.length ? [...new Set(r.map(p => this.discoDe(this.caminho(p))))] : this.discos;
     if (o.i) { io.sai('Filesystem      Inodes  IUsed   IFree IUse% Mounted on'); for (const d of ds) io.sai(`${d.fonte.padEnd(14)} 1310720 ${String(98213).padStart(6)} 1212507    8% ${d.ponto}`); return; }
     const L = ds.map(d => { const u = Math.min(d.total, this.usado(d)), l = d.total - u; const f = n => o.h ? humano(n) : String(o.m ? Math.ceil(n / 2 ** 20) : Math.round(n / 1024)); return [d.fonte, f(d.total), f(u), f(l), `${Math.ceil(u / d.total * 100)}%`, d.ponto]; });
     const cab = ['Filesystem', o.h ? 'Size' : o.m ? '1M-blocks' : '1K-blocks', 'Used', o.h ? 'Avail' : 'Available', 'Use%', 'Mounted on'], w = cab.map((x, i) => Math.max(x.length, ...L.map(l => l[i].length), i === 0 ? 14 : o.h && i < 4 ? [0, 5, 5, 5][i] : 0));
     if (o.O) { cab[3] = 'Avail'; const q = o.O.split(',').map(x => ['source', 'size', 'used', 'avail', 'pcent', 'target'].indexOf(x)); if (q.includes(-1)) return io.erro('df: this lab knows --output=source,size,used,avail,pcent,target'); const t = [cab, ...L].map(l => q.map(i => l[i])), lg = q.map((i, k) => Math.max(...t.map(l => l[k].length))); for (const l of t) io.sai(l.map((x, k) => q[k] === 0 || q[k] === 5 ? (k === q.length - 1 ? x : x.padEnd(lg[k])) : x.padStart(lg[k])).join(' ')); return; }
-    for (const l of [cab, ...L]) io.sai(l.map((x, i) => i === 0 ? x.padEnd(w[0]) : i === 5 ? x : x.padStart(w[i])).join(' '));
+    for (const l of [cab, ...L]) io.sai(l.map((x, i) => i === 0 ? x.padEnd(w[0]) + (o.T ? ' ' + (l === cab ? 'Type' : 'ext4') : '') : i === 5 ? x : x.padStart(w[i])).join(' '));
   },
   find(a, io) {
     let k = 0, c = 0; const onde = []; while (k < a.length && !/^[-!(]/.test(a[k])) onde.push(a[k++]); if (!onde.length) onde.push('.');
@@ -309,11 +310,12 @@ export const ARQUIVOS = {
     return c;
   },
   date(a, io) {
-    const { o, r } = opcoes(a, 'd:uI:r:', { date: 'd', reference: 'r' }); let t = this.agora;
+    let iso = null; a = a.flatMap(x => { const m = /^(?:-I|--iso-8601=?)(date|hours|minutes|seconds)?$/.exec(x); if (!m) return [x]; iso = m[1] || 'date'; return []; });
+    const { o, r } = opcoes(a, 'd:ur:', { date: 'd', reference: 'r', utc: 'u' }); let t = this.agora;
     if (o.d != null) { t = lerData(o.d, t); if (t == null) return io.erro(`date: invalid date ‘${o.d}’`); }
     if (o.r) { const x = this.achar(o.r); if (x.erro) return io.erro(`date: ${o.r}: ${x.erro}`); t = x.no.mtime; }
-    if (o.u) t += 108e5;
-    const f = r[0]?.startsWith('+') ? r[0].slice(1) : '%a %b %e %H:%M:%S %Z %Y'; const s = formatarData(t, f); io.sai(o.u ? s.replace(/-03(00)?\b/g, 'UTC') : s);
+    if (o.u && (!/^\d{4}-\d\d-\d\d/.test(o.d || '') || /\d:\d\d\s*(z|utc|[-+]\d\d:?\d\d)/i.test(o.d))) t += 108e5; // com -u, a data escrita também é lida em UTC
+    const f = iso ? { date: '%F', hours: '%FT%H%:z', minutes: '%FT%H:%M%:z', seconds: '%FT%T%:z' }[iso] : r[0]?.startsWith('+') ? r[0].slice(1) : '%a %b %e %H:%M:%S %Z %Y'; io.sai(formatarData(t, o.u ? f.replace(/%Z/g, 'UTC').replace(/%z/g, '+0000').replace(/%:z/g, '+00:00') : f));
   },
   sleep(a) { const m = /^(\d*\.?\d+)([smhd]?)$/.exec(a[0] || ''); if (m) this.passarTempo?.(Number(m[1]) * { '': 1, s: 1, m: 60, h: 3600, d: 86400 }[m[2]] * 1000); },
   whoami(a, io) { io.sai(this.usuario); }, hostname(a, io) { io.sai(this.host); }, uname(a, io) { io.sai(a[0] === '-a' ? `Linux ${this.host} 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux` : a[0] === '-r' ? '6.8.0-45-generic' : 'Linux'); },
@@ -331,7 +333,7 @@ export const ARQUIVOS = {
     if (this.semSudo && this.usuario !== 'root') return io.erro(`${this.usuario} is not in the sudoers file.`);
     if (!this.contas[u]) { io.erro(`sudo: unknown user ${u}`); return io.erro('sudo: error initializing audit plugin sudoers_audit'); }
     if (a[0] === 'cd') { io.erro('sudo: cd: command not found'); io.erro('sudo: "cd" is a shell built-in command, it cannot be run directly.'); return 1; }
-    if (!this.comandos[a[0]] && !['bash', 'sh', 'test', '[', 'echo', 'printf', 'pwd', 'true', 'false', 'kill'].includes(a[0]) && !a[0].includes('/') && !this.noPath(a[0])) return io.erro(`sudo: ${a[0]}: command not found`);
+    if (!this.comandos[a[0]] && !['bash', 'sh', 'test', '[', 'echo', 'printf', 'pwd', 'true', 'false', 'kill'].includes(a[0]) && !a[0].includes('/') && !this.noPath(a[0])) return io.erro(EXISTEM.has(a[0]) ? `${a[0]}: this command is not available in the lab` : `sudo: ${a[0]}: command not found`);
     return this.subshell(() => { this.usuario = u; this.vars.USER = u; this.vars.HOME = u === 'root' ? '/root' : '/home/' + u; const f = this.funcoes; this.funcoes = {}; try { return this.chamar(a, io.fds); } finally { this.funcoes = f; } });
   },
   tar(a, io) {
@@ -354,12 +356,14 @@ export const ARQUIVOS = {
     let L; try { if (!x.no.conteudo.startsWith('\x1f\x8b')) throw 0; L = JSON.parse(x.no.conteudo.slice(2)); } catch { io.erro('\ngzip: stdin: not in gzip format'); io.erro('tar: Child returned status 1'); return io.erro('tar: Error is not recoverable: exiting now', 2); }
     for (const l of L) { if (itens.length && !itens.some(i => l.p === i || l.p.startsWith(i.replace(/\/$/, '') + '/'))) continue; if (f.includes('t') || f.includes('v')) io.sai(nomes(l)); if (f.includes('x')) { const p = normalizar(l.p, base); this.mkdirp(pai(p)); if (l.no.tipo === 'd' && this.fs.has(p)) continue; const e = this.podeCriarEm(p); if (e) return io.erro(`tar: ${l.p}: Cannot open: ${e}`, 2); this.fs.set(p, { ...l.no, dono: this.usuario, grupo: this.contas[this.usuario].grupo }); } }
   },
-  sha256sum(a, io) { throw new SemOpcao('sha256sum'); },
   gzip(a, io) { const f = a.filter(x => x[0] !== '-'); for (const p of f) { const { abs, no, erro } = this.achar(p); if (erro) return io.erro(`gzip: ${p}: ${erro}`); const e = this.podeCriarEm(abs); if (e) return io.erro(`gzip: ${p}.gz: ${e}`); this.fs.delete(abs); this.fs.set(abs + '.gz', { ...no, gz: no.conteudo, conteudo: '\x1f\x8b', tam: Math.max(60, Math.round(this.tamanho(no) * .12)) }); } },
   zcat(a, io) { for (const p of a) { const { no, erro } = this.achar(p); if (erro) return io.erro(`gzip: ${p}: ${erro}`); if (no.gz == null) return io.erro(`\ngzip: ${p}: not in gzip format`); io.cru(no.gz); } },
-  truncate(a, io) { const { o, r } = opcoes(a, 's:', { size: 's' }); if (o.s == null) return io.erro('truncate: you must specify either ‘--size’ or ‘--reference’'); if (o.s !== '0') throw new SemOpcao(`-s ${o.s}`); let c = 0; for (const f of r) { const { no, erro } = this.achar(f); if (erro || !this.pode(no, 'w')) { c = io.erro(`truncate: cannot open '${f}' for writing: ${erro || 'Permission denied'}`); continue; } no.conteudo = ''; delete no.tam; no.mtime = this.agora; } return c; },
+  truncate(a, io) { // /proc/PID/fd/N é o caminho de um arquivo apagado que um processo ainda segura
+    const fd = a.map(x => /^\/proc\/(\d+)\/fd\/\d+$/.exec(x)).find(Boolean), preso = fd && this.fantasmas.find(f => f.pid === Number(fd[1])); if (preso && (a.includes('0') || a.includes('-s0') || a.includes('--size=0'))) { if (this.usuario !== 'root') return io.erro(`truncate: cannot open '${fd[0]}' for writing: Permission denied`); preso.tam = 0; return 0; }
+    const { o, r } = opcoes(a, 's:', { size: 's' }); if (o.s == null) return io.erro('truncate: you must specify either ‘--size’ or ‘--reference’'); if (o.s !== '0') throw new SemOpcao(`-s ${o.s}`); let c = 0; for (const f of r) { const { no, erro } = this.achar(f); if (erro || !this.pode(no, 'w')) { c = io.erro(`truncate: cannot open '${f}' for writing: ${erro || 'Permission denied'}`); continue; } no.conteudo = ''; delete no.tam; no.mtime = this.agora; } return c; },
   clear() { return { linhas: [{ t: 'limpar', s: '' }], codigo: 0 }; },
-  realpath(a, io) { for (const p of a) { const { abs, erro } = this.achar(p); if (erro) return io.erro(`realpath: ${p}: ${erro}`); io.sai(abs); } },
+  readlink(a, io) { const { o, r } = opcoes(a, 'fem', { canonicalize: 'f' }); let c = 0; for (const p of r) { if (!o.f && !o.e && !o.m) { c = 1; continue; } const abs = this.caminho(p); if (o.e && !this.fs.has(abs)) { c = 1; continue; } io.sai(abs); } return c; }, // sem -f, só responde por link simbólico, e aqui não há nenhum
+  realpath(a, io) { a = a.filter(x => !/^(-[eqsm]+|--)$/.test(x)); for (const p of a) { const { abs, erro } = this.achar(p); if (erro) return io.erro(`realpath: ${p}: ${erro}`); io.sai(abs); } },
   mktemp(a, io) { const d = a.includes('-d'), p = `/tmp/tmp.lab${String(this.temps = (this.temps || 0) + 1).padStart(7, '0')}`; this.fs.set(p, this.novoNo(d ? 'd' : 'f', { modo: d ? 0o700 : 0o600 })); io.sai(p); },
   env(a, io) { const v = {}; a = a.slice(); if (a[0] === '-i') throw new SemOpcao('-i'); while (/^[A-Za-z_]\w*=/.test(a[0] || '')) { const i = a[0].indexOf('='); v[a[0].slice(0, i)] = a[0].slice(i + 1); a.shift(); } if (!a.length) { for (const [k, x] of Object.entries({ ...this.ambiente(), ...v })) io.sai(`${k}=${x}`); return 0; } return this.subshell(() => { Object.assign(this.vars, v); for (const k in v) this.exportadas.add(k); return this.chamar(a, io.fds); }); },
   timeout(a, io) { const x = a.slice(1); try { return this.chamar(x, io.fds); } catch (e) { if (e instanceof Servindo) return 124; throw e; } },
@@ -368,6 +372,7 @@ function posse(cmd, a, io) {
   const { o, r } = opcoes(a, 'Rv', { recursive: 'R' }); let c = 0;
   if (r.length < 2) { io.erro(r.length ? `${cmd}: missing operand after ‘${r[0]}’` : `${cmd}: missing operand`); return io.erro(`Try '${cmd} --help' for more information.`); }
   const [q, ...fs] = r; let [u, g] = cmd === 'chgrp' ? ['', q] : q.includes(':') ? q.split(':') : [q, null];
+  if (cmd === 'chown' && g === null && !this.contas[u] && u.includes('.')) { const [x, y] = u.split('.'); if (this.contas[x] && y in this.gids) { io.erro(`chown: warning: '.' should be ':': ‘${q}’`); u = x; g = y; } } // o jeito antigo ainda vale, com aviso
   if (u && !this.contas[u]) return io.erro(`${cmd}: invalid user: ‘${q}’`);
   if (g && !(g in this.gids)) return io.erro(cmd === 'chgrp' ? `chgrp: invalid group: ‘${g}’` : `chown: invalid ${u ? 'group' : 'group'}: ‘${q}’`);
   if (g === '' && u) g = this.contas[u].grupo;

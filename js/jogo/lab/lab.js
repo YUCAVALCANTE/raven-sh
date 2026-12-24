@@ -45,7 +45,8 @@ export class Lab extends Nucleo {
       for (const x of t.split(' ')) {
         let m;
         if ((m = /^(\w+):(\w+)$/.exec(x))) { n.dono = m[1]; n.grupo = m[2]; } else if (/^[0-7]{3,4}$/.test(x)) n.modo = parseInt(x, 8);
-        else if (/^\d{4}-/.test(x)) n.mtime = Date.parse(x + (x.length > 10 ? 'Z' : 'T12:00:00Z')); else if ((m = /^([\d.]+)([KMG])$/.exec(x))) n.tam = Math.round(m[1] * { K: 1024, M: 2 ** 20, G: 2 ** 30 }[m[2]]); else throw new Error(`cenário: atributo ${x}`);
+        else if (/^\d{4}-/.test(x)) n.mtime = x.length > 10 ? Date.parse(x + 'Z') : Math.min(Date.parse(x + 'T12:00:00Z'), this.agora - 6e5); // sem hora: meio-dia, ou há pouco, se o dia é hoje
+        else if ((m = /^([\d.]+)([KMG])$/.exec(x))) n.tam = Math.round(m[1] * { K: 1024, M: 2 ** 20, G: 2 ** 30 }[m[2]]); else throw new Error(`cenário: atributo ${x}`);
       }
     }
     for (const m of MODULOS) m.iniciar?.(this, c);

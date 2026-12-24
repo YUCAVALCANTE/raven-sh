@@ -262,14 +262,14 @@
       "pt": "A imagem `painel:1` abre em `/app`",
       "en": "The `painel:1` image opens in `/app`"
      },
-     "prova": "test \"$(docker run --rm painel:1 pwd)\" = /app"
+     "prova": "test \"$(docker run --rm --entrypoint pwd painel:1)\" = /app"
     },
     {
      "texto": {
       "pt": "O processo roda como `painel`",
       "en": "The process runs as `painel`"
      },
-     "prova": "test \"$(docker run --rm painel:1 whoami)\" = painel"
+     "prova": "test \"$(docker run --rm --entrypoint whoami painel:1)\" = painel"
     },
     {
      "texto": {
@@ -305,7 +305,7 @@
     },
     {
      "linha": "docker (build|run)",
-     "prova": "docker image inspect painel:1 >/dev/null 2>&1 && docker run --rm painel:1 whoami 2>&1 | grep -q \"unable to find user\"",
+     "prova": "docker image inspect painel:1 >/dev/null 2>&1 && docker run --rm --entrypoint whoami painel:1 2>&1 | grep -q \"unable to find user\"",
      "diga": {
       "pt": "A imagem foi construída, mas o contêiner não nasce: `USER painel` cita uma conta que ninguém criou. Falta o `RUN adduser` antes.",
       "en": "The image was built, but the container is never born: `USER painel` names an account nobody created. The `RUN adduser` before it is missing."
@@ -313,7 +313,7 @@
     },
     {
      "linha": "docker build",
-     "prova": "docker run --rm painel:1 whoami 2>/dev/null | grep -qx root",
+     "prova": "docker run --rm --entrypoint whoami painel:1 2>/dev/null | grep -qx root",
      "diga": {
       "pt": "Construiu, e ainda roda como root. Criar a conta não troca ninguém: quem troca é a linha `USER`.",
       "en": "It built, and still runs as root. Creating the account switches nobody: the `USER` line does."

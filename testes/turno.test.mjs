@@ -4,6 +4,7 @@
 import { Lab } from '../js/jogo/lab/tudo.js';
 import { shellPara, checarEtapa, marcaDe, avisoPara } from '../js/jogo/laboratorio.js';
 import { fontes, publicar } from '../ferramentas/gerar_turno.mjs';
+import CAMINHOS from './turno_caminhos.mjs';
 
 const so = process.argv.slice(2).filter(a => /^t\d\d$/.test(a)), ver = process.argv.includes('--ver');
 let n = 0, ruins = 0; const ok = (nome, c, x) => { n++; if (!c) { ruins++; console.log('✗ ' + nome + (x === undefined ? '' : '\n    ' + String(x).replace(/\n/g, '\n    '))); } };
@@ -39,4 +40,14 @@ for (const cru of defs) {
     for (const [k, w] of (cr.tambem || []).entries()) { const r = jogar(w); ok(`${nome} outro caminho ${k}`, r.todos, r.objs.filter(x => !x.ok).map(x => x.o.texto.pt).join('\n') + '\n' + texto(r.ultimo)); }
   }
 }
-console.log(ruins ? `${ruins} de ${n} falharam` : `turno da noite: ${defs.length} chamados, ${n} verificações certas`); process.exit(ruins ? 1 : 0);
+// caminhos alternativos: passam (ou não, com "!") e nunca derrubam o simulador
+let andados = 0;
+for (const [k, cmds] of CAMINHOS) {
+  const [id, onde] = k.replace('!', '').split('.'), cru = defs.find(d => d.id === id); if (!cru) continue; andados++;
+  const def = { ...publicar(cru), Lab }, i = onde === 'T' ? def.etapas.length : Number(onde), e = onde === 'T' ? def.transferencia : def.etapas[i], sh = shellPara({ cenarios: {}, missoes: { [id]: def } }, def, i), m = marcaDe(sh), objs = e.objetivos.map(o => ({ o, memo: {} })), olhar = () => objs.forEach(x => { x.ok = checarEtapa(sh, x.o, m, x.memo); });
+  olhar(); let caiu = null; for (const c of cmds) { const r = sh.rodar(c); if (r.falha) caiu ??= `${c}: ${r.falha.stack || r.falha}`; olhar(); }
+  ok(`${k}: ${cmds.find(c => !/^(cat|ls|cd) /.test(c))?.split('\n')[0]}: o simulador não quebra`, !caiu, caiu);
+  ok(`${k}: ${cmds.join(' ; ').slice(0, 160)}: ${k[0] === '!' ? 'não passa' : 'passa'}`, objs.every(x => x.ok) === (k[0] !== '!'), objs.filter(x => !x.ok).map(x => x.o.texto.pt).join(' | '));
+}
+
+console.log(ruins ? `${ruins} de ${n} falharam` : `turno da noite: ${defs.length} chamados, ${n} verificações certas, ${andados} caminhos alternativos`); process.exit(ruins ? 1 : 0);

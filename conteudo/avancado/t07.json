@@ -335,8 +335,8 @@
     }
    ],
    "sucesso": {
-    "pt": "Atenção a um efeito: quando os colegas derem `git pull`, o `config.local` deles será removido. Avise antes, para guardarem uma cópia.",
-    "en": "Mind one side effect: when colleagues run `git pull`, their `config.local` will be removed. Warn them first, so they can keep a copy."
+    "pt": "Atenção a um efeito: quando os colegas derem `git pull`, o `config.local` deles será apagado, ou o pull será recusado se eles o tiverem editado. Avise antes, para guardarem uma cópia.",
+    "en": "Mind one side effect: when colleagues run `git pull`, their `config.local` will be deleted, or the pull will be refused if they had edited it. Warn them first, so they can keep a copy."
    }
   },
   {
