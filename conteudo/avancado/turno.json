@@ -83,6 +83,20 @@
     "en": "restore, amend, revert, stash and reflog"
    },
    "etapas": 5
+  },
+  {
+   "id": "t07",
+   "numero": 7,
+   "mundo": 5,
+   "titulo": {
+    "pt": "O que não entra no Git",
+    "en": "What stays out of Git"
+   },
+   "tema": {
+    "pt": ".gitignore, arquivo já rastreado e senha vazada",
+    "en": ".gitignore, tracked files and leaked passwords"
+   },
+   "etapas": 6
   }
  ]
 }
