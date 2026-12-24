@@ -12,8 +12,8 @@ jobs:
   conteudo:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Traduções, links locais e manifesto
@@ -47,8 +47,8 @@ jobs:
         run: |
           apt-get update -q
           apt-get install -y -q --no-install-recommends git bash coreutils findutils grep sed mawk diffutils tar gzip procps file tree less bc xxd python3 ca-certificates
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - name: Comandos do dia a dia iguais aos do Linux
@@ -61,8 +61,8 @@ jobs:
     # alvos de toque) no computador, no celular e numa tela de 320 px. Detalhes em ACESSIBILIDADE.md.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Instalar Playwright e axe-core
