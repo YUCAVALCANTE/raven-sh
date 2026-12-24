@@ -125,6 +125,20 @@
     "en": "reading a diff, asking for changes and solving a clash of rules"
    },
    "etapas": 5
+  },
+  {
+   "id": "t10",
+   "numero": 10,
+   "mundo": 7,
+   "titulo": {
+    "pt": "A esteira de verdade",
+    "en": "The real pipeline"
+   },
+   "tema": {
+    "pt": "log do GitHub Actions, YAML e o teste que faltava",
+    "en": "GitHub Actions logs, YAML and the missing test"
+   },
+   "etapas": 5
   }
  ]
 }

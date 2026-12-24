@@ -44,6 +44,7 @@ grep -E "0{2}" acesso.log | wc -l
 grep -r erro p
 grep -rn a p | sort
 grep -rl txt p; echo $?
+grep -Eo "[0-9]{3}" acesso.log | head -7; echo "a 182 b" | grep -Eo "[0-9]+ b"
 grep -o "[0-9]*$" acesso.log | head -4
 grep -w a p/a.txt v1.txt
 grep -i UM v1.txt

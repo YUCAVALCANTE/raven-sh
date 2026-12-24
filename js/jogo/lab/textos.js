@@ -196,7 +196,7 @@ export const TEXTOS = {
       if (o.l || o.L) { if (!!idx.length === !!o.l) io.sai(nomeF); continue; }
       if (o.c) { io.sai((rot ? nomeF + ':' : '') + idx.length); continue; }
       const pre = (i, s) => (rot ? nomeF + s : '') + (o.n ? `${i + 1}${s}` : '');
-      if (o.o) { if (!o.v) for (const i of idx) for (const m of ls[i].matchAll(res.length === 1 ? res[0] : new RegExp(res.map(x => x.source).join('|'), res[0].flags))) if (m[0]) io.sai(pre(i, ':') + m[0]); continue; }
+      if (o.o) { for (const re of res) re.lastIndex = 0; if (!o.v) for (const i of idx) for (const m of ls[i].matchAll(res.length === 1 ? res[0] : new RegExp(res.map(x => x.source).join('|'), res[0].flags))) if (m[0]) io.sai(pre(i, ':') + m[0]); continue; }
       let ult = -1; const marcados = new Set(idx);
       for (const i of idx) for (let k = Math.max(ult + 1, i - antes); k <= Math.min(ls.length - 1, i + depois); k++) {
         if ((antes || depois) && ult >= 0 && k > ult + 1) io.sai('--');
