@@ -153,6 +153,20 @@
     "en": "Dockerfile, container networking, compose and volumes"
    },
    "etapas": 5
+  },
+  {
+   "id": "t12",
+   "numero": 12,
+   "mundo": 10,
+   "titulo": {
+    "pt": "O pod que reinicia sem parar",
+    "en": "The pod that keeps restarting"
+   },
+   "tema": {
+    "pt": "manifesto, sondas, diagnóstico e volta no Kubernetes",
+    "en": "manifests, probes, diagnosis and rollback in Kubernetes"
+   },
+   "etapas": 5
   }
  ]
 }

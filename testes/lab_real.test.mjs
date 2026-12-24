@@ -98,6 +98,10 @@ awk 'NR==2, NR==4 {print NR": "$0}' v1.txt
 awk '{print $1' nomes.txt; echo $?
 awk 'BEGIN { i=0; while (i<3) { print i++; } do_=1; for (j=5;j>3;j--) print j; print 2^3, 7%4, 10/4, 1e6, 0.1+0.2 }'
 sed 's/patch/P/' nomes.txt
+sed '1a\\    - n: M\\n      v: 2' nomes.txt
+sed '1a um\\\\dois' nomes.txt
+sed '2c\\  novo\\tcom tab' nomes.txt
+sed '1i\\\n  recuo' nomes.txt
 sed -n '2,4p' v1.txt
 sed '1d;$d' v1.txt
 sed 's/a/A/g; s/e$/E!/' nomes.txt

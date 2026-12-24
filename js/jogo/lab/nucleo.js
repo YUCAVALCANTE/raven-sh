@@ -517,7 +517,7 @@ export class Nucleo {
     };
     let c;
     try { c = f.call(this, a, io); } catch (e) {
-      if (e instanceof SemOpcao) return io.erro(`${nome(cmd)}: ${e.message}`, 2);
+      if (e instanceof SemOpcao || e.constructor === Error) return io.erro(`${nome(cmd)}: ${e.message}`, 2); // o que o laboratório não tem vira recado, nunca tela travada
       if (e instanceof ErroExpansao && /^\[/.test(e.message)) { this.reclamar(fds, e.message); return 2; }
       throw e;
     }

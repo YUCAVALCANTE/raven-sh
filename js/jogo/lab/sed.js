@@ -47,7 +47,9 @@ function lerPrograma(txt, ext) {
           c.re = regexPosix(x, { ext, i: /i/i.test(f), g: true }); c.por = y;
           if (i < txt.length && !/[\s;}#]/.test(txt[i])) erro('unknown option to `s\'');
         }
-      } else if ('aic'.includes(c.c)) { branco(/ /); if (txt[i] === '\\') { i++; branco(/[ \n]/); } const f = txt.indexOf('\n', i); c.texto = txt.slice(i, f < 0 ? undefined : f); i = f < 0 ? txt.length : f; if (!c.texto) erro(`expected \\ after \`a', \`c' or \`i'`); } else if (!'dpq=nDGhHgxPN'.includes(c.c)) erro(`unknown command: \`${c.c}'`);
+      } else if ('aic'.includes(c.c)) { branco(/[ \t]/); if (txt[i] === '\\') { i++; const m = /^[ \t]*\n/.exec(txt.slice(i)); if (m) i += m[0].length; else if (txt[i] === '\\') i++; }
+        // "a\" guarda o recuo do texto; dentro dele \n e \t valem, e a barra no fim da linha continua na próxima
+        c.texto = ''; while (i < txt.length && txt[i] !== '\n') { if (txt[i] === '\\' && i + 1 < txt.length) { i++; c.texto += { n: '\n', t: '\t' }[txt[i]] ?? txt[i]; } else if (txt[i] !== '\\') c.texto += txt[i]; i++; } if (!c.texto) erro(`expected \\ after \`a', \`c' or \`i'`); } else if (!'dpq=nDGhHgxPN'.includes(c.c)) erro(`unknown command: \`${c.c}'`);
       cmds.push(c);
     }
   };
