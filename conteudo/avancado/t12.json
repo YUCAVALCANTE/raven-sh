@@ -444,7 +444,9 @@
    ],
    "solucao": [
     "kubectl get pods",
-    "pod=$(kubectl get pods | grep Crash | cut -d \" \" -f 1); kubectl logs $pod | tee /dev/tty | grep erro > ~/causa.txt || kubectl logs $pod | grep erro > ~/causa.txt",
+    "pod=$(kubectl get pods | grep Crash | cut -d \" \" -f 1)",
+    "kubectl logs $pod",
+    "kubectl logs $pod | grep erro > ~/causa.txt",
     "kubectl rollout undo deploy/painel",
     "kubectl rollout status deploy/painel"
    ],

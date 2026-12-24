@@ -50,12 +50,13 @@ function grafo(snap) {
   const dx = 26, dy = 30, x0 = 16, y0 = 18;
   const pos = {};
   lista.forEach(([hsh], i) => { pos[hsh] = [x0 + (faixa[hsh] ?? 0) * dx, y0 + (lista.length - 1 - i) * dy]; });
-  const larg = x0 + nFaixas * dx + 210, alt = y0 * 2 + (lista.length - 1) * dy;
+  const larg = x0 + nFaixas * dx + 224, alt = y0 * 2 + (lista.length - 1) * dy;
   const head = r.HEAD.startsWith('@') ? r.HEAD.slice(1) : r.branches[r.HEAD];
   const rotulos = {};
   for (const [b, hsh] of Object.entries(r.branches)) if (hsh) (rotulos[hsh] = rotulos[hsh] || []).push(b === r.HEAD ? `HEAD → ${b}` : b);
   for (const [t, hsh] of Object.entries(r.tags)) (rotulos[hsh] = rotulos[hsh] || []).push(`tag: ${t}`);
   const svg = s('svg', { class: 'grafo-git', viewBox: `0 0 ${larg} ${alt}`, 'aria-hidden': 'true' });
+  svg.style.maxWidth = `${Math.round(larg * 1.15)}px`; // em painel largo a letra não cresce além da do resto
   for (const [hsh, c] of lista) for (const p of c.pais) {
     const [x1, y1] = pos[hsh], [x2, y2] = pos[p];
     svg.append(s('path', { class: 'aresta', d: x1 === x2 ? `M${x1} ${y1}V${y2}` : `M${x1} ${y1}C${x1} ${y1 + dy * .6} ${x2} ${y2 - dy * .6} ${x2} ${y2}` }));

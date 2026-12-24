@@ -349,7 +349,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     const mundoOk = !def.turno && mundoFeito(C, m);
     passos.querySelectorAll('li').forEach(li => { li.className = 'feito'; });
     atualizarBarra(cab, 1);
-    const raven = prepararPersonagem(personagem('raven', 'direita'));
+    const raven = prepararPersonagem(personagem(def.quem || 'raven', 'direita'));
     const palcoFim = h('div', { class: 'fim-palco' }, raven, confete());
     const conceitos = def.conceitos || [];
     limpar(palco).append(h('div', { class: 'fim-missao envelope-estreito' },

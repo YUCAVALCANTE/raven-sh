@@ -35,7 +35,7 @@ Jogo: <https://yucavalcante.com/raven-sh/> · Ementa: <https://yucavalcante.com/
 | 06 Desfazer sem pânico | restore, amend, revert, stash e reflog |
 | 07 O que não entra no Git | .gitignore, arquivo já rastreado e senha vazada |
 | 08 O repositório dos outros | clone, push recusado, fetch, pull e pull request |
-| 09 A revisão do Patch | ler um diff, pedir mudança e resolver conflito de regra |
+| 09 A revisão da Patch | ler um diff, pedir mudança e resolver conflito de regra |
 | 10 A esteira de verdade | log do GitHub Actions, YAML e o teste que faltava |
 | 11 Dois contêineres conversando | Dockerfile, rede entre contêineres, compose e volume |
 | 12 O pod que reinicia sem parar | manifesto, sondas, diagnóstico e volta no Kubernetes |

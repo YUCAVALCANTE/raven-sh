@@ -109,7 +109,7 @@ def t08():
 
 
 def t09():
-    """A revisão do Patch: a mesa de luz com a folha aberta e três marcas"""
+    """A revisão da Patch: a mesa de luz com a folha aberta e três marcas"""
     quarto(xs=(-1.7, 1.7), w=45); cx(0, 2.3, 0, 3.4, 1.2, .7, (F, 'medio'), .05); cx(0, 3.3, 1.0, 3.3, .12, 1.95, (F, 'claro'), .04); cx(0, 3.22, 1.1, 3.05, .04, 1.72, ('luz', '#B9C2AC', .55), .02)
     for k in range(13):
         y = 2.68 - k * .122; m = k in (3, 7, 10); c = random.uniform(.9, 2.3); cx(-1.35 + c / 2, 3.18, y, c, .012, .038, ('luz', 'ambar', 1.4) if m else (F, 'ferro'), 0); cx(-1.45, 3.18, y, .05, .012, .05, (F, 'verde' if k % 3 else 'madeira'), 0)

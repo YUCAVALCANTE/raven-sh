@@ -328,13 +328,13 @@ body:has(.fundo-sala) { background: none; }
 .arvore .perm { color: var(--apagado); margin-right: 6px; }
 .arvore .novo { animation: realce 1.2s ease; }
 @keyframes realce { from { background: rgba(178, 213, 130, .4); } }
-.grafo-git { width: 100%; height: auto; display: block; }
+.grafo-git { width: 100%; height: auto; display: block; margin-top: 8px; }
 .grafo-git .aresta { stroke: var(--grafite-claro); stroke-width: 2; fill: none; }
 .grafo-git circle { fill: var(--tela); stroke: var(--fosforo); stroke-width: 2; }
 .grafo-git circle.head { fill: var(--fosforo); }
 .grafo-git text { fill: var(--texto); font: 12px var(--mono); }
 .grafo-git .rot { fill: var(--ambar); }
-.git-lista { margin: 6px 0 0; padding-left: 18px; color: var(--apagado); }
+.git-lista { margin: 6px 0 0; padding-left: 3.2ch; color: var(--apagado); }
 .git-estado { margin: 6px 0 0; }
 .git-estado b { color: var(--ambar); font-weight: 500; }
 .tab-proc { width: 100%; border-collapse: collapse; font-size: .82rem; }
@@ -400,7 +400,7 @@ body:has(.fundo-sala) { background: none; }
 /* ---------- comemoração ---------- */
 .fim-missao { text-align: center; padding: 20px 0; }
 .fim-palco { position: relative; width: min(340px, 80vw); margin: 10px auto 0; }
-.fim-palco .personagem { --u: .5; margin: 0 auto; }
+.fim-palco .personagem { --u: .5; margin: 0 auto calc((var(--pe) - 13) * var(--u) * -1px); }
 .confete { position: absolute; inset: -20px; pointer-events: none; }
 .confete i { position: absolute; width: 6px; height: 6px; background: var(--fosforo); box-shadow: 0 0 6px var(--fosforo); opacity: 0; animation: faisca 1.6s ease-out forwards; }
 .confete i:nth-child(3n) { background: var(--ambar); box-shadow: 0 0 6px var(--ambar); }
