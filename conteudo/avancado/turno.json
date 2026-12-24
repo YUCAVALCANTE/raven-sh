@@ -139,6 +139,20 @@
     "en": "GitHub Actions logs, YAML and the missing test"
    },
    "etapas": 5
+  },
+  {
+   "id": "t11",
+   "numero": 11,
+   "mundo": 9,
+   "titulo": {
+    "pt": "Dois contêineres conversando",
+    "en": "Two containers talking"
+   },
+   "tema": {
+    "pt": "Dockerfile, rede entre contêineres, compose e volume",
+    "en": "Dockerfile, container networking, compose and volumes"
+   },
+   "etapas": 5
   }
  ]
 }
