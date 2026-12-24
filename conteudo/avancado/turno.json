@@ -167,6 +167,20 @@
     "en": "manifests, probes, diagnosis and rollback in Kubernetes"
    },
    "etapas": 5
+  },
+  {
+   "id": "t13",
+   "numero": 13,
+   "mundo": 10,
+   "titulo": {
+    "pt": "O arquivo é a verdade",
+    "en": "The file is the truth"
+   },
+   "tema": {
+    "pt": "divergência entre o declarado e o que está no ar",
+    "en": "drift between what is declared and what is live"
+   },
+   "etapas": 5
   }
  ]
 }

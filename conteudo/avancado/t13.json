@@ -1,0 +1,805 @@
+{
+ "id": "t13",
+ "mundo": 10,
+ "quem": "relay",
+ "titulo": {
+  "pt": "O arquivo é a verdade",
+  "en": "The file is the truth"
+ },
+ "tema": {
+  "pt": "divergência entre o declarado e o que está no ar",
+  "en": "drift between what is declared and what is live"
+ },
+ "abertura": {
+  "pt": "O `painel.yaml` está no Git e diz uma coisa. O cluster está fazendo outra. Ninguém apagou nada, ninguém quebrou nada: alguém teve pressa e mexeu direto.\n\nIsso tem nome: divergência. Hoje incomoda pouco. No dia em que for preciso recriar tudo a partir do arquivo, incomoda muito.",
+  "en": "`painel.yaml` is in Git and says one thing. The cluster is doing another. Nobody deleted anything, nobody broke anything: someone was in a hurry and changed it directly.\n\nThis has a name: drift. Today it bothers little. On the day everything must be recreated from the file, it bothers a lot."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Há dois jeitos de mudar um sistema. **Dando ordens**: “suba para 6”, “troque a imagem”. **Declarando**: um arquivo diz como deve ficar, e a ferramenta calcula o que falta. O segundo só funciona se o arquivo for o único caminho.\n\nQuando os dois discordam, há uma pergunta antes de qualquer comando: **a mudança feita à mão estava certa?** Se estava, ela vai para o arquivo. Se não estava, o arquivo volta a valer.",
+   "en": "There are two ways to change a system. **By giving orders**: “go up to 6”, “switch the image”. **By declaring**: a file says how it should be, and the tool works out what is missing. The second only works if the file is the only path.\n\nWhen the two disagree, there is a question before any command: **was the change made by hand right?** If it was, it goes into the file. If it was not, the file takes over again."
+  },
+  "blocos": [
+   {
+    "arquivo": "diff.txt",
+    "titulo": {
+     "pt": "Comparar sem mudar nada",
+     "en": "Comparing without changing anything"
+    },
+    "texto": {
+     "pt": "`kubectl diff -f` responde “o que mudaria se eu aplicasse agora?”. As linhas com `-` são o que está **no cluster**; as com `+`, o que o **arquivo** quer.",
+     "en": "`kubectl diff -f` answers “what would change if I applied now?”. Lines with `-` are what is **in the cluster**; those with `+`, what the **file** wants."
+    },
+    "codigo": "$ kubectl diff -f loja.yaml\n   progressDeadlineSeconds: 600\n-  replicas: 1\n+  replicas: 3\n$ echo $?\n1",
+    "nota": {
+     "pt": "Código 0: nada a mudar. Código 1: há diferença. Maior que 1: a comparação falhou, e não se sabe a resposta.",
+     "en": "Code 0: nothing to change. Code 1: there is a difference. Greater than 1: the comparison failed, and the answer is unknown."
+    }
+   },
+   {
+    "arquivo": "dono-do-campo.txt",
+    "titulo": {
+     "pt": "O que o apply enxerga",
+     "en": "What apply can see"
+    },
+    "texto": {
+     "pt": "O `kubectl apply` compara três coisas: o arquivo, o cluster e o **último arquivo aplicado**, que fica guardado no próprio objeto. Assim ele sabe o que você tirou do arquivo e precisa apagar.",
+     "en": "`kubectl apply` compares three things: the file, the cluster and the **last applied file**, which is stored in the object itself. That is how it knows what you removed from the file and must be deleted."
+    },
+    "codigo": "campo no arquivo         o arquivo vence\nestava e saiu dele       e apagado do cluster\nnunca esteve no arquivo  fica como esta, calado",
+    "nota": {
+     "pt": "O terceiro caso é o traiçoeiro: algo acrescentado à mão, num campo que o arquivo nunca citou, não aparece no `diff` nem some com o `apply`. É preciso olhar o objeto.",
+     "en": "The third case is the treacherous one: something added by hand, in a field the file never mentioned, does not show in `diff` nor go away with `apply`. You have to look at the object."
+    }
+   }
+  ],
+  "confira": {
+   "pergunta": {
+    "pt": "O `kubectl diff` mostra `-  replicas: 8` e `+  replicas: 2`. O que acontece se você rodar `kubectl apply` com esse arquivo?",
+    "en": "`kubectl diff` shows `-  replicas: 8` and `+  replicas: 2`. What happens if you run `kubectl apply` with that file?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "O arquivo passa a dizer 8, que é o que está no ar",
+      "en": "The file starts saying 8, which is what is live"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O `apply` nunca escreve no seu arquivo. O caminho é só de ida.",
+      "en": "`apply` never writes to your file. The path goes one way."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Nada muda, porque o cluster já está com mais do que o pedido",
+      "en": "Nothing changes, since the cluster already has more than asked"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O número é exato, e não um mínimo.",
+      "en": "The number is exact, not a minimum."
+     }
+    },
+    {
+     "texto": {
+      "pt": "O cluster cai de 8 para 2 cópias, porque o arquivo pede 2",
+      "en": "The cluster drops from 8 to 2 copies, since the file asks for 2"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. Se as 8 estavam ali por um bom motivo, você acaba de derrubar seis. Por isso se olha antes.",
+      "en": "Yes. If the 8 were there for a good reason, you have just taken down six. That is why you look first."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Ele recusa, porque o cluster foi alterado por outra pessoa",
+      "en": "It refuses, since the cluster was changed by someone else"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O `apply` não pergunta quem mudou. Ele aplica o arquivo.",
+      "en": "`apply` does not ask who changed it. It applies the file."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "agora": "2026-03-16T18:00:00",
+  "cwd": "~/farol",
+  "cluster": true,
+  "imagens": {
+   "painel:1.0": {
+    "arquivos": {
+     "Dockerfile": [
+      "FROM busybox:1.36",
+      "WORKDIR /app",
+      "COPY . .",
+      "RUN chmod +x iniciar.sh",
+      "ENV VERSAO=1.0",
+      "USER 1000",
+      "CMD [\"./iniciar.sh\"]"
+     ],
+     "iniciar.sh": [
+      "#!/bin/sh",
+      "echo \"painel $VERSAO: lendo a configuracao\"",
+      "[ -n \"$ESTOQUE_URL\" ] || { echo \"erro: a variavel ESTOQUE_URL nao foi definida\" >&2; exit 1; }",
+      "echo \"painel no ar na porta 8080\"",
+      "exec httpd -f -p 8080 -h /app/www"
+     ],
+     "www/index.html": "painel 1.0",
+     "www/saude": "ok"
+    }
+   },
+   "painel:1.1": {
+    "arquivos": {
+     "Dockerfile": [
+      "FROM busybox:1.36",
+      "WORKDIR /app",
+      "COPY . .",
+      "RUN chmod +x iniciar.sh",
+      "ENV VERSAO=1.1",
+      "USER 1000",
+      "CMD [\"./iniciar.sh\"]"
+     ],
+     "iniciar.sh": [
+      "#!/bin/sh",
+      "echo \"painel $VERSAO: lendo a configuracao\"",
+      "[ -n \"$ESTOQUE_URL\" ] || { echo \"erro: a variavel ESTOQUE_URL nao foi definida\" >&2; exit 1; }",
+      "echo \"painel no ar na porta 8080\"",
+      "exec httpd -f -p 8080 -h /app/www"
+     ],
+     "www/index.html": "painel 1.1",
+     "www/saude": "ok"
+    }
+   }
+  },
+  "arquivos": {
+   "~/farol/painel.yaml": [
+    "apiVersion: v1",
+    "kind: Service",
+    "metadata:",
+    "  name: painel",
+    "spec:",
+    "  selector:",
+    "    app: painel",
+    "  ports:",
+    "    - port: 80",
+    "      targetPort: 8080",
+    "---",
+    "apiVersion: apps/v1",
+    "kind: Deployment",
+    "metadata:",
+    "  name: painel",
+    "spec:",
+    "  replicas: 3",
+    "  selector:",
+    "    matchLabels:",
+    "      app: painel",
+    "  template:",
+    "    metadata:",
+    "      labels:",
+    "        app: painel",
+    "    spec:",
+    "      containers:",
+    "        - name: painel",
+    "          image: painel:1.0",
+    "          env:",
+    "            - name: ESTOQUE_URL",
+    "              value: http://estoque:9000",
+    "          readinessProbe:",
+    "            httpGet:",
+    "              path: /saude",
+    "              port: 8080",
+    "            periodSeconds: 5"
+   ],
+   "~/farol/RECADOS.txt": [
+    "14/03  Lumen  testei a painel:1.1 direto no cluster, com MODO=teste. Pode desfazer.",
+    "16/03  Relay  subi para 6 copias: o festival vai ate domingo e com 3 a pagina travou. Fica assim."
+   ]
+  },
+  "preparar": [
+   "cd ~/farol; git init -q -b main; git add painel.yaml; git -c user.name=Patch -c user.email=patch@centro.local commit -qm \"Painel no cluster\"; kubectl apply -f painel.yaml >/dev/null; kubectl rollout status deploy/painel >/dev/null",
+   "sleep 86400",
+   "kubectl set image deploy/painel painel=painel:1.1 >/dev/null; kubectl set env deploy/painel MODO=teste >/dev/null; sleep 60; kubectl scale deploy/painel --replicas=6 >/dev/null; sleep 60"
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Onde os dois discordam",
+    "en": "Where the two disagree"
+   },
+   "painel": [
+    "cluster",
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "Compare o `painel.yaml` com o cluster, **sem aplicar nada**. Há dois campos diferentes.\n\nGrave em `~/diferencas.txt` uma linha para cada um, nesta ordem: nome do campo, valor no cluster, valor no arquivo. Exemplo de formato: `replicas 9 1`.",
+    "en": "Compare `painel.yaml` with the cluster, **without applying anything**. Two fields differ.\n\nWrite one line for each to `~/diferencas.txt`, in this order: field name, value in the cluster, value in the file. Example of the format: `replicas 9 1`."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "As cópias: no cluster e no arquivo",
+      "en": "The copies: in the cluster and in the file"
+     },
+     "prova": "grep -Eq \"^replicas:? +6 +3$\" ~/diferencas.txt"
+    },
+    {
+     "texto": {
+      "pt": "A imagem: no cluster e no arquivo",
+      "en": "The image: in the cluster and in the file"
+     },
+     "prova": "grep -Eq \"^image:? +painel:1.1 +painel:1.0$\" ~/diferencas.txt"
+    },
+    {
+     "texto": {
+      "pt": "O cluster continua como estava",
+      "en": "The cluster is still as it was"
+     },
+     "prova": "test \"$(kubectl get deploy painel -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" = \"6 painel:1.1\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`kubectl diff -f painel.yaml`. As linhas de `generation` são contagem interna do cluster: pode ignorar.",
+     "en": "`kubectl diff -f painel.yaml`. The `generation` lines are the cluster’s own counter: you can ignore them."
+    },
+    {
+     "pt": "`-` é o cluster, `+` é o arquivo.",
+     "en": "`-` is the cluster, `+` is the file."
+    }
+   ],
+   "solucao": [
+    "kubectl diff -f painel.yaml | grep \"^[-+] \"",
+    "cat > ~/diferencas.txt <<'FIM'\nreplicas 6 3\nimage painel:1.1 painel:1.0\nFIM"
+   ],
+   "avisos": [
+    {
+     "linha": "kubectl (apply|scale|set|rollout|patch)",
+     "prova": "test \"$(kubectl get deploy painel -o jsonpath='{.spec.replicas} {.spec.template.spec.containers[0].image}')\" != \"6 painel:1.1\"",
+     "diga": {
+      "pt": "Você já mudou o cluster, antes de saber se as 6 cópias tinham motivo. Zere a cena e comece pelo `kubectl diff`, que só olha.",
+      "en": "You have already changed the cluster, before knowing whether the 6 copies had a reason. Reset the scene and start with `kubectl diff`, which only looks."
+     }
+    },
+    {
+     "prova": "grep -Eq \"^replicas:? +3 +6|^image:? +painel:1.0 +painel:1.1\" ~/diferencas.txt",
+     "diga": {
+      "pt": "Os lados estão trocados. No `kubectl diff`, o `-` é o que está no ar e o `+` é o que o arquivo pede.",
+      "en": "The sides are swapped. In `kubectl diff`, `-` is what is live and `+` is what the file asks for."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Dois campos fora do lugar, e nenhum dedo no cluster até agora.",
+    "en": "Two fields out of place, and not one finger on the cluster so far."
+   }
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "O que o apply não vê",
+    "en": "What apply cannot see"
+   },
+   "painel": [
+    "cluster"
+   ],
+   "pedido": {
+    "pt": "Além da imagem e das cópias, Lumen tinha acrescentado à mão uma variável `MODO=teste`. O `painel.yaml` nunca citou essa variável, e o `diff` não falou dela.",
+    "en": "Besides the image and the copies, Lumen had added by hand a variable `MODO=teste`. `painel.yaml` never mentioned it, and `diff` said nothing about it."
+   },
+   "comando": "kubectl apply -f painel.yaml; kubectl get deploy painel -o jsonpath='{range .spec.template.spec.containers[0].env[*]}{.name}={.value}{\"\\n\"}{end}'",
+   "pergunta": {
+    "pt": "Depois de aplicar o arquivo, quais variáveis o painel tem?",
+    "en": "After applying the file, which variables does the panel have?"
+   },
+   "explica": {
+    "pt": "O `apply` cuida do que está no arquivo e do que **já esteve** nele. A `MODO` nunca esteve, então ele não a considera sua. Por isso “apliquei e o `diff` está limpo” ainda não prova que o cluster é igual ao arquivo.",
+    "en": "`apply` takes care of what is in the file and of what **used to be** in it. `MODO` never was, so it does not consider it its own. That is why “I applied it and `diff` is clean” does not yet prove the cluster matches the file."
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Só a do arquivo: o `apply` deixa tudo igual a ele",
+      "en": "Only the one in the file: `apply` makes everything match it"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Nenhuma: a lista `env` é trocada e fica vazia",
+      "en": "None: the `env` list is replaced and ends up empty"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Só a `MODO`: o que foi feito à mão tem prioridade",
+      "en": "Only `MODO`: what was done by hand takes priority"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "A do arquivo e também a `MODO`, que ninguém tirou",
+      "en": "The one in the file and also `MODO`, which nobody removed"
+     },
+     "ok": true
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Qual mudança fica",
+    "en": "Which change stays"
+   },
+   "painel": [
+    "cluster",
+    "arquivos",
+    "git"
+   ],
+   "preparar": [
+    "kubectl scale deploy/painel --replicas=6 >/dev/null",
+    "kubectl get deploy painel -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -q 1.0 || kubectl apply -f ~/farol/painel.yaml >/dev/null; kubectl scale deploy/painel --replicas=6 >/dev/null; sleep 30; cd ~/farol"
+   ],
+   "pedido": {
+    "pt": "Seu `apply` derrubou três cópias, e Relay subiu para 6 de novo. O `RECADOS.txt` conta o motivo de cada mudança feita à mão.\n\nLeia e decida: o que tinha motivo vai para o `painel.yaml` e para um commit; o que era teste sai do cluster. No fim, arquivo e cluster dizem a mesma coisa.",
+    "en": "Your `apply` took down three copies, and Relay went up to 6 again. `RECADOS.txt` tells the reason for each change made by hand (Lumen tried `painel:1.1` with MODO=teste and says it can be undone; Relay went up to 6 copies because of the festival, and wants it kept).\n\nRead it and decide: what had a reason goes into `painel.yaml` and into a commit; what was a test leaves the cluster. In the end, file and cluster say the same thing."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "As cópias do festival estão no arquivo e no ar",
+      "en": "The festival’s copies are in the file and live"
+     },
+     "prova": "cd ~/farol; grep -Eq \"^  replicas: 6$\" painel.yaml && kubectl rollout status deploy/painel --timeout=60s >/dev/null 2>&1 && test \"$(kubectl get deploy painel -o jsonpath='{.status.readyReplicas}')\" = 6"
+    },
+    {
+     "texto": {
+      "pt": "O teste de Lumen saiu: imagem 1.0 e nenhuma `MODO`",
+      "en": "Lumen’s test is gone: image 1.0 and no `MODO`"
+     },
+     "prova": "test \"$(kubectl get deploy painel -o jsonpath='{range .spec.template.spec.containers[0].env[*]}{.name}={.value}{\"\\n\"}{end}')\" = \"ESTOQUE_URL=http://estoque:9000\" && kubectl get deploy painel -o yaml | grep -q \"image: painel:1.0\" && ! grep -q \"MODO\" ~/farol/painel.yaml"
+    },
+    {
+     "texto": {
+      "pt": "O arquivo do último commit não difere do cluster",
+      "en": "The file in the latest commit does not differ from the cluster"
+     },
+     "prova": "cd ~/farol; git show HEAD:painel.yaml > /tmp/c.yaml && kubectl diff -f /tmp/c.yaml >/dev/null"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`kubectl set env deploy/painel MODO-`, com o sinal de menos no fim, tira a variável.",
+     "en": "`kubectl set env deploy/painel MODO-`, with the minus sign at the end, removes the variable."
+    },
+    {
+     "pt": "Depois de editar: `kubectl diff`, `kubectl apply`, `git commit`.",
+     "en": "After editing: `kubectl diff`, `kubectl apply`, `git commit`."
+    }
+   ],
+   "solucao": [
+    "cat RECADOS.txt",
+    "sed -i 's/replicas: 3/replicas: 6/' painel.yaml",
+    "kubectl set env deploy/painel MODO-",
+    "kubectl diff -f painel.yaml",
+    "kubectl apply -f painel.yaml",
+    "git commit -am \"Seis copias do painel ate o fim do festival\""
+   ],
+   "avisos": [
+    {
+     "linha": "kubectl (apply|scale|rollout)",
+     "prova": "test \"$(kubectl get deploy painel -o jsonpath='{.spec.replicas}')\" -lt 6",
+     "diga": {
+      "pt": "O painel voltou a menos de 6 cópias no meio do festival, e já se sabe que com 3 a página trava. Essa mudança tinha motivo: leve o 6 para o arquivo.",
+      "en": "The panel is back to fewer than 6 copies in the middle of the festival, and we already know that with 3 the page hangs. That change had a reason: take the 6 into the file."
+     }
+    },
+    {
+     "linha": "kubectl|git commit",
+     "prova": "cd ~/farol; grep -q \"replicas: 6\" painel.yaml && kubectl diff -f painel.yaml >/dev/null && test -z \"$(git status --porcelain painel.yaml)\" && kubectl get deploy painel -o jsonpath='{range .spec.template.spec.containers[0].env[*]}{.name}={.value}{\"\\n\"}{end}' | grep -q MODO",
+     "diga": {
+      "pt": "O `diff` está limpo, e a `MODO=teste` continua no painel. Ela nunca esteve no arquivo, então ninguém reclama dela. Tire com `kubectl set env`.",
+      "en": "`diff` is clean, and `MODO=teste` is still in the panel. It was never in the file, so nobody complains about it. Remove it with `kubectl set env`."
+     }
+    },
+    {
+     "linha": "kubectl apply",
+     "prova": "cd ~/farol; grep -q \"replicas: 6\" painel.yaml && kubectl diff -f painel.yaml >/dev/null && ! git diff --quiet HEAD -- painel.yaml",
+     "caminho": true,
+     "diga": {
+      "pt": "Cluster e arquivo batem. Só que o arquivo mudou apenas no seu computador: falta o commit para o resto da equipe saber.",
+      "en": "Cluster and file match. But the file changed only on your computer: the commit is missing for the rest of the team to know."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Uma mudança entrou para a história, a outra saiu do ar. As duas com motivo escrito.",
+    "en": "One change went into history, the other went away. Both with a written reason."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Perguntar toda noite",
+    "en": "Asking every night"
+   },
+   "painel": [
+    "arquivos",
+    "cluster"
+   ],
+   "preparar": [
+    "cat > ~/farol/painel.yaml <<'FIM'\napiVersion: v1\nkind: Service\nmetadata:\n  name: painel\nspec:\n  selector:\n    app: painel\n  ports:\n    - port: 80\n      targetPort: 8080\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: painel\nspec:\n  replicas: 6\n  selector:\n    matchLabels:\n      app: painel\n  template:\n    metadata:\n      labels:\n        app: painel\n    spec:\n      containers:\n        - name: painel\n          image: painel:1.0\n          env:\n            - name: ESTOQUE_URL\n              value: http://estoque:9000\n          readinessProbe:\n            httpGet:\n              path: /saude\n              port: 8080\n            periodSeconds: 5\nFIM",
+    "cd ~/farol; git diff --quiet || git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Seis copias do painel ate o fim do festival\"; kubectl set env deploy/painel MODO- >/dev/null; kubectl apply -f painel.yaml >/dev/null; kubectl rollout status deploy/painel >/dev/null"
+   ],
+   "pedido": {
+    "pt": "Ninguém vai rodar esse `diff` à mão todo dia. Escreva o `confere.sh`, que recebe o nome do arquivo e:\n\n- escreve `igual` e termina com **0**;\n- escreve `divergiu` e termina com **1**;\n- escreve `nao consegui conferir` e termina com **2**, quando a própria comparação falhar.\n\nEle só olha: não corrige nada sozinho.",
+    "en": "Nobody is going to run that `diff` by hand every day. Write `confere.sh`, which takes the file name and:\n\n- prints `igual` (same) and ends with **0**;\n- prints `divergiu` (drifted) and ends with **1**;\n- prints `nao consegui conferir` (could not check) and ends with **2**, when the comparison itself fails.\n\nIt only looks: it fixes nothing on its own."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Tudo certo: `igual`, código 0",
+      "en": "All fine: `igual`, code 0"
+     },
+     "prova": "cd ~/farol; true; s=$(bash confere.sh painel.yaml 2>&1); c=$?; test $c = 0 && echo \"$s\" | grep -qi \"igual\""
+    },
+    {
+     "texto": {
+      "pt": "Alguém mexeu: `divergiu`, código 1, e nada é corrigido",
+      "en": "Someone changed it: `divergiu`, code 1, and nothing is fixed"
+     },
+     "prova": "cd ~/farol; kubectl scale deploy/painel --replicas=2 >/dev/null; s=$(bash confere.sh painel.yaml 2>&1); c=$?; test $c = 1 && echo \"$s\" | grep -qi \"divergiu\" && test \"$(kubectl get deploy painel -o jsonpath='{.spec.replicas}')\" = 2"
+    },
+    {
+     "texto": {
+      "pt": "Arquivo que não existe: `nao consegui conferir`, código 2",
+      "en": "File that does not exist: `nao consegui conferir`, code 2"
+     },
+     "prova": "cd ~/farol; true; s=$(bash confere.sh nao-existe.yaml 2>&1); c=$?; test $c = 2 && echo \"$s\" | grep -qi \"nao consegui\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "O código do `kubectl diff` já separa os três casos: 0, 1 e maior que 1. Guarde o `$?` antes de fazer outra coisa.",
+     "en": "The exit code of `kubectl diff` already tells the three cases apart: 0, 1 and greater than 1. Save `$?` before doing anything else."
+    },
+    {
+     "pt": "Um `case $? in 0) … ;; 1) … ;; *) … ;; esac` resolve.",
+     "en": "A `case $? in 0) … ;; 1) … ;; *) … ;; esac` does it."
+    }
+   ],
+   "solucao": [
+    "cat > confere.sh <<'FIM'\n#!/bin/bash\narquivo=${1:?uso: confere.sh ARQUIVO}\nkubectl diff -f \"$arquivo\" > /tmp/diferenca.txt 2>&1\ncase $? in\n  0) echo \"igual\" ;;\n  1) echo \"divergiu\"; grep \"^[-+] \" /tmp/diferenca.txt; exit 1 ;;\n  *) echo \"nao consegui conferir\" >&2; cat /tmp/diferenca.txt >&2; exit 2 ;;\nesac\nFIM",
+    "bash confere.sh painel.yaml",
+    "bash confere.sh nao-existe.yaml || echo \"codigo $?\""
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/farol; bash confere.sh nao-existe.yaml 2>&1 | grep -qi divergiu",
+     "diga": {
+      "pt": "Com um arquivo que não existe, o script diz `divergiu`. Quem recebe o aviso vai procurar no lugar errado. O `if` trata tudo que não é 0 do mesmo jeito: separe o 1 do resto.",
+      "en": "With a file that does not exist, the script says `divergiu`. Whoever gets the alert will look in the wrong place. The `if` treats everything that is not 0 the same way: separate 1 from the rest."
+     }
+    },
+    {
+     "prova": "cd ~/farol; test -f confere.sh; kubectl scale deploy/painel --replicas=2 >/dev/null; bash confere.sh painel.yaml >/dev/null 2>&1; test \"$(kubectl get deploy painel -o jsonpath='{.spec.replicas}')\" != 2",
+     "diga": {
+      "pt": "O script aplicou o arquivo sozinho. Ontem isso teria derrubado três cópias no meio do festival. Aqui ele só avisa.",
+      "en": "The script applied the file on its own. Yesterday that would have taken down three copies in the middle of the festival. Here it only warns."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "“Não sei” é uma resposta diferente de “está errado”. Um vigia que confunde as duas logo é ignorado.",
+    "en": "“I don’t know” is a different answer from “it is wrong”. A watcher that confuses the two soon gets ignored."
+   }
+  },
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "Quando um robô aplica",
+    "en": "When a robot applies"
+   },
+   "pedido": {
+    "pt": "Muitas equipes vão um passo além: um programa dentro do cluster lê o repositório a cada poucos minutos e aplica o que está lá. É o que se chama de GitOps.",
+    "en": "Many teams go one step further: a program inside the cluster reads the repository every few minutes and applies what is there. That is called GitOps."
+   },
+   "pergunta": {
+    "pt": "Nesse cluster, com a correção automática ligada, a página trava às onze da noite e você precisa de mais cópias já. O que fazer?",
+    "en": "On that cluster, with automatic correction on, the page hangs at eleven at night and you need more copies now. What do you do?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Rodar `kubectl scale`, que é imediato, e avisar a equipe no dia seguinte",
+      "en": "Run `kubectl scale`, which is immediate, and tell the team the next day"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Em poucos minutos o robô lê o arquivo e desfaz. Parece mágica, e é só a regra funcionando.",
+      "en": "Within minutes the robot reads the file and undoes it. It looks like magic, and it is just the rule at work."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Desligar o robô durante a noite e religar quando o movimento passar",
+      "en": "Turn the robot off for the night and back on when the rush is over"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Enquanto isso ninguém vigia nada, e religar desfaz a sua mudança de qualquer jeito.",
+      "en": "Meanwhile nobody is watching anything, and turning it back on undoes your change anyway."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Mudar o número no arquivo, com revisão rápida, e deixar o robô aplicar",
+      "en": "Change the number in the file, with a quick review, and let the robot apply it"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. O caminho normal precisa ser rápido o bastante para a emergência, senão alguém cria um atalho.",
+      "en": "Yes. The normal path has to be fast enough for the emergency, or someone will make a shortcut."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Apagar o Deployment para o robô recriar com mais cópias",
+      "en": "Delete the Deployment so the robot recreates it with more copies"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Ele recria com o número do arquivo, que é o mesmo de antes. E a página cai nesse meio tempo.",
+      "en": "It recreates it with the number in the file, which is the same as before. And the page goes down in the meantime."
+     }
+    }
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "Por conta própria: a maré que mede rápido demais",
+   "en": "On your own: the tide that measures too fast"
+  },
+  "painel": [
+   "cluster",
+   "arquivos"
+  ],
+  "cenario": {
+   "agora": "2026-03-23T09:00:00",
+   "cwd": "~/mare",
+   "cluster": true,
+   "imagens": {
+    "mare:4": {
+     "arquivos": {
+      "Dockerfile": [
+       "FROM busybox:1.36",
+       "WORKDIR /app",
+       "COPY . .",
+       "RUN chmod +x iniciar.sh",
+       "USER 1000",
+       "CMD [\"./iniciar.sh\"]"
+      ],
+      "iniciar.sh": [
+       "#!/bin/sh",
+       "# le a configuracao uma vez, ao comecar",
+       "[ -n \"$INTERVALO\" ] || { echo \"erro: falta INTERVALO\" >&2; exit 1; }",
+       "mkdir -p /tmp/www",
+       "echo \"mare 4, medida a cada $INTERVALO segundos\" > /tmp/www/index.html",
+       "echo \"mare no ar, intervalo $INTERVALO\"",
+       "exec httpd -f -p 7000 -h /tmp/www"
+      ]
+     }
+    },
+    "boia:1": {
+     "arquivos": {
+      "Dockerfile": [
+       "FROM busybox:1.36",
+       "WORKDIR /app",
+       "COPY . .",
+       "RUN chmod +x iniciar.sh",
+       "ENV VERSAO=1",
+       "USER 1000",
+       "CMD [\"./iniciar.sh\"]"
+      ],
+      "iniciar.sh": [
+       "#!/bin/sh",
+       "echo \"boia $VERSAO: lendo a configuracao\"",
+       "echo \"boia no ar na porta 8080\"",
+       "exec httpd -f -p 8080 -h /app/www"
+      ],
+      "www/index.html": "boia 1",
+      "www/saude": "ok"
+     }
+    }
+   },
+   "arquivos": {
+    "~/mare/config.yaml": [
+     "apiVersion: v1",
+     "kind: ConfigMap",
+     "metadata:",
+     "  name: mare-config",
+     "data:",
+     "  INTERVALO: \"30\""
+    ],
+    "~/mare/mare.yaml": [
+     "apiVersion: v1",
+     "kind: Service",
+     "metadata:",
+     "  name: mare",
+     "spec:",
+     "  selector:",
+     "    app: mare",
+     "  ports:",
+     "    - port: 80",
+     "      targetPort: 7000",
+     "---",
+     "apiVersion: apps/v1",
+     "kind: Deployment",
+     "metadata:",
+     "  name: mare",
+     "spec:",
+     "  replicas: 2",
+     "  selector:",
+     "    matchLabels:",
+     "      app: mare",
+     "  template:",
+     "    metadata:",
+     "      labels:",
+     "        app: mare",
+     "    spec:",
+     "      containers:",
+     "        - name: mare",
+     "          image: mare:4",
+     "          envFrom:",
+     "            - configMapRef:",
+     "                name: mare-config",
+     "          readinessProbe:",
+     "            httpGet:",
+     "              path: /",
+     "              port: 7000",
+     "            periodSeconds: 5"
+    ]
+   },
+   "preparar": [
+    "cd ~/mare; kubectl apply -f . >/dev/null; kubectl create deployment boia --image=boia:1 >/dev/null; kubectl rollout status deploy/mare >/dev/null; sleep 3600",
+    "kubectl patch configmap mare-config -p '{\"data\":{\"INTERVALO\":\"2\"}}' >/dev/null; kubectl set env deploy/mare LUPA=sim >/dev/null; kubectl delete svc mare >/dev/null; sleep 600"
+   ]
+  },
+  "pedido": {
+   "pt": "O medidor de maré tem dois arquivos em `~/mare`, e os dois estão certos: uma medida a cada 30 segundos, um Service chamado `mare`. O que está no ar mede a cada 2 segundos, e `http://mare/` não responde.\n\nFaça o cluster voltar ao que está declarado, sem tirar o medidor do ar e sem mudar os arquivos. A `boia`, que roda no mesmo cluster, é de outra equipe. Confira **o que o programa está usando**, e não só o que o `diff` diz.",
+   "en": "The tide gauge has two files in `~/mare`, and both are right: one reading every 30 seconds, a Service called `mare`. What is live measures every 2 seconds, and `http://mare/` does not answer.\n\nBring the cluster back to what is declared, without taking the gauge down and without changing the files. `boia`, running on the same cluster, belongs to another team. Check **what the program is using**, not just what `diff` says."
+  },
+  "objetivos": [
+   {
+    "texto": {
+     "pt": "Pelo nome `mare`, o medidor diz 30 segundos",
+     "en": "Under the name `mare`, the gauge says 30 seconds"
+    },
+    "prova": "kubectl rollout status deploy/mare --timeout=60s >/dev/null 2>&1; kubectl exec deploy/mare -- wget -T 3 -qO- http://mare/ | grep -q \"a cada 30 segundos\""
+   },
+   {
+    "texto": {
+     "pt": "Nada feito à mão sobrou no Deployment",
+     "en": "Nothing done by hand is left in the Deployment"
+    },
+    "prova": "cd ~/mare; kubectl diff -f . >/dev/null && ! kubectl get deploy mare -o yaml | grep -q LUPA"
+   },
+   {
+    "texto": {
+     "pt": "Os arquivos e a `boia` ficaram como estavam",
+     "en": "The files and `boia` are as they were"
+    },
+    "prova": "grep -q \"INTERVALO: .30.$\" ~/mare/config.yaml && grep -q \"replicas: 2\" ~/mare/mare.yaml && kubectl get deploy boia >/dev/null"
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "`kubectl diff -f .` compara a pasta inteira. Um objeto que falta aparece só com linhas `+`.",
+    "en": "`kubectl diff -f .` compares the whole folder. A missing object shows up with `+` lines only."
+   },
+   {
+    "pt": "O programa lê a configuração uma vez, ao começar. `kubectl logs deploy/mare` conta com que valor ele começou.",
+    "en": "The program reads its configuration once, when it starts. `kubectl logs deploy/mare` tells which value it started with."
+   },
+   {
+    "pt": "`kubectl rollout restart deploy/mare` troca as cópias aos poucos, sem parar o serviço.",
+    "en": "`kubectl rollout restart deploy/mare` replaces the copies gradually, without stopping the service."
+   }
+  ],
+  "solucao": [
+   "kubectl diff -f . || true",
+   "kubectl apply -f .",
+   "kubectl logs deploy/mare",
+   "kubectl get deploy mare -o yaml | grep -A 3 'env:'",
+   "kubectl set env deploy/mare LUPA-",
+   "kubectl rollout restart deploy/mare",
+   "kubectl rollout status deploy/mare",
+   "kubectl exec deploy/mare -- wget -qO- http://mare/"
+  ],
+  "avisos": [
+   {
+    "linha": "kubectl delete",
+    "prova": "! kubectl get deploy mare boia >/dev/null 2>&1 || ! kubectl get pods -l app=mare | grep -q 1/1",
+    "diga": {
+     "pt": "Apagar para recriar tira o serviço do ar. O `apply` e o `rollout restart` chegam ao mesmo lugar trocando uma cópia de cada vez. Zere a cena e tente por aí.",
+     "en": "Deleting to recreate takes the service down. `apply` and `rollout restart` get to the same place replacing one copy at a time. Reset the scene and try that way."
+    }
+   },
+   {
+    "linha": "kubectl (exec|logs|diff|rollout)",
+    "prova": "cd ~/mare; kubectl diff -f . >/dev/null && kubectl logs deploy/mare | grep -q 'intervalo 2$'",
+    "caminho": true,
+    "diga": {
+     "pt": "O `diff` está limpo e o programa ainda usa o valor antigo. Mudar o ConfigMap não avisa quem já leu: as cópias precisam começar de novo.",
+     "en": "`diff` is clean and the program still uses the old value. Changing the ConfigMap does not tell those who already read it: the copies have to start again."
+    }
+   },
+   {
+    "prova": "! grep -q \"INTERVALO: .30\" ~/mare/config.yaml || grep -q LUPA ~/mare/mare.yaml",
+    "diga": {
+     "pt": "Desta vez os arquivos estavam certos, e você levou para eles o que foi feito à mão. Zere a cena e faça o caminho contrário.",
+     "en": "This time the files were right, and you took into them what was done by hand. Reset the scene and go the other way."
+    }
+   }
+  ],
+  "sucesso": {
+   "pt": "O arquivo, o cluster e o programa: três lugares, um valor só. Você conferiu o último, que é o que mede a maré.",
+   "en": "The file, the cluster and the program: three places, a single value. You checked the last one, which is the one measuring the tide."
+  }
+ },
+ "conceitos": [
+  {
+   "termo": {
+    "pt": "divergência (drift)",
+    "en": "drift"
+   },
+   "def": {
+    "pt": "Quando o que está no ar deixa de ser o que está escrito. Resolve-se decidindo qual dos dois está certo, e só depois com comandos.",
+    "en": "When what is live stops being what is written. You solve it by deciding which of the two is right, and only then with commands."
+   }
+  },
+  {
+   "termo": "kubectl diff",
+   "def": {
+    "pt": "Mostra o que um `apply` mudaria. Código 0: nada; 1: há diferença; maior que 1: não deu para comparar.",
+    "en": "Shows what an `apply` would change. Code 0: nothing; 1: there is a difference; greater than 1: it could not compare."
+   }
+  },
+  {
+   "termo": "GitOps",
+   "def": {
+    "pt": "Um programa lê o repositório e aplica no ambiente, sem parar. Quem quer mudar o ambiente muda o arquivo.",
+    "en": "A program reads the repository and applies it to the environment, all the time. Whoever wants to change the environment changes the file."
+   }
+  },
+  {
+   "termo": "rollout restart",
+   "def": {
+    "pt": "Troca todas as cópias, aos poucos, com a mesma receita. Serve quando a configuração mudou e o programa só a lê ao começar.",
+    "en": "Replaces every copy, gradually, with the same recipe. Useful when the configuration changed and the program only reads it at start."
+   }
+  }
+ ],
+ "limites": {
+  "pt": "Aqui o arquivo descreve só o que roda no cluster. Declarar também as máquinas, as redes e o próprio cluster é o trabalho do Terraform, e entregar uma versão nova para poucas pessoas primeiro se chama canário. Os dois são assunto do Termite, o curso que vem depois deste.",
+  "en": "Here the file only describes what runs in the cluster. Declaring the machines, the networks and the cluster itself too is Terraform’s job, and releasing a new version to a few people first is called a canary. Both are covered in Termite, the course that comes after this one."
+ },
+ "trabalho": {
+  "pt": "Antes de aplicar um arquivo num ambiente que você não conhece, rode o `diff`. Se aparecer algo que você não esperava, pergunte quem fez e por quê antes de apagar: às vezes é o conserto que segurou a noite de alguém.",
+  "en": "Before applying a file to an environment you do not know, run `diff`. If something unexpected shows up, ask who did it and why before erasing it: sometimes it is the fix that held someone’s night together."
+ },
+ "despedida": {
+  "pt": "O festival acabou. Baixei para 3, no arquivo.",
+  "en": "The festival is over. I brought it down to 3, in the file."
+ }
+}

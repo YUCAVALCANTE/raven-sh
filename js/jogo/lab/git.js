@@ -399,7 +399,7 @@ const G = {
     return c;
   },
   commit(a, io, raiz, r) {
-    const { o } = opcoes(a, 'm:aqvn', { message: 'm', all: 'a', amend: 'E', 'no-edit': 'N', 'allow-empty': 'P', 'no-verify': 'n' });
+    const { o } = opcoes(a, 'm:aqvn', { message: 'm', all: 'a', quiet: 'q', amend: 'E', 'no-edit': 'N', 'allow-empty': 'P', 'no-verify': 'n' });
     const h0 = headDe(r), c0 = h0 && r.commits[h0];
     if (o.a) { const { arv } = trabalho(this, raiz); for (const p of [...Object.keys(r.index), ...(r.merge?.conflitos || [])]) if (arv[p]) r.index[p] = { c: arv[p].c, x: arv[p].x }; else delete r.index[p]; if (r.merge) r.merge.conflitos = []; }
     if (r.merge?.conflitos.length) { r.merge.conflitos.forEach(p => io.sai(`U\t${p}`)); return io.erro('error: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use \'git add/rm <file>\'\nhint: as appropriate to mark resolution and make a commit.\nfatal: Exiting because of an unresolved conflict.', 128); }
@@ -409,8 +409,9 @@ const G = {
     if (!r.merge && !o.P && !o.E && !mudou(base, r.index).length) { status(this, io, raiz, r); return 1; }
     if (o.m != null && !msg.trim()) return io.erro('Aborting commit due to empty commit message.');
     if (!msg) { msg = o.E ? c0.corpo : r.merge?.msg ? r.merge.msg + (o.N && r.merge.teve ? `\n\n# Conflicts:\n${r.merge.teve.map(p => '#\t' + p).join('\n')}` : '') : ''; if (!msg) return io.erro('error: the lab needs a message: git commit -m "what changed"'); if (!o.N) this.nota('(git would open an editor with the message; the lab keeps the suggested one)'); }
-    if (o.E) { const autor = { autor: c0.autor, email: c0.email, data: c0.data }; fazerCommit(this, io, r, { msg, pais: c0.pais, autor, extra: { amend: true, log: `commit (amend): ${msg.split('\n')[0]}` }, mostrarData: true }); return 0; }
-    fazerCommit(this, io, r, { msg, pais: [h0, r.merge && !r.merge.tipo ? r.merge.hash : null].filter(Boolean), extra: r.merge && !r.merge.tipo ? { log: `commit (merge): ${msg.split('\n')[0]}` } : {} });
+    const saida = o.q ? { ...io, sai() {}, erro: io.erro, nota: io.nota } : io; // -q: o commit entra calado
+    if (o.E) { const autor = { autor: c0.autor, email: c0.email, data: c0.data }; fazerCommit(this, saida, r, { msg, pais: c0.pais, autor, extra: { amend: true, log: `commit (amend): ${msg.split('\n')[0]}` }, mostrarData: true }); return 0; }
+    fazerCommit(this, saida, r, { msg, pais: [h0, r.merge && !r.merge.tipo ? r.merge.hash : null].filter(Boolean), extra: r.merge && !r.merge.tipo ? { log: `commit (merge): ${msg.split('\n')[0]}` } : {} });
   },
   log(a, io, raiz, r) {
     const k = a.indexOf('--'), curto = (k < 0 ? a : a.slice(0, k)).flatMap(x => /^-\d+$/.test(x) ? ['-n', x.slice(1)] : [x]).concat(k < 0 ? [] : a.slice(k));
@@ -640,10 +641,12 @@ const git = function (a, io) {
   if (!sub || sub === 'help' || sub === '--help') { io.sai('usage: git <command> [<args>]\n\nIn the lab: init clone status add commit log show diff branch switch checkout restore reset revert\n  merge rebase cherry-pick stash rm mv tag remote fetch pull push config blame reflog ls-files check-ignore clean'); return sub ? 0 : 1; }
   if (sub === '--version' || sub === 'version') { io.sai('git version 2.43.0'); return 0; }
   if (sub === 'init') {
-    const bare = r.includes('--bare'), p = r.find(x => x[0] !== '-'), abs = p ? this.caminho(p) : this.cwd; if (r.includes('-b')) r = r.filter(x => x !== '-b');
-    if (bare) { this.mkdirp(abs); (this.mundo.remotos ??= {})[abs] = novoRepo(); io.sai(`Initialized empty Git repository in ${abs}/`); return 0; }
-    if (this.repos.has(abs)) { io.sai(`Reinitialized existing Git repository in ${abs}/.git/`); return 0; } if (!this.fs.has(abs)) this.mkdirp(abs); if (!this.pode(this.fs.get(abs), 'w')) return io.erro(`${abs}/.git: Permission denied`);
-    this.repos.set(abs, novoRepo()); this.fs.set(abs + '/.git', this.novoNo('d')); io.sai(`Initialized empty Git repository in ${abs}/.git/`); return 0;
+    let ramo = 'main', quieto = false; const pos = [], sai = t => { if (!quieto) io.sai(t); }; let bare = false;
+    for (let i = 0; i < r.length; i++) { const x = r[i]; if (x === '--bare') bare = true; else if (x === '-q' || x === '--quiet') quieto = true; else if (x === '-b' || x === '--initial-branch') ramo = r[++i]; else if (x.startsWith('--initial-branch=')) ramo = x.slice(17); else if (x[0] === '-') throw new SemOpcao(x); else pos.push(x); }
+    const p = pos[0], abs = p ? this.caminho(p) : this.cwd;
+    if (bare) { this.mkdirp(abs); (this.mundo.remotos ??= {})[abs] = { ...novoRepo(), HEAD: ramo }; sai(`Initialized empty Git repository in ${abs}/`); return 0; }
+    if (this.repos.has(abs)) { sai(`Reinitialized existing Git repository in ${abs}/.git/`); return 0; } if (!this.fs.has(abs)) this.mkdirp(abs); if (!this.pode(this.fs.get(abs), 'w')) return io.erro(`${abs}/.git: Permission denied`);
+    this.repos.set(abs, { ...novoRepo(), HEAD: ramo }); this.fs.set(abs + '/.git', this.novoNo('d')); sai(`Initialized empty Git repository in ${abs}/.git/`); return 0;
   }
   if (sub === 'clone') {
     const [url, dest] = r.filter(x => x[0] !== '-'); const R = url && acharRemoto(this, url), nome = dest || (url || '').replace(/\/$/, '').replace(/\.git$/, '').split(/[/:]/).pop(), abs = this.caminho(nome);
