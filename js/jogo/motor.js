@@ -364,7 +364,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
         : nv === 2 ? L('Você fez as etapas sozinho. Resolva a transferência sem o exemplo para chegar a Transferir.', 'You did the steps on your own. Solve the transfer without the example to reach Transfer.')
           : L('Você fez tudo e ainda aplicou a ideia num caso novo.', 'You did it all and applied the idea to a new case.')),
       conceitos.length ? janela(L('caderno.txt', 'notebook.txt'), h('h2', {}, L('Para o caderno', 'For your notebook')),
-        h('dl', { class: 'resumo' }, conceitos.map(c => [h('dt', {}, h('b', {}, h('code', { class: 'cod' }, c.termo))), h('dd', { style: 'margin:0 0 8px' }, rico(tx(c.def)))]))) : null,
+        h('dl', { class: 'resumo' }, conceitos.map(c => [h('dt', {}, h('b', {}, h('code', { class: 'cod' }, tx(c.termo)))), h('dd', { style: 'margin:0 0 8px' }, rico(tx(c.def)))]))) : null,
       def.limites ? janela(L('limites.txt', 'limits.txt'), h('h2', {}, L('Até onde isso vai', 'How far this goes')), paragrafos(def.limites)) : null,
       def.trabalho ? janela(L('no-trabalho.txt', 'at-work.txt'), h('h2', {}, L('No trabalho', 'At work')), paragrafos(def.trabalho)) : null,
       novas.length ? h('div', { class: 'retorno retorno-info', role: 'status' }, h('p', { class: 'retorno-titulo' }, L('Conquista nova!', 'New achievement!')), novas.map(c => h('p', {}, h('b', {}, tx(c.nome)), ' · ', tx(c.desc)))) : null,

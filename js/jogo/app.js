@@ -304,7 +304,7 @@ function telaCaderno() {
     const def = C.missoes[id], m = mundoDe(C, id);
     return h('section', { class: 'janela' }, h('div', { class: 'janela-barra', 'aria-hidden': 'true' }, `console-${dois(m.numero)}.txt`),
       h('div', { class: 'janela-corpo' }, h('h2', {}, `${dois(m.numero)} · ${tx(m.nome)}`),
-        h('dl', { class: 'resumo' }, (def.conceitos || []).map(c => [h('dt', {}, h('b', {}, h('code', { class: 'cod' }, c.termo))), h('dd', { style: 'margin:0 0 8px' }, rico(tx(c.def)))]))));
+        h('dl', { class: 'resumo' }, (def.conceitos || []).map(c => [h('dt', {}, h('b', {}, h('code', { class: 'cod' }, tx(c.termo)))), h('dd', { style: 'margin:0 0 8px' }, rico(tx(c.def)))]))));
   });
   limpar(raiz).append(h('div', { class: 'tela-simples envelope-estreito quadro' }, fundoSala(0),
     h('p', { class: 'sobre' }, 'Raven.sh'), h('h1', { tabindex: '-1' }, L('Caderno de comandos', 'Command notebook')),

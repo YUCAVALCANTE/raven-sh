@@ -111,6 +111,20 @@
     "en": "clone, refused push, fetch, pull and pull request"
    },
    "etapas": 5
+  },
+  {
+   "id": "t09",
+   "numero": 9,
+   "mundo": 6,
+   "titulo": {
+    "pt": "A revisão do Patch",
+    "en": "Patch’s review"
+   },
+   "tema": {
+    "pt": "ler um diff, pedir mudança e resolver conflito de regra",
+    "en": "reading a diff, asking for changes and solving a clash of rules"
+   },
+   "etapas": 5
   }
  ]
 }

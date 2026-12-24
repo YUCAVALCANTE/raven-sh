@@ -387,11 +387,12 @@ export function escapes(s) {
 // ---------- contas de $(( )) ----------
 // ler(nome) e gravar(nome, valor) acessam as variáveis; o texto já chega com os $x trocados.
 export function conta(texto, ler, gravar) {
-  const t = texto.match(/\s+|\d\w*|[A-Za-z_]\w*|\*\*|<<|>>|<=|>=|==|!=|&&|\|\||\+\+|--|[-+*/%]=|[-+*/%<>=!?:(),&|^~]/g)?.filter(x => x.trim()) || [];
+  const t = texto.match(/\s+|\d+#\w+|\d\w*|[A-Za-z_]\w*|\*\*|<<|>>|<=|>=|==|!=|&&|\|\||\+\+|--|[-+*/%]=|[-+*/%<>=!?:(),&|^~]/g)?.filter(x => x.trim()) || [];
   if (t.join('') !== texto.replace(/\s+/g, '')) throw new Error(`${texto}: syntax error: invalid arithmetic operator`);
   let i = 0;
   const num = x => {
     if (/^\d/.test(x)) {
+      const b = /^(\d+)#(\w+)$/.exec(x); if (b) { const v = parseInt(b[2], b[1]); if (Number.isNaN(v) || [...b[2]].some(c => Number.isNaN(parseInt(c, b[1])))) throw new Error(`${x}: value too great for base (error token is "${x}")`); return v; } // 10#08
       if (/^0[xX][0-9a-fA-F]+$/.test(x)) return parseInt(x, 16);
       if (/^0\d+$/.test(x)) { if (/[89]/.test(x)) throw new Error(`${x}: value too great for base (error token is "${x}")`); return parseInt(x, 8); }
       if (!/^\d+$/.test(x)) throw new Error(`${x}: value too great for base (error token is "${x}")`);

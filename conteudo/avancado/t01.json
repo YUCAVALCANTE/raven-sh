@@ -527,7 +527,10 @@
    }
   },
   {
-   "termo": "> e >>",
+   "termo": {
+    "pt": "> e >>",
+    "en": "> and >>"
+   },
    "def": {
     "pt": "O primeiro recomeça o arquivo; o segundo acrescenta no fim.",
     "en": "The first starts the file over; the second appends at the end."

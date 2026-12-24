@@ -232,6 +232,7 @@ true | false; echo $?; set -o pipefail; false | true; echo $?
 echo "\${PIPESTATUS[0]}"
 x=5; echo "$((x*2)) $((x/2)) $((x%2)) $((x>3)) $((x==5?1:0))"
 x=abc.tar.gz; echo \${x%.*} \${x%%.*} \${x#*.} \${x##*.} \${#x} \${x/a/A} \${x//a/A} \${x:1:3} \${x^^}
+h=08; echo $((10#$h + 1)) $((2#101)) $((16#ff)); echo $((h + 1)); echo $((10#0a))
 x=/a/b/c.db; echo "\${x##*/}" "\${x%/*}" "\${x/b/[Z]}" "p-\${x##*/}-\${x#'/'}"
 echo \${nada:-padrao} "\${nada:-com espaco}" \${nada-x}; nada=; echo "[\${nada-x}]" "[\${nada:-y}]"
 echo {a,b}{1,2} {1..5} {01..03} x{,y}
