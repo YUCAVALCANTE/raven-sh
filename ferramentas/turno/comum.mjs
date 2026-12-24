@@ -11,3 +11,5 @@ export const FAROL = 'git@github.com:centro/farol.git';
 // comandos dos cenários: escrever um arquivo linha a linha e fazer um commit com o nome de um colega
 export const gravar = (arq, linhas) => `cat > ${arq} <<'FIM'\n${linhas.join('\n')}\nFIM`;
 export const como = nome => `git -c user.name=${nome} -c user.email=${nome.toLowerCase()}@centro.local`;
+// a esteira mais simples do curso: um job que roda testes.sh em cada push na main e em cada pull request
+export const ESTEIRA = ['name: esteira', 'on:', '  push:', '    branches: [main]', '  pull_request:', 'jobs:', '  testes:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v4', '      - name: Testes', '        run: bash testes.sh'];

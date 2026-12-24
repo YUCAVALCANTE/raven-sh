@@ -97,6 +97,20 @@
     "en": ".gitignore, tracked files and leaked passwords"
    },
    "etapas": 6
+  },
+  {
+   "id": "t08",
+   "numero": 8,
+   "mundo": 6,
+   "titulo": {
+    "pt": "O repositório dos outros",
+    "en": "Other people’s repository"
+   },
+   "tema": {
+    "pt": "clone, push recusado, fetch, pull e pull request",
+    "en": "clone, refused push, fetch, pull and pull request"
+   },
+   "etapas": 5
   }
  ]
 }
