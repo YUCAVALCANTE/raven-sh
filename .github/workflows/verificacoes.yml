@@ -26,8 +26,35 @@ jobs:
         run: node testes/conteudo.test.mjs
       - name: Respostas sem padrão (posição e tamanho das alternativas)
         run: node testes/respostas.mjs
+      - name: Turno da noite gerado em dia (nível avançado)
+        run: node ferramentas/gerar_turno.mjs --conferir
+      - name: Turno da noite (as soluções resolvem os 14 chamados)
+        run: node testes/turno.test.mjs
+      - name: Esteira, gh e cluster do laboratório
+        run: node testes/lab_entrega.test.mjs
+      - name: Progresso salvo (estado antigo, no meio e completo)
+        run: node testes/estado.test.mjs
       - name: Páginas geradas em dia (SEO das aulas)
         run: node ferramentas/gerar_paginas.mjs --conferir
+
+  laboratorio:
+    # Roda a mesma linha no laboratório do turno e nas ferramentas de verdade. O laboratório imita o Ubuntu 24.04
+    # (coreutils da GNU e git 2.43), então a comparação roda dentro dele: outras versões escrevem as mensagens de outro jeito.
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    steps:
+      - name: Instalar as ferramentas comparadas
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends git bash coreutils findutils grep sed mawk diffutils tar gzip procps file tree less bc xxd python3 ca-certificates
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Comandos do dia a dia iguais aos do Linux
+        run: node testes/lab_real.test.mjs
+      - name: Git igual ao de verdade
+        run: node testes/git_real.test.mjs
 
   acessibilidade:
     # Abre o jogo no navegador e roda a auditoria de acessibilidade (axe-core WCAG 2.2 AA, reflow em 320 px,
@@ -54,3 +81,5 @@ jobs:
         run: node testes/acessibilidade.mjs http://localhost:8000/
       - name: Partida completa (os 11 consoles, do começo ao certificado)
         run: node testes/e2e/jogar.mjs http://localhost:8000/
+      - name: Turno da noite no navegador (os 14 chamados)
+        run: node testes/e2e/turno.mjs http://localhost:8000/

@@ -25,6 +25,7 @@ export function s(tag, attrs = {}, ...filhos) {
 // Ícones de traço pontilhado em grade de 16, como os de um sistema antigo.
 const ICONES = {
   fechar: 'M3 3h3v2H3zM10 3h3v2h-3zM5 5h6v2H5zM6 7h4v2H6zM5 9h6v2H5zM3 11h3v2H3zM10 11h3v2h-3z',
+  lampada: 'M5 1h6v1h1v1h1v5h-1v1h-1v2H5V9H4V8H3V3h1V2h1zM6 3v3h1V4h2V3zM5 12h6v1H5zM6 14h4v1H6z',
   ajustes: 'M2 3h7v2H2zM13 3h1v2h-1zM10 2h2v4h-2zM2 7h2v2H2zM8 7h6v2H8zM5 6h2v4H5zM2 11h7v2H2zM13 11h1v2h-1zM10 10h2v4h-2z',
   som: 'M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h2v10H6zM10 6h1v4h-1zM12 4h1v8h-1zM14 2h1v12h-1z',
   mudo: 'M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h2v10H6zM10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v2h-1zM13 6h1v1h-1zM14 5h1v1h-1zM11 9h1v1h-1zM10 10h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1z',
@@ -50,19 +51,27 @@ export const retrato = (quem, classe = '') => retratoVivo(quem, classe);
 
 export function fala(quem, ...conteudo) {
   return h('div', { class: `fala fala-${quem}` }, retrato(quem),
-    h('div', { class: 'fala-balao' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo.map(c => typeof c === 'string' ? h('p', {}, c) : c)));
+    h('div', { class: 'fala-balao' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo.map(c => typeof c === 'string' ? h('p', {}, rico(c)) : c)));
 }
 
 export function retorno(tipo, titulo, ...texto) {
   return h('div', { class: `retorno retorno-${tipo}`, role: tipo === 'nao' ? 'alert' : 'status' },
-    h('p', { class: 'retorno-titulo' }, titulo), ...texto.filter(Boolean).map(x => typeof x === 'string' ? h('p', {}, x) : x));
+    h('p', { class: 'retorno-titulo' }, titulo), ...texto.filter(Boolean).map(x => typeof x === 'string' ? h('p', {}, rico(x)) : x));
 }
 
 // Texto com `trechos de código` marcados entre crases vira <code>.
+// e trecho entre ** ** vira <strong> (com código dentro, se houver).
 export function rico(texto) {
-  const partes = String(texto).split(/`([^`]+)`/);
-  return partes.map((p, i) => i % 2 ? h('code', { class: 'cod' }, p) : p);
+  const out = []; let fim = 0; const t = String(texto);
+  for (const m of t.matchAll(/`([^`]+)`|\*\*(?=\S)((?:`[^`]*`|[^`])+?)\*\*/g)) {
+    if (m.index > fim) out.push(t.slice(fim, m.index));
+    out.push(m[1] != null ? h('code', { class: 'cod' }, m[1]) : h('strong', {}, rico(m[2]))); fim = m.index + m[0].length;
+  }
+  if (fim < t.length) out.push(t.slice(fim));
+  return out;
 }
+// parágrafos separados por linha em branco; linhas que começam com "- " viram lista
+export const paragrafos = texto => String(texto).split('\n\n').map(b => /^- /.test(b) ? h('ul', { class: 'lista-texto' }, b.split('\n').map(l => h('li', {}, rico(l.replace(/^- /, ''))))) : h('p', {}, rico(b)));
 export const p = (texto, attrs = {}) => h('p', attrs, rico(texto));
 
 // Escolha acessível: um grupo de botões; cada um mostra o retorno da alternativa.

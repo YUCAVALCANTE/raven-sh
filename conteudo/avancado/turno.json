@@ -1,0 +1,200 @@
+{
+ "chamados": [
+  {
+   "id": "t01",
+   "numero": 1,
+   "mundo": 1,
+   "titulo": {
+    "pt": "Onde foi que falhou?",
+    "en": "Where did it break?"
+   },
+   "tema": {
+    "pt": "ler log com grep e pipe",
+    "en": "reading logs with grep and pipes"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t02",
+   "numero": 2,
+   "mundo": 1,
+   "titulo": {
+    "pt": "As dez linhas que contam",
+    "en": "The ten lines that count"
+   },
+   "tema": {
+    "pt": "contar e ordenar com sort, uniq, cut e find",
+    "en": "counting and sorting with sort, uniq, cut and find"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t03",
+   "numero": 3,
+   "mundo": 2,
+   "titulo": {
+    "pt": "A pasta da equipe",
+    "en": "The team folder"
+   },
+   "tema": {
+    "pt": "dono, grupo e quem consegue entrar",
+    "en": "owner, group and who can get in"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t04",
+   "numero": 4,
+   "mundo": 3,
+   "titulo": {
+    "pt": "O serviço que não sobe",
+    "en": "The service that will not start"
+   },
+   "tema": {
+    "pt": "systemctl, journalctl, disco e porta",
+    "en": "systemctl, journalctl, disk and port"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t05",
+   "numero": 5,
+   "mundo": 4,
+   "titulo": {
+    "pt": "O script que falha direito",
+    "en": "The script that fails properly"
+   },
+   "tema": {
+    "pt": "conferir entrada, código de saída e cron",
+    "en": "checking input, exit codes and cron"
+   },
+   "etapas": 6
+  },
+  {
+   "id": "t06",
+   "numero": 6,
+   "mundo": 5,
+   "titulo": {
+    "pt": "Desfazer sem pânico",
+    "en": "Undo without panic"
+   },
+   "tema": {
+    "pt": "restore, amend, revert, stash e reflog",
+    "en": "restore, amend, revert, stash and reflog"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t07",
+   "numero": 7,
+   "mundo": 5,
+   "titulo": {
+    "pt": "O que não entra no Git",
+    "en": "What stays out of Git"
+   },
+   "tema": {
+    "pt": ".gitignore, arquivo já rastreado e senha vazada",
+    "en": ".gitignore, tracked files and leaked passwords"
+   },
+   "etapas": 6
+  },
+  {
+   "id": "t08",
+   "numero": 8,
+   "mundo": 6,
+   "titulo": {
+    "pt": "O repositório dos outros",
+    "en": "Other people’s repository"
+   },
+   "tema": {
+    "pt": "clone, push recusado, fetch, pull e pull request",
+    "en": "clone, refused push, fetch, pull and pull request"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t09",
+   "numero": 9,
+   "mundo": 6,
+   "titulo": {
+    "pt": "A revisão da Patch",
+    "en": "Patch’s review"
+   },
+   "tema": {
+    "pt": "ler um diff, pedir mudança e resolver conflito de regra",
+    "en": "reading a diff, asking for changes and solving a clash of rules"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t10",
+   "numero": 10,
+   "mundo": 7,
+   "titulo": {
+    "pt": "A esteira de verdade",
+    "en": "The real pipeline"
+   },
+   "tema": {
+    "pt": "log do GitHub Actions, YAML e o teste que faltava",
+    "en": "GitHub Actions logs, YAML and the missing test"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t11",
+   "numero": 11,
+   "mundo": 9,
+   "titulo": {
+    "pt": "Dois contêineres conversando",
+    "en": "Two containers talking"
+   },
+   "tema": {
+    "pt": "Dockerfile, rede entre contêineres, compose e volume",
+    "en": "Dockerfile, container networking, compose and volumes"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t12",
+   "numero": 12,
+   "mundo": 10,
+   "titulo": {
+    "pt": "O pod que reinicia sem parar",
+    "en": "The pod that keeps restarting"
+   },
+   "tema": {
+    "pt": "manifesto, sondas, diagnóstico e volta no Kubernetes",
+    "en": "manifests, probes, diagnosis and rollback in Kubernetes"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t13",
+   "numero": 13,
+   "mundo": 10,
+   "titulo": {
+    "pt": "O arquivo é a verdade",
+    "en": "The file is the truth"
+   },
+   "tema": {
+    "pt": "divergência entre o declarado e o que está no ar",
+    "en": "drift between what is declared and what is live"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t14",
+   "numero": 14,
+   "mundo": 11,
+   "titulo": {
+    "pt": "Plantão no Farol",
+    "en": "On call at the Lighthouse"
+   },
+   "tema": {
+    "pt": "um incidente do começo ao fim, sem roteiro",
+    "en": "an incident from start to finish, with no script"
+   },
+   "etapas": 5
+  }
+ ]
+}

@@ -6,9 +6,9 @@
 //  - ordenar: pôr passos na ordem certa (botões subir/descer, acessível por teclado).
 // No fim, a transferência (um caso novo, sem copiar) e a comemoração.
 import { tx, L, t } from './i18n.js';
-import { h, limpar, anunciar, fala, retorno, escolha, codigo, rico, janela, monitorCom } from './ui.js';
+import { h, limpar, anunciar, fala, retorno, escolha, codigo, rico, paragrafos, janela, monitorCom } from './ui.js';
 import * as E from './estado.js';
-import { shellPara, prepararEtapa, checarEtapa, marcaDe } from './laboratorio.js';
+import { shellPara, prepararEtapa, checarEtapa, marcaDe, avisoPara } from './laboratorio.js';
 import { criarTerminal } from './terminal.js';
 import { criarPainel } from './painel.js';
 import { nivel, xp } from './logica.js';
@@ -22,19 +22,22 @@ import { calcularConquistas } from './conquistas.js';
 
 const dois = n => String(n).padStart(2, '0');
 const salaDe = m => (m.final ? 11 : m.numero);
+// nas missões do turno da noite o lugar chama "chamado", não "console"
+const lugar = (def, m) => def.turno ? L(`Chamado ${dois(def.numero)} · ${tx(m.nome)}`, `Call ${dois(def.numero)} · ${tx(m.nome)}`) : L(`Console ${dois(m.numero)} · ${tx(m.nome)}`, `Console ${dois(m.numero)} · ${tx(m.nome)}`);
+const maquina = (def, m) => def.turno ? `turno-${dois(def.numero)}` : `console-${dois(m.numero)}`;
 const NOMES_NIVEL = () => [null, L('Reconhecer', 'Recognise'), L('Aplicar', 'Apply'), L('Transferir', 'Transfer')];
 
 // ---------- lição ----------
 export function mostrarLicao(C, id, raiz, { aoComecar }) {
   const def = C.missoes[id], m = mundoDe(C, id), l = def.licao;
-  const cab = cabecaFoco(0);
+  const cab = cabecaFoco(0, { turno: def.turno });
   const palco = h('div', { class: 'foco-palco envelope-estreito' });
   const barra = h('div', { class: 'barra-acao' });
-  limpar(raiz).append(h('article', { class: 'foco licao' }, fundoSala(salaDe(m)), cab, palco, barra));
+  limpar(raiz).append(h('article', { class: def.turno ? 'foco licao do-turno' : 'foco licao' }, fundoSala(salaDe(m), def.turno), cab, palco, barra));
   ev('licao_inicio', { licao: id });
 
   const ret = h('div', { 'aria-live': 'polite' });
-  const comecar = h('button', { class: 'btn primario grande', type: 'button', onclick: () => { E.marcarLicao(id); som('ligar'); aoComecar(); } }, L('Começar a missão', 'Start the mission'));
+  const comecar = h('button', { class: 'btn primario grande', type: 'button', onclick: () => { E.marcarLicao(id); som('ligar'); aoComecar(); } }, def.turno ? L('Atender o chamado', 'Take the call') : L('Começar a missão', 'Start the mission'));
   let respondeu = false;
   const grupo = escolha(l.confira.opcoes, (o, i, b) => {
     if (respondeu && grupo.querySelector('.certa')) return;
@@ -44,12 +47,13 @@ export function mostrarLicao(C, id, raiz, { aoComecar }) {
     if (o.ok) { respondeu = true; grupo.querySelectorAll('button').forEach(x => x.setAttribute('aria-disabled', 'true')); atualizarBarra(cab, 1); comecar.focus(); }
   });
   palco.classList.add('com-monitor');
-  palco.append(monitorCom(def.quem || 'raven', `console-${dois(m.numero)}: ~/licao`,
-    h('p', { class: 'etapa-rotulo' }, L(`Console ${dois(m.numero)} · ${tx(m.nome)}`, `Console ${dois(m.numero)} · ${tx(m.nome)}`)),
+  palco.append(monitorCom(def.quem || 'raven', `${maquina(def, m)}: ~/licao`,
+    h('p', { class: 'etapa-rotulo' }, lugar(def, m)),
     h('h1', { tabindex: '-1' }, tx(def.titulo)),
     fala(def.quem || 'raven', ...tx(def.abertura).split('\n\n')),
-    janela(L('a-ideia.txt', 'the-idea.txt'), h('h2', {}, L('A ideia', 'The idea')), ...tx(l.ideia).split('\n\n').map(x => h('p', {}, rico(x)))),
-    janela(L('exemplo-resolvido.sh', 'worked-example.sh'), h('h2', {}, L('Exemplo resolvido', 'Worked example')), codigo(tx(l.exemplo)), l.nota ? h('p', { class: 'small' }, rico(tx(l.nota))) : null, l.real ? codigo(l.real) : null),
+    janela(L('a-ideia.txt', 'the-idea.txt'), h('h2', {}, L('A ideia', 'The idea')), ...paragrafos(tx(l.ideia))),
+    ...(l.blocos || []).map(b => janela(b.arquivo, h('h2', {}, tx(b.titulo)), paragrafos(tx(b.texto)), b.codigo ? codigo(tx(b.codigo)) : null, b.nota ? paragrafos(tx(b.nota)) : null)),
+    !l.exemplo ? null : janela(L('exemplo-resolvido.sh', 'worked-example.sh'), h('h2', {}, L('Exemplo resolvido', 'Worked example')), codigo(tx(l.exemplo)), l.nota ? h('p', { class: 'small' }, rico(tx(l.nota))) : null, l.real ? codigo(l.real) : null),
     janela(L('confira.txt', 'check.txt'), h('h2', {}, L('Confira se ficou claro', 'Check you got it')), h('p', { class: 'pergunta' }, rico(tx(l.confira.pergunta))), grupo, ret)));
   barra.append(comecar, h('button', { class: 'btn alt', type: 'button', onclick: () => { E.marcarLicao(id); aoComecar(); } }, L('Já sei, pular', 'I know this, skip')));
   atualizarBarra(cab, 0.5);
@@ -66,10 +70,10 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   let sh = null, encerrar = [];
 
   const passos = h('ol', { class: 'passos', 'aria-label': L('Etapas da missão', 'Mission steps') });
-  const cab = cabecaFoco(passos);
+  const cab = cabecaFoco(passos, { turno: def.turno });
   const palco = h('div', { class: 'foco-palco envelope' });
   const barra = h('div', { class: 'barra-acao' });
-  limpar(raiz).append(h('article', { class: 'foco missao' }, fundoSala(salaDe(m)), cab, palco, barra));
+  limpar(raiz).append(h('article', { class: def.turno ? 'foco missao do-turno' : 'foco missao' }, fundoSala(salaDe(m), def.turno), cab, palco, barra));
   ev('licao_inicio', { licao: id });
 
   function pintarPassos() {
@@ -86,14 +90,14 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   }
 
   function cabecalho(e) {
-    const rot = e.transf ? L('Transferência · agora sem copiar', 'Transfer · now without copying') : L(`Etapa ${i + 1} de ${def.etapas.length}`, `Step ${i + 1} of ${def.etapas.length}`);
+    const rot = e.transf ? def.turno ? L('Por sua conta', 'On your own') : L('Transferência · agora sem copiar', 'Transfer · now without copying') : L(`Etapa ${i + 1} de ${def.etapas.length}`, `Step ${i + 1} of ${def.etapas.length}`);
     return [
       h('div', { class: 'missao-topo' },
-        h('p', { class: 'etapa-rotulo' }, `${L('Console', 'Console')} ${dois(m.numero)} · ${tx(def.titulo)} · ${rot}`),
-        h('h1', { tabindex: '-1' }, tx(e.titulo || def.titulo))),
+        h('p', { class: 'etapa-rotulo' }, `${def.turno ? L('Chamado', 'Call') : 'Console'} ${dois(def.turno ? def.numero : m.numero)} · ${tx(def.titulo)} · ${rot}`),
+        h('h1', { tabindex: '-1' }, rico(tx(e.titulo || def.titulo)))),
       e.transf ? h('div', { class: 'transf-aviso' }, h('h2', {}, L('Um caso novo', 'A new case')),
-        h('p', {}, L('Um pedido parecido, num laboratório diferente. É aqui que dá para ver se a ideia ficou: tente sem abrir o exemplo completo.', 'A similar request in a different lab. This is where you can tell whether the idea stuck: try without opening the full example.'))) : null,
-      fala(e.quem || def.quem || 'raven', ...tx(e.pedido).split('\n\n').map(x => h('p', {}, rico(x)))),
+        h('p', {}, def.turno ? L('Sem passo a passo. O que vale é o estado em que você deixa as coisas, e há mais de um caminho certo.', 'No step by step. What counts is the state you leave things in, and there is more than one right way.') : L('Um pedido parecido, num laboratório diferente. É aqui que dá para ver se a ideia ficou: tente sem abrir o exemplo completo.', 'A similar request in a different lab. This is where you can tell whether the idea stuck: try without opening the full example.'))) : null,
+      fala(e.quem || def.quem || 'raven', ...paragrafos(tx(e.pedido))),
     ].filter(Boolean);
   }
   // A estação de trabalho: o personagem pousado em cima de um monitor CRT, falando num balão; dentro da tela,
@@ -107,11 +111,11 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
         h('div', { class: 'estacao-texto' }, topo, ...resto),
         h('div', { class: `estacao-ave ave-${quem}`, 'aria-hidden': 'true' }, prepararPersonagem(personagem(quem)))),
       h('div', { class: 'monitor estacao-monitor' },
-        h('div', { class: 'monitor-barra', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'), h('b', {}, `raven@centro: console-${dois(m.numero)}`)),
+        h('div', { class: 'monitor-barra', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'), h('b', {}, def.turno ? L(`turno da noite: chamado ${dois(def.numero)}`, `night shift: call ${dois(def.numero)}`) : `raven@centro: console-${dois(m.numero)}`)),
         h('div', { class: 'tela estacao-tela' },
-          h('div', { class: 'tmux' }, h('div', { class: 'pane pane-trab' }, ...esquerda), h('div', { class: 'pane pane-estado' }, direita)),
+          h('div', { class: `tmux${def.turno ? ' largo' : ''}${def.turno && !(e.painel || []).some(x => ['git', 'esteira', 'containers', 'cluster'].includes(x)) ? ' folgado' : ''}` }, h('div', { class: 'pane pane-trab' }, ...esquerda), h('div', { class: 'pane pane-estado' }, direita)),
           h('div', { class: 'tmux-status', 'aria-hidden': 'true' },
-            h('span', { class: 'tmux-sessao' }, `[console-${dois(m.numero)}]`), h('span', {}, '0:bash*'), h('span', {}, L('1:estado', '1:state')),
+            h('span', { class: 'tmux-sessao' }, `[${maquina(def, m)}]`), h('span', {}, '0:bash*'), h('span', {}, L('1:estado', '1:state')),
             h('span', { class: 'espaco' }), status || h('span', {}, 'raven-os'))),
         botoes ? h('div', { class: 'estacao-queixo' }, botoes) : h('div', { class: 'estacao-queixo vazio', 'aria-hidden': 'true' })),
       abaixo ? h('div', { class: 'impressora' }, abaixo) : null);
@@ -161,14 +165,14 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       registrar(e, { pista: errou ? 1 : 0 });
       seguir.disabled = false; seguir.focus();
     });
-    palco.append(h('div', { class: 'envelope-estreito com-monitor', style: 'padding-left:0;padding-right:0' }, monitorCom(e.quem || def.quem || 'raven', `console-${dois(m.numero)}: ~/pergunta`, ...cabecalho(e), h('p', { class: 'pergunta' }, rico(tx(e.pergunta))), grupo, ret)));
+    palco.append(h('div', { class: 'envelope-estreito com-monitor', style: 'padding-left:0;padding-right:0' }, monitorCom(e.quem || def.quem || 'raven', `${maquina(def, m)}: ~/pergunta`, ...cabecalho(e), h('p', { class: 'pergunta' }, rico(tx(e.pergunta))), grupo, ret)));
   }
 
   // ----- previsão: escolher o que vai aparecer, depois rodar de verdade -----
   function etapaPrevisao(e) {
     if (!sh || e.cenario || e.transf) sh = shellPara(C, def, i); else prepararEtapa(sh, e);
     const term = criarTerminal(sh, { titulo: 'tty1', id: `t${i}` });
-    const painel = criarPainel(sh, { quais: e.painel });
+    const painel = criarPainel(sh, { quais: e.painel, raiz: e.raiz });
     const ret = h('div', { 'aria-live': 'polite' });
     const seguir = seguirBotao();
     let feito = false;
@@ -202,26 +206,29 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     if (!sh || e.cenario || e.transf) sh = shellPara(C, def, i); else prepararEtapa(sh, e);
     let marca = marcaDe(sh);
     let pistas = 0, demo = false, feito = false;
-    const objs = e.objetivos.map(o => ({ o, li: h('li', {}, rico(tx(o.texto))), ok: false }));
+    const objs = e.objetivos.map(o => ({ o, li: h('li', {}, rico(tx(o.texto))), ok: false, memo: {} }));
     const lista = h('ul', { class: 'objetivos', 'aria-label': L('Objetivos', 'Goals') }, objs.map(x => x.li));
     const ret = h('div', { 'aria-live': 'polite' });
     const seguir = seguirBotao();
-    const painel = criarPainel(sh, { quais: e.painel });
+    const painel = criarPainel(sh, { quais: e.painel, raiz: e.raiz });
     const contagem = h('span', {});
-    const term = criarTerminal(sh, { titulo: e.transf ? 'tty2' : 'tty1', id: `t${i}`, aoRodar: (linha, res) => { if (!/^#/.test(linha)) E.contarComando(); conferir(res); } });
+    const term = criarTerminal(sh, { titulo: e.transf ? 'tty2' : 'tty1', id: `t${i}`,
+      avisar: def.turno ? (linha, res) => { const k = feito ? -1 : avisoPara(sh, e, linha, res); if (k < 0) return null; ultimoAviso = k; return tx(e.avisos[k].diga); } : null,
+      aoRodar: (linha, res) => { if (!/^#/.test(linha) && !def.turno) E.contarComando(); conferir(res); } });
+    let ultimoAviso = null;
 
     function conferir(res) {
       painel.desenhar();
       let novos = 0;
       for (const x of objs) {
-        const ok = checarEtapa(sh, x.o, marca);
+        const ok = checarEtapa(sh, x.o, marca, x.memo);
         if (ok && !x.ok) novos++;
         x.ok = ok;
         x.li.classList.toggle('ok', ok);
       }
       if (res?.codigo && !feito) {
         const err = res.linhas.find(l => l.t === 'err');
-        ev('resposta', { licao: id, exercicio: `${id}.${e.transf ? 'T' : i}`, acertou: false, detalhe: err ? err.s.replace(/['"].*?['"]/g, '…').slice(0, 120) : 'codigo' });
+        ev('resposta', { licao: id, exercicio: `${id}.${e.transf ? 'T' : i}`, acertou: false, detalhe: def.turno ? (ultimoAviso == null ? 'codigo' : `aviso ${ultimoAviso}`) : err ? err.s.replace(/['"].*?['"]/g, '…').slice(0, 120) : 'codigo' });
         if (err) E.registrarErro(id, err.s);
       }
       const prontos = objs.filter(x => x.ok).length;
@@ -266,7 +273,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     pintarBotao();
 
     const reiniciar = h('button', { class: 'btn alt mini', type: 'button', onclick: () => {
-      sh = shellPara(C, def, i); marca = marcaDe(sh);
+      sh = shellPara(C, def, i); marca = marcaDe(sh); objs.forEach(x => { x.memo = {}; });
       term.trocarShell(sh); painel.trocarShell(sh); term.limpar();
       term.info(L('Laboratório reiniciado: tudo voltou ao começo desta etapa.', 'Lab reset: everything is back to the start of this step.'));
       conferir();
@@ -327,7 +334,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       seguir.disabled = false; seguir.focus();
     } }, L('Conferir a ordem', 'Check the order'));
     pintar();
-    palco.append(h('div', { class: 'envelope-estreito com-monitor', style: 'padding-left:0;padding-right:0' }, monitorCom(e.quem || def.quem || 'raven', `console-${dois(m.numero)}: ~/ordem`, ...cabecalho(e), h('p', { class: 'pergunta' }, rico(tx(e.pergunta))), ul, conferirBtn, ret)));
+    palco.append(h('div', { class: 'envelope-estreito com-monitor', style: 'padding-left:0;padding-right:0' }, monitorCom(e.quem || def.quem || 'raven', `${maquina(def, m)}: ~/ordem`, ...cabecalho(e), h('p', { class: 'pergunta' }, rico(tx(e.pergunta))), ul, conferirBtn, ret)));
   }
 
   // ----- fim da missão -----
@@ -339,30 +346,32 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     const r = E.missao(id);
     const nv = nivel(r, def.etapas.length);
     const novas = calcularConquistas(C, E.estado()).filter(c => c.ganha && !antes.includes(c.id));
-    const mundoOk = mundoFeito(C, m);
+    const mundoOk = !def.turno && mundoFeito(C, m);
     passos.querySelectorAll('li').forEach(li => { li.className = 'feito'; });
     atualizarBarra(cab, 1);
-    const raven = prepararPersonagem(personagem('raven', 'direita'));
+    const raven = prepararPersonagem(personagem(def.quem || 'raven', 'direita'));
     const palcoFim = h('div', { class: 'fim-palco' }, raven, confete());
     const conceitos = def.conceitos || [];
     limpar(palco).append(h('div', { class: 'fim-missao envelope-estreito' },
-      h('p', { class: 'etapa-rotulo' }, mundoOk ? L(`Console ${dois(m.numero)} · ONLINE`, `Console ${dois(m.numero)} · ONLINE`) : L('Missão concluída', 'Mission complete')),
-      h('h1', { tabindex: '-1' }, def.final ? L('O centro voltou a operar', 'The centre is operating again') : mundoOk ? L(`${tx(m.nome)}: console religado!`, `${tx(m.nome)}: console back online!`) : tx(def.titulo)),
+      h('p', { class: 'etapa-rotulo' }, mundoOk ? L(`Console ${dois(m.numero)} · ONLINE`, `Console ${dois(m.numero)} · ONLINE`) : def.turno ? L(`Chamado ${dois(def.numero)} · resolvido`, `Call ${dois(def.numero)} · resolved`) : L('Missão concluída', 'Mission complete')),
+      h('h1', { tabindex: '-1' }, def.final && !def.turno ? L('O centro voltou a operar', 'The centre is operating again') : mundoOk ? L(`${tx(m.nome)}: console religado!`, `${tx(m.nome)}: console back online!`) : tx(def.titulo)),
       palcoFim,
       fala(def.quem || 'raven', tx(def.despedida) || L('Bom trabalho. O centro está um pouco mais vivo.', 'Good work. The centre is a little more alive.')),
       h('div', { class: 'selo-nivel', role: 'img', 'aria-label': L(`Nível ${nv} de 3: ${NOMES_NIVEL()[nv]}`, `Level ${nv} of 3: ${NOMES_NIVEL()[nv]}`) }, [1, 2, 3].map(n => h('i', { class: n <= nv ? 'on' : '' }))),
-      h('p', {}, h('b', {}, `${L('Nível', 'Level')}: ${NOMES_NIVEL()[nv]}`), ` · +${xp(r)} XP`),
+      h('p', {}, h('b', {}, `${L('Nível', 'Level')}: ${NOMES_NIVEL()[nv]}`), def.turno ? L(' · conta no turno da noite', ' · counts towards the night shift') : ` · +${xp(r)} XP`),
       h('p', { class: 'small' }, nv === 1 ? L('Você concluiu usando algum exemplo completo. Volte depois e faça sem ele para subir de nível.', 'You finished using a full example. Come back later and do it without it to level up.')
         : nv === 2 ? L('Você fez as etapas sozinho. Resolva a transferência sem o exemplo para chegar a Transferir.', 'You did the steps on your own. Solve the transfer without the example to reach Transfer.')
           : L('Você fez tudo e ainda aplicou a ideia num caso novo.', 'You did it all and applied the idea to a new case.')),
       conceitos.length ? janela(L('caderno.txt', 'notebook.txt'), h('h2', {}, L('Para o caderno', 'For your notebook')),
-        h('dl', { class: 'resumo' }, conceitos.map(c => [h('dt', {}, h('b', {}, h('code', { class: 'cod' }, c.termo))), h('dd', { style: 'margin:0 0 8px' }, rico(tx(c.def)))]))) : null,
+        h('dl', { class: 'resumo' }, conceitos.map(c => [h('dt', {}, h('b', {}, h('code', { class: 'cod' }, tx(c.termo)))), h('dd', { style: 'margin:0 0 8px' }, rico(tx(c.def)))]))) : null,
+      def.limites ? janela(L('limites.txt', 'limits.txt'), h('h2', {}, L('Até onde isso vai', 'How far this goes')), paragrafos(tx(def.limites))) : null,
+      def.trabalho ? janela(L('no-trabalho.txt', 'at-work.txt'), h('h2', {}, L('No trabalho', 'At work')), paragrafos(tx(def.trabalho))) : null,
       novas.length ? h('div', { class: 'retorno retorno-info', role: 'status' }, h('p', { class: 'retorno-titulo' }, L('Conquista nova!', 'New achievement!')), novas.map(c => h('p', {}, h('b', {}, tx(c.nome)), ' · ', tx(c.desc)))) : null,
       null));
     limpar(barra).append(
-      def.final ? h('a', { class: 'btn primario grande', href: '#/certificado' }, L('Ver o certificado', 'See the certificate'))
-        : aoProxima ? h('button', { class: 'btn primario grande', type: 'button', onclick: aoProxima }, L('Próxima missão', 'Next mission')) : null,
-      h('button', { class: 'btn alt', type: 'button', onclick: aoTerminar }, L('Voltar ao mapa', 'Back to the map')));
+      def.final && !def.turno ? h('a', { class: 'btn primario grande', href: '#/certificado' }, L('Ver o certificado', 'See the certificate'))
+        : aoProxima ? h('button', { class: 'btn primario grande', type: 'button', onclick: aoProxima }, def.turno ? L('Próximo chamado', 'Next call') : L('Próxima missão', 'Next mission')) : null,
+      h('button', { class: 'btn alt', type: 'button', onclick: aoTerminar }, def.turno ? L('Voltar ao turno', 'Back to the shift') : L('Voltar ao mapa', 'Back to the map')));
     som(novas.length ? 'conquista' : 'fim');
     setTimeout(() => reagir(raven, 'comemora'), 200);
     palco.querySelector('h1').focus();

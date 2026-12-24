@@ -33,16 +33,16 @@ export function voltarCF() {
 
 // progresso: um elemento (ex.: a lista .passos da missão) ou um número de 0 a 1 para a barra simples
 // a sala do console atrás do monitor: 0 é a entrada, 1 a 10 os mundos, 11 o projeto final
-export function fundoSala(n) { return h('div', { class: 'fundo-sala', 'aria-hidden': 'true', style: `--sala:url("${new URL(`../../img/fosforo/sala-${n}.webp`, import.meta.url).href}")` }); }
+export function fundoSala(n, noite) { return h('div', { class: noite ? 'fundo-sala noite' : 'fundo-sala', 'aria-hidden': 'true', style: `--sala:url("${new URL(`../../img/fosforo/sala-${n}.webp`, import.meta.url).href}")` }); }
 
-export function cabecaFoco(progresso, { aoSair } = {}) {
+export function cabecaFoco(progresso, { aoSair, turno } = {}) {
   const barra = typeof progresso === 'number'
     ? h('div', { class: 'foco-barra', role: 'progressbar', 'aria-label': L('Progresso', 'Progress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(progresso * 100)) },
         h('i', { style: `width:${Math.round(progresso * 100)}%` }))
     : progresso;
   return h('header', { class: 'foco-cab' },
     voltarCF(),
-    h('a', { class: 'foco-sair', href: '#/mapa', 'aria-label': L('Sair para o mapa', 'Leave to the map'), onclick: () => aoSair?.() }, icone('fechar')),
+    h('a', { class: 'foco-sair', href: turno ? '#/turno' : '#/mapa', 'aria-label': turno ? L('Sair para o turno da noite', 'Leave to the night shift') : L('Sair para o mapa', 'Leave to the map'), onclick: () => aoSair?.() }, icone('fechar')),
     h('div', { class: 'foco-prog' }, barra),
     botaoSom());
 }

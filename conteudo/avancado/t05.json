@@ -1,0 +1,802 @@
+{
+ "id": "t05",
+ "mundo": 4,
+ "quem": "raven",
+ "titulo": {
+  "pt": "O script que falha direito",
+  "en": "The script that fails properly"
+ },
+ "tema": {
+  "pt": "conferir entrada, código de saída e cron",
+  "en": "checking input, exit codes and cron"
+ },
+ "abertura": {
+  "pt": "O script de cópias diz “copia pronta” toda noite. Hoje alguém precisou de uma delas, e a pasta estava vazia desde fevereiro.\n\nUm script que falha faz parte da vida. Um que falha **e diz que deu certo** é o que estraga a semana. Vamos reescrever este.",
+  "en": "The backup script says “copia pronta” (copy done) every night. Today someone needed one of the copies, and the folder had been empty since February.\n\nA script that fails is part of life. One that fails **and says it worked** is what ruins your week. Let’s rewrite this one."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Todo comando termina com um **código de saída**: 0 quer dizer que deu certo, qualquer outro número quer dizer que não. É por ele, e não pelo texto na tela, que o `if`, o `&&`, o cron e as esteiras decidem o que fazer.\n\nUm bom script faz três coisas: **confere** o que recebeu antes de começar, **para** na primeira falha e **avisa** pelo caminho certo: mensagem na saída de erro (`>&2`) e código diferente de 0 (`exit 1`).",
+   "en": "Every command ends with an **exit code**: 0 means it worked, any other number means it did not. That code, and not the text on screen, is what `if`, `&&`, cron and pipelines use to decide what to do.\n\nA good script does three things: it **checks** what it was given before starting, **stops** at the first failure and **reports** through the right channel: message on the error output (`>&2`) and a non-zero code (`exit 1`)."
+  },
+  "blocos": [
+   {
+    "arquivo": "conferir.sh",
+    "titulo": {
+     "pt": "Conferir antes de fazer",
+     "en": "Check before doing"
+    },
+    "texto": {
+     "pt": "`$#` é quantas palavras a pessoa escreveu depois do nome do script. `[ -f \"$1\" ]` testa se existe um arquivo com aquele nome. `$?` guarda o código do último comando.",
+     "en": "`$#` is how many words the person typed after the script’s name. `[ -f \"$1\" ]` tests whether a file with that name exists. `$?` holds the code of the last command."
+    },
+    "codigo": "$ cat imprimir.sh\n#!/bin/bash\nif [ $# -ne 1 ]; then\n  echo \"uso: $0 ARQUIVO\" >&2\n  exit 2\nfi\necho \"imprimindo $1\"\n$ bash imprimir.sh\nuso: imprimir.sh ARQUIVO\n$ echo $?\n2",
+    "nota": {
+     "pt": "Quem roda sem argumento recebe a explicação de uso, e quem chama de outro script recebe o código 2.",
+     "en": "Whoever runs it with no argument gets the usage note, and whoever calls it from another script gets code 2."
+    }
+   },
+   {
+    "arquivo": "parar.sh",
+    "titulo": {
+     "pt": "Parar na primeira falha",
+     "en": "Stopping at the first failure"
+    },
+    "texto": {
+     "pt": "O bash continua para a próxima linha mesmo quando a anterior falhou. Três ajustes no topo mudam isso: `set -e` encerra quando um comando falha; `-u` acusa variável que não existe (um nome digitado errado); `-o pipefail` faz um `|` falhar se **qualquer** parte falhar, e não só a última.\n\n`$( )` troca o comando pelo que ele escreve: `$(date +%F)` vira 2026-03-10.",
+     "en": "Bash moves on to the next line even when the previous one failed. Three settings at the top change that: `set -e` quits when a command fails; `-u` flags a variable that does not exist (a mistyped name); `-o pipefail` makes a `|` fail if **any** part fails, not just the last one.\n\n`$( )` replaces the command with what it prints: `$(date +%F)` becomes 2026-03-10."
+    },
+    "codigo": "$ false | wc -l; echo $?\n0\n0\n$ set -o pipefail\n$ false | wc -l; echo $?\n0\n1"
+   }
+  ],
+  "confira": {
+   "pergunta": {
+    "pt": "Um script tem estas linhas, sem `set -e`: `cp dados.db /copia/` e depois `echo \"pronto\"`. A pasta /copia não existe. Com que código ele termina?",
+    "en": "A script has these lines, without `set -e`: `cp dados.db /copia/` and then `echo \"pronto\"`. The /copia folder does not exist. What code does it end with?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "1, porque um dos comandos dentro dele falhou",
+      "en": "1, because one of the commands inside it failed"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Só se ele parasse ali. Sem `set -e`, a falha do `cp` passa e o `echo` decide o código.",
+      "en": "Only if it stopped there. Without `set -e`, the `cp` failure goes by and `echo` decides the code."
+     }
+    },
+    {
+     "texto": {
+      "pt": "0, porque o último comando foi o `echo`",
+      "en": "0, because the last command was `echo`"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. O script herda o código do último comando, e o `echo` deu certo.",
+      "en": "Yes. The script inherits the code of its last command, and `echo` worked."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Nenhum: código só existe quando se escreve `exit`",
+      "en": "None: a code only exists when you write `exit`"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Todo programa termina com um código. Sem `exit`, vale o do último comando.",
+      "en": "Every program ends with a code. Without `exit`, the last command’s applies."
+     }
+    },
+    {
+     "texto": {
+      "pt": "1, e o “pronto” não chega a aparecer na tela",
+      "en": "1, and “pronto” never shows on screen"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Isso aconteceria com `set -e`. Sem ele, o “pronto” aparece mesmo assim.",
+      "en": "That would happen with `set -e`. Without it, “pronto” still appears."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "agora": "2026-03-10T03:40:00",
+  "cwd": "~/copias",
+  "dirs": [
+   "~/copias/guardados"
+  ],
+  "arquivos": {
+   "~/copias/guardar.sh": [
+    "#!/bin/bash",
+    "cp \"$1\" guardados/",
+    "echo \"copia pronta\""
+   ],
+   "~/copias/dados.db": "leituras de marco\n",
+   "~/copias/plano de voo.txt": "rota norte\n",
+   "~/copias/leituras.csv": "08:00;norte\n08:05;sul\n08:10;norte\n08:15;norte\n",
+   "~/copias/relatorio.sh": [
+    "#!/bin/bash",
+    "cut -d \";\" -f 2 leituras.csv | sort | uniq -c | sort -rn > relatorio.txt",
+    "echo \"relatorio pronto\""
+   ],
+   "~/copias/relatorio.txt": "     41 norte\n     12 sul\n",
+   "~/copias/lista.txt": "dados.db\nplano de voo.txt\nfotos.tar\n"
+  },
+  "atributos": {
+   "~/copias/guardar.sh": "raven:equipe 755",
+   "~/copias/relatorio.sh": "raven:equipe 755"
+  }
+ },
+ "etapas": [
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "O script otimista",
+    "en": "The optimistic script"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "raiz": "~/copias",
+   "pedido": {
+    "pt": "O `guardar.sh` de hoje tem duas linhas: `cp \"$1\" guardados/` e `echo \"copia pronta\"`. Vamos pedir a cópia de um arquivo que não existe.",
+    "en": "Today’s `guardar.sh` has two lines: `cp \"$1\" guardados/` and `echo \"copia pronta\"`. Let’s ask it to copy a file that does not exist."
+   },
+   "comando": "bash guardar.sh dadoss.db; echo \"codigo: $?\"",
+   "pergunta": {
+    "pt": "O que aparece?",
+    "en": "What shows up?"
+   },
+   "explica": {
+    "pt": "O `cp` reclamou, ninguém ouviu, e o `echo` fechou com 0. Rodando de madrugada pelo cron, a única coisa que alguém conferiria era esse 0.",
+    "en": "`cp` complained, nobody listened, and `echo` closed with 0. Run overnight by cron, that 0 is the only thing anyone would have checked."
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "O erro do `cp` e `codigo: 1`, sem o “copia pronta”",
+      "en": "The error from `cp` and `codigo: 1`, without “copia pronta”"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "O erro do `cp`, depois “copia pronta” e `codigo: 1`",
+      "en": "The error from `cp`, then “copia pronta” and `codigo: 1`"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "O erro do `cp`, depois “copia pronta” e `codigo: 0`",
+      "en": "The error from `cp`, then “copia pronta” and `codigo: 0`"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "Só “copia pronta” e `codigo: 0`: o `cp` falha calado",
+      "en": "Just “copia pronta” and `codigo: 0`: `cp` fails silently"
+     },
+     "ok": false
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Conferir a entrada",
+    "en": "Checking the input"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "raiz": "~/copias",
+   "pedido": {
+    "pt": "Reescreva o `guardar.sh` (use `nano guardar.sh`). Sem argumento, ou com mais de um, ele explica o uso e sai com um código diferente de 0. Se o arquivo não existe, avisa e também sai com erro. As mensagens vão para a saída de erro, e nada de “copia pronta” nesses casos.",
+    "en": "Rewrite `guardar.sh` (use `nano guardar.sh`). With no argument, or more than one, it explains its usage and exits with a non-zero code. If the file does not exist, it says so and also exits with an error. Messages go to the error output, and no “copia pronta” in those cases."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Com um arquivo bom, copia e sai com 0",
+      "en": "With a good file, it copies and exits with 0"
+     },
+     "prova": "cd ~/copias; bash guardar.sh dados.db && test \"$(cat guardados/dados.db)\" = \"leituras de marco\" && bash guardar.sh \"plano de voo.txt\" && test -s \"guardados/plano de voo.txt\""
+    },
+    {
+     "texto": {
+      "pt": "Sem argumento, ou com dois, sai com erro e explica",
+      "en": "With no argument, or two, it exits with an error and explains"
+     },
+     "prova": "cd ~/copias; ! bash guardar.sh 2>/tmp/e >/tmp/s && test -s /tmp/e && ! test -s /tmp/s && ! bash guardar.sh dados.db leituras.csv 2>/dev/null"
+    },
+    {
+     "texto": {
+      "pt": "Arquivo inexistente: erro, e nenhum “copia pronta”",
+      "en": "Missing file: error, and no “copia pronta”"
+     },
+     "prova": "cd ~/copias; rm -rf guardados/*; ! bash guardar.sh dadoss.db 2>/tmp/e >/tmp/s && test -s /tmp/e && ! grep -q pronta /tmp/s && test -z \"$(ls guardados)\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "São dois `if` antes do `cp`: um com `$#`, outro com `[ ! -f \"$1\" ]`.",
+     "en": "Two `if`s before the `cp`: one with `$#`, another with `[ ! -f \"$1\" ]`."
+    },
+    {
+     "pt": "Dentro de cada `if`: um `echo \"…\" >&2` e um `exit` com número.",
+     "en": "Inside each `if`: an `echo \"…\" >&2` and an `exit` with a number."
+    }
+   ],
+   "solucao": [
+    "cat > guardar.sh <<'FIM'\n#!/bin/bash\nif [ $# -ne 1 ]; then\n  echo \"uso: $0 ARQUIVO\" >&2\n  exit 2\nfi\nif [ ! -f \"$1\" ]; then\n  echo \"erro: $1 nao existe ou nao e um arquivo\" >&2\n  exit 1\nfi\ncp \"$1\" guardados/\necho \"copia pronta\"\nFIM",
+    "bash guardar.sh",
+    "bash guardar.sh dadoss.db",
+    "bash guardar.sh dados.db"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/copias; rm -rf guardados/*; bash guardar.sh \"plano de voo.txt\" >/dev/null 2>&1; bash guardar.sh dados.db >/dev/null 2>&1; test -s guardados/dados.db && ! test -s \"guardados/plano de voo.txt\"",
+     "diga": {
+      "pt": "Com “plano de voo.txt” o script se perde nos espaços. Ponha todo `$1` entre aspas duplas: `\"$1\"`.",
+      "en": "With “plano de voo.txt” the script gets lost in the spaces. Put every `$1` in double quotes: `\"$1\"`."
+     }
+    },
+    {
+     "prova": "cd ~/copias; bash guardar.sh 2>/dev/null | grep -qi uso",
+     "diga": {
+      "pt": "A explicação de uso saiu pela saída normal. Quem gravar o resultado em arquivo não vai vê-la. Mande com `>&2`.",
+      "en": "The usage note went to normal output. Anyone saving the result to a file will miss it. Send it with `>&2`."
+     }
+    },
+    {
+     "linha": "cat >|bash guardar|^nano|editar",
+     "prova": "cd ~/copias; grep -q '\\[ *\\$#' guardar.sh && bash guardar.sh 2>/dev/null",
+     "diga": {
+      "pt": "Ele explica, mas sai com 0: quem chama acha que deu certo. Falta um `exit` com número diferente de 0.",
+      "en": "It explains, but exits with 0: whoever calls it thinks it worked. It needs an `exit` with a non-zero number."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Agora um nome digitado errado vira uma mensagem na hora. Ninguém descobre dois meses depois.",
+    "en": "Now a mistyped name becomes a message right away. Nobody finds out two months later."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Uma cópia por dia, e conferida",
+    "en": "One copy a day, and verified"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "raiz": "~/copias",
+   "preparar": [
+    "cp guardar.sh /tmp/v2.sh"
+   ],
+   "pedido": {
+    "pt": "A cópia de hoje apaga a de ontem, porque o nome é igual. Se ontem estava bom e hoje estragou, perdeu-se tudo.\n\nFaça o destino levar a data na frente: `guardados/2026-03-10-dados.db`. Depois de copiar, compare os dois arquivos com `cmp -s` e saia com erro se forem diferentes. Ponha `set -eu` no topo. E faça o script funcionar chamado de qualquer pasta.",
+    "en": "Today’s copy overwrites yesterday’s, because the name is the same. If yesterday was good and today is broken, everything is lost.\n\nMake the destination carry the date in front: `guardados/2026-03-10-dados.db`. After copying, compare the two files with `cmp -s` and exit with an error if they differ. Put `set -eu` at the top. And make the script work when called from any folder."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Cria `guardados/2026-03-10-dados.db`",
+      "en": "Creates `guardados/2026-03-10-dados.db`"
+     },
+     "prova": "cd ~/copias; bash guardar.sh dados.db && cmp dados.db guardados/2026-03-10-dados.db"
+    },
+    {
+     "texto": {
+      "pt": "No dia seguinte, a cópia antiga continua lá",
+      "en": "The next day, the old copy is still there"
+     },
+     "prova": [
+      "cd ~/copias; bash guardar.sh dados.db",
+      "lab-wait 24h",
+      "cd ~/copias; echo novo > dados.db; bash guardar.sh dados.db && grep -q marco guardados/2026-03-10-dados.db && grep -q novo guardados/2026-03-11-dados.db"
+     ]
+    },
+    {
+     "texto": {
+      "pt": "Funciona chamado de outra pasta, com o caminho do arquivo inteiro ou escrito a partir dali",
+      "en": "Works when called from another folder, with the file’s path in full or written from there"
+     },
+     "prova": "cd /; bash ~/copias/guardar.sh ~/copias/dados.db && test -s ~/copias/guardados/2026-03-10-dados.db && rm ~/copias/guardados/* && cd ~ && bash copias/guardar.sh copias/dados.db && test -s ~/copias/guardados/2026-03-10-dados.db"
+    },
+    {
+     "texto": {
+      "pt": "Se a cópia não puder ser feita, sai com erro e sem “pronta”",
+      "en": "If the copy cannot be made, exits with an error and no “pronta”"
+     },
+     "prova": "cd ~/copias; rm -r guardados; ! bash guardar.sh dados.db >/tmp/s 2>/dev/null && ! grep -q pronta /tmp/s"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Guarde o destino numa variável: `destino=\"guardados/$(date +%F)-$(basename \"$1\")\"`. O `basename` tira as pastas do caminho.",
+     "en": "Keep the destination in a variable: `destino=\"guardados/$(date +%F)-$(basename \"$1\")\"`. `basename` strips the folders from the path."
+    },
+    {
+     "pt": "Para achar `guardados` de qualquer lugar, use a pasta do próprio script: `\"$(dirname \"$0\")/guardados\"`. O `$1` fica como veio.",
+     "en": "To find `guardados` from anywhere, use the script’s own folder: `\"$(dirname \"$0\")/guardados\"`. Leave `$1` as it came."
+    }
+   ],
+   "solucao": [
+    "cat > guardar.sh <<'FIM'\n#!/bin/bash\nset -eu\nif [ $# -ne 1 ]; then\n  echo \"uso: $0 ARQUIVO\" >&2\n  exit 2\nfi\nif [ ! -f \"$1\" ]; then\n  echo \"erro: $1 nao existe ou nao e um arquivo\" >&2\n  exit 1\nfi\npasta=\"$(dirname \"$0\")\"\ndestino=\"$pasta/guardados/$(date +%F)-$(basename \"$1\")\"\ncp \"$1\" \"$destino\"\ncmp -s \"$1\" \"$destino\"\necho \"copia pronta: $destino\"\nFIM",
+    "bash guardar.sh dados.db",
+    "ls -l guardados"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/copias; bash guardar.sh dados.db >/dev/null 2>&1 && ls guardados | grep -q '%F\\|date'",
+     "diga": {
+      "pt": "O nome ficou com o texto do comando. Para usar o resultado dele, embrulhe em `$( )`: `$(date +%F)`.",
+      "en": "The name got the text of the command. To use its result, wrap it in `$( )`: `$(date +%F)`."
+     }
+    },
+    {
+     "linha": "cat >|bash|nano|editar",
+     "prova": "cd ~/copias; bash guardar.sh dados.db >/dev/null 2>&1 && cd / && bash ~/copias/guardar.sh ~/copias/dados.db >/dev/null 2>&1 && cd ~ && ! bash copias/guardar.sh copias/dados.db >/dev/null 2>&1",
+     "diga": {
+      "pt": "Com o caminho inteiro funciona; com `copias/dados.db`, chamado da sua pasta pessoal, não. O `cd` no script muda o lugar de onde o `$1` é lido. Deixe o `cd` de fora e monte o caminho de `guardados` com `$(dirname \"$0\")`.",
+      "en": "With the full path it works; with `copias/dados.db`, called from your home folder, it does not. The `cd` in the script changes the place `$1` is read from. Leave the `cd` out and build the path to `guardados` with `$(dirname \"$0\")`."
+     }
+    },
+    {
+     "linha": "cat >|bash|nano|editar",
+     "prova": "cd ~/copias; bash guardar.sh dados.db >/dev/null 2>&1 && cd / && ! bash ~/copias/guardar.sh ~/copias/dados.db >/dev/null 2>&1",
+     "diga": {
+      "pt": "Daqui funciona, mas chamado de outra pasta ele procura `guardados` no lugar errado. Parta de `$(dirname \"$0\")`, a pasta onde o script mora.",
+      "en": "It works from here, but called from another folder it looks for `guardados` in the wrong place. Start from `$(dirname \"$0\")`, the folder where the script lives."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "A data vem do relógio, o lugar vem do próprio script, e a cópia só é “pronta” depois de comparada.",
+    "en": "The date comes from the clock, the place comes from the script itself, and a copy is only “pronta” after being compared."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O relatório que some",
+    "en": "The report that vanishes"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "raiz": "~/copias",
+   "pedido": {
+    "pt": "O `relatorio.sh` monta um ranking com `|` e grava em `relatorio.txt`. Quando o `leituras.csv` não chega, ele troca o relatório bom de ontem por um vazio e diz “pronto”.\n\nConserte: se algo falhar, o relatório antigo fica intacto e o código de saída acusa. O truque é gravar num arquivo provisório e só trocar no fim, com `mv`.",
+    "en": "`relatorio.sh` builds a ranking with `|` and writes it to `relatorio.txt`. When `leituras.csv` does not arrive, it replaces yesterday’s good report with an empty one and says “pronto” (done).\n\nFix it: if anything fails, the old report stays intact and the exit code says so. The trick is to write to a temporary file and only swap at the end, with `mv`."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Com o arquivo no lugar, gera o ranking novo",
+      "en": "With the file in place, it builds the new ranking"
+     },
+     "prova": "cd ~/copias; bash relatorio.sh && test \"$(awk '{print $1, $2}' relatorio.txt | tr '\\n' ' ')\" = \"3 norte 1 sul \""
+    },
+    {
+     "texto": {
+      "pt": "Sem o `leituras.csv`, sai com erro e sem “pronto”",
+      "en": "Without `leituras.csv`, exits with an error and no “pronto”"
+     },
+     "prova": "cd ~/copias; rm leituras.csv; ! bash relatorio.sh >/tmp/s 2>/dev/null && ! grep -q pronto /tmp/s"
+    },
+    {
+     "texto": {
+      "pt": "E o relatório antigo continua inteiro",
+      "en": "And the old report is still whole"
+     },
+     "prova": "cd ~/copias; rm leituras.csv; echo antigo > relatorio.txt; bash relatorio.sh >/dev/null 2>&1; test \"$(cat relatorio.txt)\" = antigo"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Sem `pipefail`, o código do `|` é o do último comando, e o `sort` ordena uma entrada vazia sem reclamar.",
+     "en": "Without `pipefail`, the code of a `|` is that of the last command, and `sort` happily sorts empty input."
+    },
+    {
+     "pt": "`novo=$(mktemp)` cria o provisório. Grave em `\"$novo\"` e termine com `mv \"$novo\" relatorio.txt`.",
+     "en": "`novo=$(mktemp)` creates the temporary file. Write to `\"$novo\"` and finish with `mv \"$novo\" relatorio.txt`."
+    }
+   ],
+   "solucao": [
+    "cat > relatorio.sh <<'FIM'\n#!/bin/bash\nset -euo pipefail\nnovo=$(mktemp)\ncut -d \";\" -f 2 leituras.csv | sort | uniq -c | sort -rn > \"$novo\"\ntest -s \"$novo\"\nmv \"$novo\" relatorio.txt\necho \"relatorio pronto\"\nFIM",
+    "bash relatorio.sh",
+    "cat relatorio.txt"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/copias; grep -q 'set -e' relatorio.sh && ! grep -q pipefail relatorio.sh && rm leituras.csv && bash relatorio.sh >/dev/null 2>&1",
+     "diga": {
+      "pt": "Com `set -e` sozinho ele ainda sai com 0: no `|`, só o último comando conta. Acrescente `-o pipefail`.",
+      "en": "With `set -e` alone it still exits with 0: in a `|`, only the last command counts. Add `-o pipefail`."
+     }
+    },
+    {
+     "prova": "cd ~/copias; rm leituras.csv; ! bash relatorio.sh >/dev/null 2>&1 && ! test -s relatorio.txt",
+     "diga": {
+      "pt": "Agora ele acusa o erro, mas o relatório antigo já foi: o `>` esvazia o arquivo antes de o comando rodar. Grave num provisório e troque no fim.",
+      "en": "It now reports the error, but the old report is already gone: `>` empties the file before the command runs. Write to a temporary file and swap at the end."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Quem lê o relatório sempre encontra um inteiro: o de ontem ou o de hoje, nunca um pela metade.",
+    "en": "Whoever reads the report always finds a whole one: yesterday’s or today’s, never half of one."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Conferir uma lista inteira",
+    "en": "Checking a whole list"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "raiz": "~/copias",
+   "pedido": {
+    "pt": "Escreva `conferir.sh LISTA`: a lista tem um nome de arquivo por linha, e alguns têm espaço. Para cada um, mostre uma linha com o nome e se está `ok` ou `falta` (vazio também conta como falta). No fim, código 0 só se nenhum faltar.\n\nPara ler linha por linha: `while IFS= read -r nome; do … done < \"$1\"`. O `IFS=` e o `-r` preservam a linha como ela é.",
+    "en": "Write `conferir.sh LIST`: the list has one file name per line, and some contain spaces. For each, print a line with the name and whether it is `ok` or `falta` (missing; empty counts as missing too). At the end, code 0 only if none is missing.\n\nTo read line by line: `while IFS= read -r nome; do … done < \"$1\"`. `IFS=` and `-r` keep the line as it is."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Uma linha para cada nome da `lista.txt`",
+      "en": "One line for each name in `lista.txt`"
+     },
+     "prova": "cd ~/copias; bash conferir.sh lista.txt > /tmp/s 2>/dev/null; test $(wc -l < /tmp/s) = 3 && grep -q 'ok.*dados.db\\|dados.db.*ok' /tmp/s && grep -q 'ok.*plano de voo.txt\\|plano de voo.txt.*ok' /tmp/s && grep -q 'falta.*fotos.tar\\|fotos.tar.*falta' /tmp/s"
+    },
+    {
+     "texto": {
+      "pt": "Sai com erro quando falta algum",
+      "en": "Exits with an error when one is missing"
+     },
+     "prova": "cd ~/copias; ! bash conferir.sh lista.txt >/dev/null 2>&1; test $? = 0 && printf 'nada1\\ndados.db\\n' > /tmp/l && ! bash conferir.sh /tmp/l >/dev/null 2>&1"
+    },
+    {
+     "texto": {
+      "pt": "Sai com 0 quando está tudo lá",
+      "en": "Exits with 0 when everything is there"
+     },
+     "prova": "cd ~/copias; printf 'dados.db\\nplano de voo.txt\\n' > /tmp/l; bash conferir.sh /tmp/l >/dev/null"
+    },
+    {
+     "texto": {
+      "pt": "Arquivo vazio conta como falta",
+      "en": "An empty file counts as missing"
+     },
+     "prova": "cd ~/copias; : > vazio.db; echo vazio.db > /tmp/l; bash conferir.sh /tmp/l > /tmp/s; test $? != 0 && grep -q falta /tmp/s"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Dentro do laço, um `if [ -s \"$nome\" ]`: o `-s` é verdade só para arquivo que existe e tem conteúdo.",
+     "en": "Inside the loop, an `if [ -s \"$nome\" ]`: `-s` is true only for a file that exists and has content."
+    },
+    {
+     "pt": "Conte as faltas com `faltam=$((faltam + 1))`. A última linha do script pode ser só o teste `[ \"$faltam\" -eq 0 ]`.",
+     "en": "Count the misses with `faltam=$((faltam + 1))`. The last line of the script can be just the test `[ \"$faltam\" -eq 0 ]`."
+    }
+   ],
+   "solucao": [
+    "cat > conferir.sh <<'FIM'\n#!/bin/bash\nfaltam=0\nwhile IFS= read -r arquivo; do\n  if [ -s \"$arquivo\" ]; then\n    echo \"ok     $arquivo\"\n  else\n    echo \"falta  $arquivo\"\n    faltam=$((faltam + 1))\n  fi\ndone < \"$1\"\n[ \"$faltam\" -eq 0 ]\nFIM",
+    "bash conferir.sh lista.txt",
+    "echo $?"
+   ],
+   "avisos": [
+    {
+     "linha": "conferir",
+     "prova": "cd ~/copias; bash conferir.sh lista.txt 2>/dev/null | grep -q '\\bplano$'",
+     "diga": {
+      "pt": "O “plano de voo.txt” virou três nomes: um `for` com `$(cat …)` corta nos espaços. Use `while IFS= read -r nome`.",
+      "en": "“plano de voo.txt” became three names: a `for` with `$(cat …)` cuts at spaces. Use `while IFS= read -r nome`."
+     }
+    },
+    {
+     "linha": "conferir",
+     "prova": "cd ~/copias; bash conferir.sh lista.txt 2>/dev/null | grep -q falta && bash conferir.sh lista.txt >/dev/null 2>&1",
+     "diga": {
+      "pt": "A lista está certa na tela, mas o código é 0 mesmo com um arquivo faltando. Guarde a contagem e use-a no fim.",
+      "en": "The list on screen is right, but the code is 0 even with a missing file. Keep a count and use it at the end."
+     }
+    },
+    {
+     "linha": "conferir",
+     "prova": "cd ~/copias; ! bash conferir.sh lista.txt >/dev/null 2>&1; printf 'nada1\\ndados.db\\n' > /tmp/l; bash conferir.sh /tmp/l >/dev/null 2>&1",
+     "diga": {
+      "pt": "O código está vindo do último nome da lista. Se a falta for no meio, ninguém fica sabendo.",
+      "en": "The code is coming from the last name on the list. If the missing one is in the middle, nobody finds out."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Faltava o `fotos.tar`. E agora outro programa consegue perguntar “está tudo aí?” e receber sim ou não.",
+    "en": "`fotos.tar` was missing. And now another program can ask “is it all there?” and get a yes or no."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Todo dia, sem ninguém",
+    "en": "Every day, with nobody there"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "raiz": "~/copias",
+   "preparar": [
+    "rm -rf guardados/*"
+   ],
+   "pedido": {
+    "pt": "Agende a cópia do `dados.db` para todo dia às 04:10. O **cron** lê uma tabela com uma tarefa por linha: `minuto hora dia mês dia-da-semana comando`, com `*` para “todos”. `crontab -e` abre a sua tabela e `crontab -l` mostra.\n\nO cron roda na sua pasta pessoal, com quase nenhuma configuração: use caminhos completos. Guarde o que o script disser em `~/copias/guardar.log`. No laboratório, `lab-wait 24h` faz o relógio andar para você ver acontecer.",
+    "en": "Schedule the `dados.db` copy for every day at 04:10. **cron** reads a table with one job per line: `minute hour day month weekday command`, with `*` for “every”. `crontab -e` opens your table and `crontab -l` shows it.\n\ncron runs in your home folder with almost no settings: use full paths. Keep whatever the script says in `~/copias/guardar.log`. In the lab, `lab-wait 24h` moves the clock so you can watch it happen."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "A tabela tem a tarefa, às 04:10 de todo dia",
+      "en": "The table has the job, at 04:10 every day"
+     },
+     "prova": "crontab -l | grep -Eq '^ *10 +0?4 +\\* +\\* +\\* +.*guardar.sh'"
+    },
+    {
+     "texto": {
+      "pt": "Passados dois dias, há duas cópias novas",
+      "en": "After two days, there are two new copies"
+     },
+     "prova": [
+      "lab-wait 48h",
+      "ls ~/copias/guardados | grep -c dados.db | grep -Eq '[23]'"
+     ]
+    },
+    {
+     "texto": {
+      "pt": "O que o script diz fica em `guardar.log`",
+      "en": "What the script says goes to `guardar.log`"
+     },
+     "prova": [
+      "lab-wait 48h",
+      "test $(grep -c pronta ~/copias/guardar.log) -ge 2"
+     ]
+    },
+    {
+     "texto": {
+      "pt": "Inclusive quando dá errado",
+      "en": "Even when it goes wrong"
+     },
+     "prova": [
+      "rm ~/copias/dados.db; : > ~/copias/guardar.log",
+      "lab-wait 24h",
+      "test -s ~/copias/guardar.log"
+     ]
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "10 vem antes do 4: primeiro os minutos. `10 4 * * * comando`.",
+     "en": "10 comes before 4: minutes first. `10 4 * * * command`."
+    },
+    {
+     "pt": "Para juntar as duas saídas no fim do arquivo: `>> /home/raven/copias/guardar.log 2>&1`.",
+     "en": "To append both outputs to the file: `>> /home/raven/copias/guardar.log 2>&1`."
+    }
+   ],
+   "comentario": {
+    "pt": "no editor, a linha é a mesma que está entre aspas",
+    "en": "in the editor, the line is the same one shown in quotes"
+   },
+   "solucao": [
+    "echo '10 4 * * * bash /home/raven/copias/guardar.sh /home/raven/copias/dados.db >> /home/raven/copias/guardar.log 2>&1' | crontab -",
+    "crontab -l",
+    "lab-wait 24h",
+    "cat guardar.log",
+    "ls guardados"
+   ],
+   "avisos": [
+    {
+     "linha": "crontab|lab-wait|nano|editar",
+     "prova": "crontab -l 2>/dev/null | grep -Eq '^ *0?4 +10 '",
+     "diga": {
+      "pt": "Assim ele roda às 10:04. O primeiro número é o minuto, o segundo é a hora.",
+      "en": "This way it runs at 10:04. The first number is the minute, the second is the hour."
+     }
+    },
+    {
+     "linha": "crontab|lab-wait",
+     "prova": "crontab -l 2>/dev/null | grep -Eq '(bash |sh )?guardar.sh +dados.db' && ! crontab -l | grep -q 'cd '",
+     "diga": {
+      "pt": "O cron parte da sua pasta pessoal, e lá não existe `guardar.sh`. Escreva os caminhos completos, do script e do arquivo.",
+      "en": "cron starts from your home folder, and there is no `guardar.sh` there. Write the full paths of both the script and the file."
+     }
+    },
+    {
+     "linha": "crontab|lab-wait",
+     "prova": "crontab -l 2>/dev/null | grep '>>' | grep -qv '2>'",
+     "diga": {
+      "pt": "Só a saída normal vai para o log. Se o script falhar, a mensagem de erro se perde: acrescente `2>&1` no fim.",
+      "en": "Only normal output goes to the log. If the script fails, the error message is lost: add `2>&1` at the end."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "A cópia sai sozinha, com data, conferida, e deixa rastro quando falha. Era tudo o que faltava em fevereiro.",
+    "en": "The copy happens on its own, dated, verified, and leaves a trace when it fails. That is everything that was missing in February."
+   }
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "O rodízio das cópias",
+   "en": "Rotating the copies"
+  },
+  "painel": [
+   "arquivos"
+  ],
+  "raiz": "~/rodizio",
+  "cenario": {
+   "agora": "2026-03-10T04:30:00",
+   "cwd": "~/rodizio",
+   "arquivos": {
+    "~/rodizio/cofre/LEIAME.txt": "nao apagar este arquivo\n",
+    "~/rodizio/cofre/mapa f.tgz": "copia 1\n",
+    "~/rodizio/cofre/mapa a.tgz": "copia 2\n",
+    "~/rodizio/cofre/mapa d.tgz": "copia 3\n",
+    "~/rodizio/cofre/mapa c.tgz": "copia 4\n",
+    "~/rodizio/cofre/mapa e.tgz": "copia 5\n",
+    "~/rodizio/cofre/mapa b.tgz": "copia 6\n"
+   },
+   "atributos": {
+    "~/rodizio/cofre/LEIAME.txt": "2026-01-05",
+    "~/rodizio/cofre/mapa f.tgz": "2026-03-01",
+    "~/rodizio/cofre/mapa a.tgz": "2026-03-02",
+    "~/rodizio/cofre/mapa d.tgz": "2026-03-03",
+    "~/rodizio/cofre/mapa c.tgz": "2026-03-04",
+    "~/rodizio/cofre/mapa e.tgz": "2026-03-05",
+    "~/rodizio/cofre/mapa b.tgz": "2026-03-06"
+   }
+  },
+  "pedido": {
+   "pt": "Cópias todo dia enchem o disco. Escreva `rodizio.sh PASTA QUANTAS`: na pasta, ficam só as QUANTAS cópias `.tgz` **mais recentes** (pela data do arquivo), e as outras são apagadas, com uma linha na tela para cada uma.\n\nEle vai rodar sozinho e apaga coisas, então precisa recusar pedido estranho: número faltando, pasta que não existe, quantidade que não seja 1 ou mais. Arquivos que não são `.tgz` não são da conta dele.",
+   "en": "Daily copies fill the disk. Write `rodizio.sh FOLDER HOWMANY`: in the folder, only the HOWMANY **most recent** `.tgz` copies stay (by file date), and the others are deleted, with one line on screen for each.\n\nIt will run on its own and it deletes things, so it must refuse odd requests: a missing number, a folder that does not exist, an amount that is not 1 or more. Files that are not `.tgz` are none of its business."
+  },
+  "objetivos": [
+   {
+    "texto": {
+     "pt": "Ficam as mais recentes, e só elas",
+     "en": "The most recent stay, and only those"
+    },
+    "prova": "rm -rf /tmp/p; mkdir \"/tmp/p\"; for i in 1 2 3 4 5; do echo $i > \"/tmp/p/copia $i.tgz\"; touch -d \"2026-03-0$i\" \"/tmp/p/copia $i.tgz\"; done; echo x > /tmp/p/LEIAME.txt; touch -d 2026-01-01 /tmp/p/LEIAME.txt; bash ~/rodizio/rodizio.sh /tmp/p 2 >/tmp/s && test \"$(ls /tmp/p | grep tgz | tr '\\n' ,)\" = \"copia 4.tgz,copia 5.tgz,\""
+   },
+   {
+    "texto": {
+     "pt": "Mostra uma linha para cada apagada",
+     "en": "Prints one line per deletion"
+    },
+    "prova": "rm -rf /tmp/p; mkdir \"/tmp/p\"; for i in 1 2 3 4 5; do echo $i > \"/tmp/p/copia $i.tgz\"; touch -d \"2026-03-0$i\" \"/tmp/p/copia $i.tgz\"; done; echo x > /tmp/p/LEIAME.txt; touch -d 2026-01-01 /tmp/p/LEIAME.txt; bash ~/rodizio/rodizio.sh /tmp/p 2 >/tmp/s; test $(wc -l < /tmp/s) = 3 && grep -q \"copia 1\" /tmp/s && ! grep -q \"copia 5\" /tmp/s"
+   },
+   {
+    "texto": {
+     "pt": "Não toca em outros arquivos",
+     "en": "Leaves other files alone"
+    },
+    "prova": "rm -rf /tmp/p; mkdir \"/tmp/p\"; for i in 1 2 3 4 5; do echo $i > \"/tmp/p/copia $i.tgz\"; touch -d \"2026-03-0$i\" \"/tmp/p/copia $i.tgz\"; done; echo x > /tmp/p/LEIAME.txt; touch -d 2026-01-01 /tmp/p/LEIAME.txt; bash ~/rodizio/rodizio.sh /tmp/p 1 >/dev/null; test -s /tmp/p/LEIAME.txt && test $(ls /tmp/p | wc -l) = 2"
+   },
+   {
+    "texto": {
+     "pt": "Com menos cópias que o limite, não apaga nada e sai com 0",
+     "en": "With fewer copies than the limit, deletes nothing and exits with 0"
+    },
+    "prova": "rm -rf /tmp/p; mkdir \"/tmp/p\"; for i in 1 2 3 4 5; do echo $i > \"/tmp/p/copia $i.tgz\"; touch -d \"2026-03-0$i\" \"/tmp/p/copia $i.tgz\"; done; echo x > /tmp/p/LEIAME.txt; touch -d 2026-01-01 /tmp/p/LEIAME.txt; bash ~/rodizio/rodizio.sh /tmp/p 9 && test $(ls /tmp/p | wc -l) = 6"
+   },
+   {
+    "texto": {
+     "pt": "Recusa pedido estranho sem apagar nada",
+     "en": "Refuses odd requests without deleting anything"
+    },
+    "prova": "rm -rf /tmp/p; mkdir \"/tmp/p\"; for i in 1 2 3 4 5; do echo $i > \"/tmp/p/copia $i.tgz\"; touch -d \"2026-03-0$i\" \"/tmp/p/copia $i.tgz\"; done; echo x > /tmp/p/LEIAME.txt; touch -d 2026-01-01 /tmp/p/LEIAME.txt; cd /tmp/p; for q in 0 -1 dois \"\"; do bash ~/rodizio/rodizio.sh /tmp/p \"$q\" 2>/dev/null && exit 1; done; bash ~/rodizio/rodizio.sh /tmp/p 2>/dev/null && exit 1; bash ~/rodizio/rodizio.sh /tmp/naoexiste 2 2>/dev/null && exit 1; bash ~/rodizio/rodizio.sh 2>/dev/null && exit 1; test $(ls /tmp/p | wc -l) = 6"
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "`ls -t` lista do mais novo para o mais velho, e `tail -n +3` mostra da terceira linha em diante.",
+    "en": "`ls -t` lists newest first, and `tail -n +3` shows from the third line on."
+   }
+  ],
+  "solucao": [
+   "cat > rodizio.sh <<'FIM'\n#!/bin/bash\nset -eu\nerro() { echo \"rodizio: $1\" >&2; exit 2; }\n[ $# -eq 2 ] || erro \"uso: rodizio.sh PASTA QUANTAS\"\n[ -d \"$1\" ] || erro \"a pasta $1 nao existe\"\n[[ $2 =~ ^[1-9][0-9]*$ ]] || erro \"QUANTAS precisa ser 1 ou mais\"\nls -t \"$1\" | grep \"\\.tgz$\" | tail -n +\"$(($2 + 1))\" | while IFS= read -r velha; do\n  rm -- \"$1/$velha\"\n  echo \"apaguei $velha\"\ndone\nFIM",
+   "bash rodizio.sh cofre 3",
+   "ls -lt cofre"
+  ],
+  "avisos": [
+   {
+    "prova": "rm -rf /tmp/p; mkdir \"/tmp/p\"; for i in 1 2 3 4 5; do echo $i > \"/tmp/p/copia $i.tgz\"; touch -d \"2026-03-0$i\" \"/tmp/p/copia $i.tgz\"; done; echo x > /tmp/p/LEIAME.txt; touch -d 2026-01-01 /tmp/p/LEIAME.txt; bash ~/rodizio/rodizio.sh /tmp/p 2 >/dev/null 2>&1; ls /tmp/p | grep -q 'copia 1' && ! ls /tmp/p | grep -q 'copia 5'",
+    "diga": {
+     "pt": "Ele ficou com as mais **velhas** e apagou as novas. Confira a ordem: `ls -t` põe a mais nova em cima.",
+     "en": "It kept the **oldest** and deleted the new ones. Check the order: `ls -t` puts the newest on top."
+    }
+   },
+   {
+    "linha": "rodizio",
+    "prova": "rm -rf /tmp/p; mkdir \"/tmp/p\"; for i in 1 2 3 4 5; do echo $i > \"/tmp/p/copia $i.tgz\"; touch -d \"2026-03-0$i\" \"/tmp/p/copia $i.tgz\"; done; echo x > /tmp/p/LEIAME.txt; touch -d 2026-01-01 /tmp/p/LEIAME.txt; bash ~/rodizio/rodizio.sh /tmp/p 1 >/dev/null 2>&1; ! test -e /tmp/p/LEIAME.txt",
+    "diga": {
+     "pt": "O `LEIAME.txt` foi junto. Filtre só os nomes que terminam em `.tgz` antes de contar.",
+     "en": "`LEIAME.txt` went too. Filter only the names ending in `.tgz` before counting."
+    }
+   },
+   {
+    "linha": "rodizio",
+    "prova": "rm -rf /tmp/p; mkdir \"/tmp/p\"; for i in 1 2 3 4 5; do echo $i > \"/tmp/p/copia $i.tgz\"; touch -d \"2026-03-0$i\" \"/tmp/p/copia $i.tgz\"; done; echo x > /tmp/p/LEIAME.txt; touch -d 2026-01-01 /tmp/p/LEIAME.txt; bash ~/rodizio/rodizio.sh /tmp/p 0 >/dev/null 2>&1; ! ls /tmp/p | grep -q tgz",
+    "diga": {
+     "pt": "Com QUANTAS igual a 0 ele apagou todas as cópias. Recuse esse pedido antes de chegar ao `rm`.",
+     "en": "With HOWMANY equal to 0 it deleted every copy. Refuse that request before reaching `rm`."
+    }
+   }
+  ],
+  "sucesso": {
+   "pt": "Um script que apaga arquivos sozinho, e que você deixaria rodar sozinho. É essa a régua.",
+   "en": "A script that deletes files on its own, and that you would let run on its own. That is the yardstick."
+  }
+ },
+ "conceitos": [
+  {
+   "termo": "$?",
+   "def": {
+    "pt": "O código do último comando. 0 é sucesso.",
+    "en": "The last command’s code. 0 means success."
+   }
+  },
+  {
+   "termo": "set -euo pipefail",
+   "def": {
+    "pt": "Para na falha, acusa variável inexistente e não esconde erro no meio do `|`.",
+    "en": "Stops on failure, flags missing variables and does not hide errors in the middle of a `|`."
+   }
+  },
+  {
+   "termo": ">&2",
+   "def": {
+    "pt": "Manda a mensagem para a saída de erro.",
+    "en": "Sends the message to the error output."
+   }
+  },
+  {
+   "termo": "mktemp + mv",
+   "def": {
+    "pt": "Grava num provisório e troca de uma vez: ninguém lê pela metade.",
+    "en": "Writes to a temporary file and swaps at once: nobody reads half of it."
+   }
+  },
+  {
+   "termo": "10 4 * * *",
+   "def": {
+    "pt": "No cron: minuto, hora, dia, mês e dia da semana.",
+    "en": "In cron: minute, hour, day, month and weekday."
+   }
+  }
+ ],
+ "limites": {
+  "pt": "`set -e` tem exceções: dentro de um `if`, ou à esquerda de `&&` e `||`, a falha não encerra o script. Ele ajuda, e a conferência explícita do que importa continua necessária.\n\nNa tabela do cron, `%` tem outro sentido: ele corta a linha ali. Por isso o `$(date +%F)` mora no script. Se um dia precisar dele direto na tabela, escreva `\\%`.\n\nCópia no mesmo disco não protege contra o disco morrer. A regra que as empresas usam é ter três cópias, em dois tipos de lugar, com uma longe dali. E cópia só vale depois de um teste de restauração.\n\nQuando o script passa de umas cem linhas, com muitas listas e contas, costuma compensar mudar para uma linguagem como Python.",
+  "en": "`set -e` has exceptions: inside an `if`, or on the left of `&&` and `||`, a failure does not end the script. It helps, and explicitly checking what matters is still necessary.\n\nIn the cron table `%` means something else: it cuts the line there. That is why `$(date +%F)` lives in the script. If you ever need it straight in the table, write `\\%`.\n\nA copy on the same disk does not protect you from the disk dying. The rule companies use is three copies, in two kinds of place, one of them far away. And a copy only counts after a restore test.\n\nWhen a script grows past a hundred lines or so, with many lists and sums, it usually pays to move to a language like Python."
+ },
+ "trabalho": {
+  "pt": "Cópias, relatórios da madrugada, limpezas e publicações ainda são, em muito lugar, scripts de shell chamados pelo cron ou por uma esteira. Em revisão de código, as perguntas são as deste chamado: e se o argumento vier vazio? E se faltar o arquivo? Quem fica sabendo quando falha?",
+  "en": "Backups, overnight reports, clean-ups and releases are still, in many places, shell scripts called by cron or by a pipeline. In code review, the questions are the ones from this call: what if the argument is empty? What if the file is missing? Who finds out when it fails?"
+ },
+ "despedida": {
+  "pt": "O script agora reclama quando deve. É o tipo de barulho que deixa a gente dormir.",
+  "en": "The script now complains when it should. That is the kind of noise that lets people sleep."
+ }
+}

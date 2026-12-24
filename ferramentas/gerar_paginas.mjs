@@ -2,10 +2,13 @@
 //  - o bloco de texto da ementa dentro de <main> do index.html (o jogo troca por si ao abrir) e o JSON-LD do curso;
 //  - uma página por aula em aulas/<slug>/ (a ideia, o exemplo resolvido e os comandos), com link para jogar;
 //  - o sitemap.xml.
+// Também escreve no index.html a versão de cada arquivo do jogo (import map): o navegador guarda os módulos por alguns
+// minutos, e um módulo antigo junto de um novo quebra a página logo depois de publicar.
 // Rodar depois de mudar o conteúdo: node ferramentas/gerar_paginas.mjs
 // No CI: node ferramentas/gerar_paginas.mjs --conferir (falha se algo gerado estiver desatualizado).
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,6 +21,8 @@ const rico = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 const dois = n => String(n).padStart(2, '0');
 
 const mapa = ler('conteudo/mundos.json');
+const texto = p => fs.readFileSync(path.join(RAIZ, p), 'utf8').replace(/\r\n/g, '\n');
+const versao = p => createHash('sha256').update(texto(p)).digest('hex').slice(0, 8), CSS = `css/jogo.css?v=${versao('css/jogo.css')}`;
 const missoes = mapa.mundos.map(m => ({ m, def: ler(`conteudo/missoes/${m.missoes[0]}.json`) }));
 const saidas = new Map();
 
@@ -29,6 +34,7 @@ const seo = [
   '<ol>',
   ...missoes.map(({ m, def }) => `<li><a href="aulas/${def.seo.slug}/">${m.final ? 'Projeto final' : `Console ${dois(m.numero)} · ${esc(m.nome.pt)}`}: ${esc(def.titulo.pt)}</a> (${esc(m.tema.pt)})</li>`),
   '</ol>',
+  '<p>Para ir além há o turno da noite, o nível avançado: 14 chamados com log, serviço que não sobe, Git remoto, esteira, contêineres e cluster.</p>',
   '<p><a href="ementa/">Ementa completa</a> · <a href="/code-fauna/">Code Fauna</a></p>',
   '<noscript><p>O jogo precisa de JavaScript ligado. As aulas acima podem ser lidas sem ele.</p></noscript>',
   '</div>',
@@ -49,6 +55,10 @@ const ld = {
 let index = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
 index = index.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, `<!--seo-->\n${seo}\n<!--/seo-->`)
   .replace(/<!--ld-->[\s\S]*?<!--\/ld-->/, `<!--ld--><script type="application/ld+json">${JSON.stringify(ld)}</script><!--/ld-->`);
+const modulos = ['js/jogo', 'js/jogo/lab'].flatMap(d => fs.readdirSync(path.join(RAIZ, d)).filter(f => f.endsWith('.js')).sort().map(f => `${d}/${f}`));
+const importMap = JSON.stringify({ imports: Object.fromEntries(modulos.filter(m => m !== 'js/jogo/app.js').map(m => [`./${m}`, `./${m}?v=${versao(m)}`])) });
+index = index.replace(/(<!--versoes-->)?<script type="module" src="js\/jogo\/app\.js[^"]*">|<!--versoes--><script type="importmap">[^<]*<\/script>\n<script type="module" src="[^"]*">/, `<!--versoes--><script type="importmap">${importMap}</script>\n<script type="module" src="js/jogo/app.js?v=${versao('js/jogo/app.js')}">`)
+  .replace(/css\/jogo\.css\?v=\w+/, CSS).replace(/script-src 'self'( 'sha256-[^']*')?/, `script-src 'self' 'sha256-${createHash('sha256').update(importMap).digest('base64')}'`);
 saidas.set('index.html', index);
 
 // ---------- páginas de aula ----------
@@ -74,7 +84,7 @@ function pagina({ m, def }, i) {
 <meta property="og:image" content="${URL_BASE}img/og.png">
 <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../css/fontes.css">
-<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../${CSS}">
 <script type="application/ld+json">${JSON.stringify(ldAula)}</script>
 <script src="/code-fauna/js/medicao.js" defer></script>
 </head>

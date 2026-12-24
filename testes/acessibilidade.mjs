@@ -9,7 +9,7 @@
 //   node testes/acessibilidade.mjs [http://localhost:8000/]
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { jogarMissao } from './jogador.mjs';
+import { IDS, TURNO, jogarMissao } from './jogador.mjs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -76,6 +76,17 @@ for (const [modo, opts] of MODOS.filter(([m]) => !process.env.MODO || m === proc
     await p.goto(BASE + '#/caderno'); await auditar(p, 'caderno');
     await p.goto(BASE + '#/certificado'); await auditar(p, 'certificado (incompleto)');
     await p.goto(BASE); await auditar(p, 'sala (com progresso)');
+    // o turno da noite: o corte com salas abertas e apagadas, um chamado por tipo de tela e painel, e tudo resolvido
+    await p.goto(BASE + '#/turno'); await p.locator('.turno').waitFor(); await auditar(p, 'turno da noite (parte aberta)');
+    const vistosT = new Set();
+    for (const id of ['t03', 't04', 't12', 't14']) {
+      await p.evaluate(ids => { const k = 'raven-sh:v1', e = JSON.parse(localStorage.getItem(k)); for (const m of ids) e.missoes[m] ??= { etapas: {}, transf: 'ok', concluida: true, passo: 0, previsoes: {}, erros: [] }; localStorage.setItem(k, JSON.stringify(e)); }, IDS); await p.reload();
+      await p.goto(BASE + '#/licao/' + id); await p.locator('.foco.licao h1').waitFor(); await auditar(p, `lição do chamado ${id}`);
+      await jogarMissao(p, BASE, id, async tipo => { const n = `${tipo}|${await p.locator('.painel-bloco h2').allTextContents().then(x => x.join())}`; if (!vistosT.has(n)) { vistosT.add(n); await auditar(p, `chamado ${id}: ${n}`); } });
+      await auditar(p, `fim do chamado ${id}`);
+    }
+    await p.evaluate(ids => { const k = 'raven-sh:v1', e = JSON.parse(localStorage.getItem(k)); for (const t of ids) e.avancado.missoes[t] = { etapas: {}, transf: 'ok', concluida: true, passo: 0, previsoes: {}, erros: [] }; localStorage.setItem(k, JSON.stringify(e)); }, TURNO); await p.reload();
+    await p.goto(BASE + '#/turno'); await p.locator('.turno').waitFor(); await auditar(p, 'turno da noite (completo)'); await p.goto(BASE + '#/mapa'); await auditar(p, 'mapa (com a entrada do turno)');
     await p.context().close();
   }
   // Páginas estáticas: ementa (temas claro e escuro), uma aula e a 404.

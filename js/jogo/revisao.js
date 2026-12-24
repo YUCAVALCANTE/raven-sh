@@ -46,7 +46,7 @@ export function cartaoRevisao(C) {
     h('div', {},
       h('h2', { id: 'rev-t', class: 'conquistas-tit', style: 'margin:0 0 4px' }, L('Revisão e meta', 'Review and goal')),
       h('p', { class: 'small', style: 'margin:0' },
-        dev ? L(`${dev} pergunta(s) para revisar hoje.`, `${dev} question(s) to review today.`) : L('Nada para revisar agora. Volte amanhã.', 'Nothing to review right now. Come back tomorrow.'),
+        dev ? L(`${dev} ${dev === 1 ? 'pergunta' : 'perguntas'} para revisar hoje.`, `${dev} ${dev === 1 ? 'question' : 'questions'} to review today.`) : L('Nada para revisar agora. Volte amanhã.', 'Nothing to review right now. Come back tomorrow.'),
         meta ? L(` Esta semana: ${feitos} de ${meta} dias.`, ` This week: ${feitos} of ${meta} days.`) : '')),
     escolherMeta,
     dev ? h('a', { class: 'btn', href: '#/revisao' }, L('Revisar agora', 'Review now')) : null);

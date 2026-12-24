@@ -1,12 +1,14 @@
 // Ajudante dos testes de navegador: joga uma missão inteira como um aluno faria, clicando e digitando.
-// Usa as respostas certas que estão no próprio conteúdo (conteudo/missoes/*.json).
+// Usa as respostas certas que estão no próprio conteúdo (conteudo/missoes/*.json e conteudo/avancado/*.json).
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const missao = id => JSON.parse(readFileSync(join(raiz, 'conteudo/missoes', id + '.json'), 'utf8'));
+export const missao = id => JSON.parse(readFileSync(join(raiz, /^t/.test(id) ? 'conteudo/avancado' : 'conteudo/missoes', id + '.json'), 'utf8'));
 export const IDS = Array.from({ length: 11 }, (_, k) => 'm' + String(k + 1).padStart(2, '0'));
+
+export const TURNO = Array.from({ length: 14 }, (_, k) => 't' + String(k + 1).padStart(2, '0'));
 
 export async function seguir(p) {
   const b = p.locator('.barra-acao .btn.primario');
@@ -22,7 +24,8 @@ export async function jogarEtapa(p, e, aoVer = async () => {}) {
     await p.locator('.opcoes .opcao').nth(e.opcoes.findIndex(o => o.ok)).click();
   } else if (e.tipo === 'terminal') {
     const entrada = p.locator('.term-form input');
-    for (const linha of e.solucao) { await entrada.fill(linha); await entrada.press('Enter'); }
+    for (const linha of e.solucao.flatMap(c => c.split('\n'))) { // comando de várias linhas (<<FIM): uma linha por vez, como quem digita
+      await entrada.fill(linha); await entrada.press('Enter'); }
   } else if (e.tipo === 'ordenar') {
     for (let alvo = 0; alvo < e.itens.length; alvo++) {
       for (;;) {

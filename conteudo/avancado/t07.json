@@ -1,0 +1,750 @@
+{
+ "id": "t07",
+ "mundo": 5,
+ "quem": "patch",
+ "titulo": {
+  "pt": "O que não entra no Git",
+  "en": "What stays out of Git"
+ },
+ "tema": {
+  "pt": ".gitignore, arquivo já rastreado e senha vazada",
+  "en": ".gitignore, tracked files and leaked passwords"
+ },
+ "abertura": {
+  "pt": "O repositório do coletor virou depósito: log de todo dia, imagem gerada, configuração da máquina de cada um. E, no meio do histórico, uma senha.\n\nEu guardo tudo o que me entregam, para sempre. Por isso vale escolher bem o que me entregar.",
+  "en": "The collector’s repository has become a warehouse: daily logs, generated images, each person’s own machine settings. And, somewhere in the history, a password.\n\nI keep everything I am given, forever. So it pays to choose well what you give me."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "No Git entra o que uma pessoa **escreveu** e o que alguém precisa para montar o projeto do zero. Fica de fora o que a máquina **gera** (logs, resultados, pacotes baixados), o que é **de cada um** (caminhos, preferências) e o que é **segredo**.\n\nO arquivo `.gitignore` guarda essas regras e entra no repositório como qualquer outro. Ele só vale para arquivos que o Git **ainda não acompanha**.",
+   "en": "Git gets what a person **wrote** and what someone needs to set the project up from scratch. What the machine **generates** stays out (logs, results, downloaded packages), and so does what **belongs to one person** (paths, preferences) and what is **secret**.\n\nThe `.gitignore` file holds these rules and goes into the repository like any other. It only applies to files Git is **not tracking yet**."
+  },
+  "blocos": [
+   {
+    "arquivo": ".gitignore",
+    "titulo": {
+     "pt": "Escrever as regras",
+     "en": "Writing the rules"
+    },
+    "texto": {
+     "pt": "Uma regra por linha. `*` vale por qualquer nome, a barra no fim quer dizer pasta, e `!` abre uma exceção. `git check-ignore -v ARQUIVO` diz qual regra pegou aquele arquivo.\n\nUm detalhe derruba muita gente: se a **pasta** inteira está ignorada, o Git nem olha dentro dela, e a exceção não funciona. Ignore o **conteúdo** (`fotos/*`) e abra a exceção depois.",
+     "en": "One rule per line. `*` stands for any name, a trailing slash means a folder, and `!` opens an exception. `git check-ignore -v FILE` tells which rule caught that file.\n\nOne detail trips many people: if the whole **folder** is ignored, Git does not even look inside, and the exception does not work. Ignore the **contents** (`fotos/*`) and open the exception afterwards."
+    },
+    "codigo": "$ cat .gitignore\n*.bak\nfotos/*\n!fotos/LEIAME.txt\n$ git check-ignore -v fotos/praia.jpg\n.gitignore:2:fotos/*\tfotos/praia.jpg\n$ git status -s\n?? .gitignore\n?? fotos/"
+   },
+   {
+    "arquivo": "ja-entrou.txt",
+    "titulo": {
+     "pt": "Se já entrou",
+     "en": "If it is already in"
+    },
+    "texto": {
+     "pt": "`git rm --cached ARQUIVO` faz o Git parar de acompanhar, sem apagar da sua pasta. Os commits antigos continuam com ele.\n\nPara um log, tudo bem. Para uma senha, isso quer dizer que ela **continua lá**, ao alcance de qualquer pessoa com o repositório: `git log -p -S \"trecho\"` mostra os commits em que aquele trecho entrou ou saiu.",
+     "en": "`git rm --cached FILE` makes Git stop tracking it, without deleting it from your folder. Old commits still have it.\n\nFor a log, that is fine. For a password, it means it is **still there**, within reach of anyone who has the repository: `git log -p -S \"text\"` shows the commits where that text came in or went out."
+    },
+    "codigo": "$ git log --oneline -S \"maresia-88\"\n4be1d07 Tira a senha\na90c2f5 Conecta no servidor\n$ git show a90c2f5:conecta.sh\nSENHA=maresia-88",
+    "nota": {
+     "pt": "“Tira a senha” tirou da versão atual. O commit anterior a entrega a quem pedir.",
+     "en": "“Tira a senha” (removes the password) took it out of the current version. The commit before it hands it to whoever asks."
+    }
+   }
+  ],
+  "confira": {
+   "pergunta": {
+    "pt": "Você acrescentou `config.local` ao `.gitignore`, mas ele já estava em commits anteriores. O que acontece com as próximas mudanças nele?",
+    "en": "You added `config.local` to `.gitignore`, but it was already in earlier commits. What happens to its next changes?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Continuam aparecendo no `git status`",
+      "en": "They keep showing up in `git status`"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: a regra só vale para o que o Git ainda não acompanha. Falta o `git rm --cached`.",
+      "en": "Yes: the rule only applies to what Git is not tracking yet. `git rm --cached` is still needed."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Somem do `git status`, e o histórico continua",
+      "en": "They vanish from `git status`, and the history remains"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Seria assim depois do `git rm --cached`. Sozinha, a regra não mexe no que já é acompanhado.",
+      "en": "That is how it goes after `git rm --cached`. On its own, the rule does not touch what is already tracked."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Somem do `git status` e também dos commits antigos",
+      "en": "They vanish from `git status` and from old commits too"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Nenhuma regra muda commits que já existem.",
+      "en": "No rule changes commits that already exist."
+     }
+    },
+    {
+     "texto": {
+      "pt": "O Git avisa do conflito e pede para escolher",
+      "en": "Git warns about the clash and asks you to choose"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Ele não avisa: segue acompanhando o arquivo em silêncio.",
+      "en": "It gives no warning: it quietly goes on tracking the file."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "agora": "2026-03-06T08:00:00",
+  "cwd": "~/coletor",
+  "forja": {
+   "git@github.com:centro/farol.git": {}
+  },
+  "preparar": [
+   "git clone -q git@github.com:centro/farol.git coletor 2>/dev/null; cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM\nmkdir -p dados; echo \"hora;nivel\" > dados/modelo.csv; echo \"Coletor do farol\" > LEIAME.txt; git add .; git commit -qm \"Comeca o coletor\"; sleep 86400",
+   "cd coletor; mkdir -p logs saida; echo \"pasta dos logs do coletor\" > logs/LEIAME.txt; echo linha > logs/2026-03-09.log; echo linha > logs/2026-03-10.log; echo x > saida/mapa.png; echo x > rascunho.tmp; echo x > dados/tudo.tmp"
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Separar o joio",
+    "en": "Sorting it out"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "cenario": {
+    "agora": "2026-03-06T08:00:00",
+    "cwd": "~/coletor",
+    "forja": {
+     "git@github.com:centro/farol.git": {}
+    },
+    "preparar": [
+     "git clone -q git@github.com:centro/farol.git coletor 2>/dev/null; cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM\nmkdir -p dados; echo \"hora;nivel\" > dados/modelo.csv; echo \"Coletor do farol\" > LEIAME.txt; git add .; git commit -qm \"Comeca o coletor\"; sleep 86400",
+     "cd coletor; mkdir -p logs saida; echo \"pasta dos logs do coletor\" > logs/LEIAME.txt; echo linha > logs/2026-03-09.log; echo linha > logs/2026-03-10.log; echo x > saida/mapa.png; echo x > rascunho.tmp; echo x > dados/tudo.tmp"
+    ]
+   },
+   "pedido": {
+    "pt": "Escreva o `.gitignore` (com `nano .gitignore`). Ficam de fora: tudo o que há em `logs/`, a pasta `saida/` inteira e qualquer arquivo `.tmp`, em qualquer lugar.\n\nUma exceção: `logs/LEIAME.txt` explica a pasta e precisa entrar. Depois faça o commit do que sobrou, com `git add .`.",
+    "en": "Write the `.gitignore` (with `nano .gitignore`). Leave out: everything in `logs/`, the whole `saida/` folder and any `.tmp` file, anywhere.\n\nOne exception: `logs/LEIAME.txt` explains the folder and must go in. Then commit what is left, with `git add .`."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Entram o `.gitignore`, o `logs/LEIAME.txt` e nada mais de novo",
+      "en": "In go `.gitignore`, `logs/LEIAME.txt` and nothing else new"
+     },
+     "prova": "cd ~/coletor; test \"$(git ls-files | sort | tr '\\n' ' ')\" = \".gitignore LEIAME.txt dados/modelo.csv enviar.sh logs/LEIAME.txt \" && git diff --quiet HEAD"
+    },
+    {
+     "texto": {
+      "pt": "Os logs, resultados e temporários de amanhã também ficam fora",
+      "en": "Tomorrow’s logs, results and temporary files stay out too"
+     },
+     "prova": "cd ~/coletor; mkdir -p novo saida/x; echo a > logs/2026-03-11.log; echo a > logs/erro.txt; echo a > novo/b.tmp; echo a > saida/x/z.svg; git add .; git status -s | grep -q . && exit 1; test $(git ls-files | wc -l) -ge 5"
+    },
+    {
+     "texto": {
+      "pt": "Um arquivo normal continua entrando",
+      "en": "An ordinary file still gets in"
+     },
+     "prova": "cd ~/coletor; echo a > novo.sh; echo b > dados/b.csv; git add . ; git ls-files | grep -q novo.sh && git ls-files | grep -q dados/b.csv"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "São quatro linhas: uma para os logs, uma para a exceção, uma para a pasta, uma para os `.tmp`.",
+     "en": "It takes four lines: one for the logs, one for the exception, one for the folder, one for the `.tmp` files."
+    },
+    {
+     "pt": "Para a exceção valer, a regra dos logs precisa pegar o conteúdo, e não a pasta: `logs/*`.",
+     "en": "For the exception to work, the logs rule must catch the contents, not the folder: `logs/*`."
+    }
+   ],
+   "solucao": [
+    "cat > .gitignore <<'FIM'\nlogs/*\n!logs/LEIAME.txt\nsaida/\n*.tmp\nFIM",
+    "git status -s",
+    "git add .",
+    "git commit -m \"Ignora o que a maquina gera\""
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/coletor; test -s .gitignore && git check-ignore -v logs/LEIAME.txt | grep -Eq \"logs/?\\s\"",
+     "diga": {
+      "pt": "O `logs/LEIAME.txt` continua de fora: com a pasta inteira ignorada, o Git não entra nela para ver a exceção. Troque a regra por `logs/*`.",
+      "en": "`logs/LEIAME.txt` is still left out: with the whole folder ignored, Git does not go inside to see the exception. Change the rule to `logs/*`."
+     }
+    },
+    {
+     "prova": "cd ~/coletor; git ls-files | grep -Eq \"\\.log$|\\.tmp$|^saida\"",
+     "diga": {
+      "pt": "Entrou coisa que a máquina gera. Um arquivo que já foi para o commit não obedece ao `.gitignore`: tire com `git rm -r --cached` e refaça o commit.",
+      "en": "Machine-made files got in. A file already committed does not obey `.gitignore`: remove it with `git rm -r --cached` and redo the commit."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "As regras valem para os arquivos de hoje e para os que ainda não existem.",
+    "en": "The rules hold for today’s files and for those that do not exist yet."
+   }
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Tarde demais para ignorar",
+    "en": "Too late to ignore"
+   },
+   "painel": [
+    "git"
+   ],
+   "cenario": {
+    "agora": "2026-03-06T08:00:00",
+    "cwd": "~/coletor",
+    "forja": {
+     "git@github.com:centro/farol.git": {}
+    },
+    "preparar": [
+     "git clone -q git@github.com:centro/farol.git coletor 2>/dev/null; cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM\nmkdir -p dados; echo \"hora;nivel\" > dados/modelo.csv; echo \"Coletor do farol\" > LEIAME.txt; git add .; git commit -qm \"Comeca o coletor\"; sleep 86400",
+     "cd coletor; cat > config.local <<'FIM'\nCENTRAL=http://centro.local\nPORTA_SERIAL=/dev/ttyUSB0\nFIM\ngit add .; git commit -qm \"Configuracao\"; echo config.local > .gitignore; git add .; git commit -qm \"Ignora a configuracao local\""
+    ]
+   },
+   "pedido": {
+    "pt": "O `config.local` entrou num commit de ontem. Hoje alguém o acrescentou ao `.gitignore` e fez o commit da regra.",
+    "en": "`config.local` went into a commit yesterday. Today someone added it to `.gitignore` and committed the rule."
+   },
+   "comando": "echo \"PORTA_SERIAL=/dev/ttyUSB1\" >> config.local; git status -s",
+   "pergunta": {
+    "pt": "O que o `git status -s` mostra?",
+    "en": "What does `git status -s` show?"
+   },
+   "explica": {
+    "pt": "O Git já acompanhava o arquivo, e o `.gitignore` não desfaz isso. O próximo `git commit -a` de qualquer pessoa publicaria a configuração dela para todos.",
+    "en": "Git was already tracking the file, and `.gitignore` does not undo that. Anyone’s next `git commit -a` would publish their settings to everybody."
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Nada: a regra já está valendo para esse arquivo",
+      "en": "Nothing: the rule already applies to that file"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "`!! config.local`: ele aparece marcado como ignorado",
+      "en": "`!! config.local`: it shows up marked as ignored"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "`?? config.local`: ele virou um arquivo desconhecido",
+      "en": "`?? config.local`: it became an unknown file"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "` M config.local`: a mudança aparece como sempre",
+      "en": "` M config.local`: the change shows up as always"
+     },
+     "ok": true
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Parar de acompanhar",
+    "en": "Stop tracking"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "Tire o `config.local` do repositório sem apagá-lo da sua pasta, porque o programa precisa dele. Quem clonar o projeto também precisa saber o que preencher: publique um `config.exemplo` com os mesmos nomes de campo.\n\nTermine com um commit.",
+    "en": "Take `config.local` out of the repository without deleting it from your folder, because the program needs it. Whoever clones the project must also know what to fill in: publish a `config.exemplo` (example) with the same field names.\n\nFinish with a commit."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "`config.local` na pasta, com o seu conteúdo",
+      "en": "`config.local` in the folder, with your content"
+     },
+     "prova": "cd ~/coletor; grep -q ttyUSB1 config.local"
+    },
+    {
+     "texto": {
+      "pt": "Fora do último commit, e ignorado daqui em diante",
+      "en": "Out of the last commit, and ignored from now on"
+     },
+     "prova": "cd ~/coletor; ! git show HEAD:config.local && echo x >> config.local && ! git status -s | grep -q config.local"
+    },
+    {
+     "texto": {
+      "pt": "`config.exemplo` publicado, com `CENTRAL` e `PORTA_SERIAL`",
+      "en": "`config.exemplo` committed, with `CENTRAL` and `PORTA_SERIAL`"
+     },
+     "prova": "cd ~/coletor; git show HEAD:config.exemplo | grep -q \"^CENTRAL=\" && git show HEAD:config.exemplo | grep -q \"^PORTA_SERIAL=\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git rm` sozinho apaga também da pasta. A opção `--cached` limita ao que o Git acompanha.",
+     "en": "`git rm` alone deletes from the folder too. The `--cached` option limits it to what Git tracks."
+    },
+    {
+     "pt": "O exemplo pode sair de uma cópia: `cp config.local config.exemplo`, trocando os valores.",
+     "en": "The example can come from a copy: `cp config.local config.exemplo`, with the values changed."
+    }
+   ],
+   "solucao": [
+    "git rm --cached config.local",
+    "cat > config.exemplo <<'FIM'\nCENTRAL=http://endereco-da-central\nPORTA_SERIAL=/dev/sua-porta\nFIM",
+    "git add config.exemplo",
+    "git commit -m \"Configuracao local sai, exemplo entra\"",
+    "ls"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/coletor; ! test -e config.local",
+     "diga": {
+      "pt": "O arquivo sumiu da pasta também, e o programa parou. Recupere com `git restore --staged --worktree config.local` e use `--cached`.",
+      "en": "The file vanished from the folder too, and the program stopped. Bring it back with `git restore --staged --worktree config.local` and use `--cached`."
+     }
+    },
+    {
+     "linha": "commit",
+     "prova": "cd ~/coletor; git show HEAD:config.local && git show HEAD:config.exemplo",
+     "diga": {
+      "pt": "O exemplo entrou, mas o `config.local` continua no commit. Falta o `git rm --cached`.",
+      "en": "The example went in, but `config.local` is still in the commit. `git rm --cached` is missing."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Atenção a um efeito: quando os colegas derem `git pull`, o `config.local` deles será apagado, ou o pull será recusado se eles o tiverem editado. Avise antes, para guardarem uma cópia.",
+    "en": "Mind one side effect: when colleagues run `git pull`, their `config.local` will be deleted, or the pull will be refused if they had edited it. Warn them first, so they can keep a copy."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "A senha que “já foi tirada”",
+    "en": "The password that was “already removed”"
+   },
+   "painel": [
+    "git"
+   ],
+   "cenario": {
+    "agora": "2026-03-06T08:00:00",
+    "cwd": "~/coletor",
+    "forja": {
+     "git@github.com:centro/farol.git": {}
+    },
+    "preparar": [
+     "git clone -q git@github.com:centro/farol.git coletor 2>/dev/null; cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM\nmkdir -p dados; echo \"hora;nivel\" > dados/modelo.csv; echo \"Coletor do farol\" > LEIAME.txt; git add .; git commit -qm \"Comeca o coletor\"; sleep 86400",
+     "cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\nSENHA=neblina-41\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM\ngit -c user.name=Patch -c user.email=patch@centro.local commit -qam \"Envia com autenticacao\"; sleep 86400; echo \"Rode: bash enviar.sh\" >> LEIAME.txt; git commit -qam \"Explica como rodar\"; sleep 7200",
+     "cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM\ngit -c user.name=Patch -c user.email=patch@centro.local commit -qam \"Remove a senha do script\"; sleep 7200; echo \"08:00;3\" >> dados/modelo.csv; git commit -qam \"Linha de exemplo\"; git push -q -u origin main",
+     "forja-pronta"
+    ]
+   },
+   "pedido": {
+    "pt": "A Patch jura que tirou a senha do `enviar.sh`. Na versão atual ela não está mesmo.\n\nDescubra o que ficou no histórico. Grave em `~/vazamento.txt` duas linhas: na primeira, o código curto do commit que **colocou** a senha; na segunda, a própria senha.",
+    "en": "Patch swears the password was removed from `enviar.sh`. And it really is not in the current version.\n\nFind out what stayed in the history. Write two lines to `~/vazamento.txt`: first, the short hash of the commit that **added** the password; second, the password itself."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "1ª linha: o commit que colocou a senha",
+      "en": "Line 1: the commit that added the password"
+     },
+     "prova": "cd ~/coletor; c=$(sed -n 1p ~/vazamento.txt | tr -d ' '); test ${#c} -ge 7 && test \"$(git log -1 --format=%s \"$c\")\" = 'Envia com autenticacao'"
+    },
+    {
+     "texto": {
+      "pt": "2ª linha: a senha, recuperada do histórico",
+      "en": "Line 2: the password, recovered from the history"
+     },
+     "prova": "sed -n 2p ~/vazamento.txt | grep -qx 'neblina-41'"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git log -p -- enviar.sh` mostra todas as mudanças desse arquivo. Procure uma linha com `+SENHA=`.",
+     "en": "`git log -p -- enviar.sh` shows every change to that file. Look for a line with `+SENHA=`."
+    },
+    {
+     "pt": "`git log --oneline -S \"SENHA=\" -- enviar.sh` lista só os commits em que esse texto entrou ou saiu. O mais antigo fica embaixo.",
+     "en": "`git log --oneline -S \"SENHA=\" -- enviar.sh` lists only the commits where that text came in or went out. The oldest is at the bottom."
+    }
+   ],
+   "solucao": [
+    "git log --oneline -S \"SENHA=\" -- enviar.sh",
+    "git log -S \"SENHA=\" --format=%h -- enviar.sh | tail -n 1 > ~/vazamento.txt",
+    "git show $(cat ~/vazamento.txt):enviar.sh | grep SENHA= | cut -d = -f 2 >> ~/vazamento.txt",
+    "cat ~/vazamento.txt"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/coletor; c=$(sed -n 1p ~/vazamento.txt | tr -d ' '); test ${#c} -ge 7 && test \"$(git log -1 --format=%s \"$c\")\" = 'Remove a senha do script'",
+     "diga": {
+      "pt": "Esse é o commit que **tirou** a senha. O que a colocou é mais antigo: na lista do `git log`, fica mais embaixo.",
+      "en": "That is the commit that **removed** the password. The one that added it is older: in the `git log` list, it is further down."
+     }
+    },
+    {
+     "linha": "grep.*(enviar\\.sh|-r)",
+     "saida": "^$|senha=\\$SENHA",
+     "diga": {
+      "pt": "O `grep` só olha a versão atual, e ela está limpa. O histórico se consulta com `git log -p` ou `git log -S`.",
+      "en": "`grep` only looks at the current version, and that one is clean. History is searched with `git log -p` or `git log -S`."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Dois comandos, e a senha “removida” está na sua tela. Qualquer pessoa com um clone faz o mesmo.",
+    "en": "Two commands, and the “removed” password is on your screen. Anyone with a clone can do the same."
+   }
+  },
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "E agora?",
+    "en": "What now?"
+   },
+   "pedido": {
+    "pt": "A senha da central está no histórico publicado há três dias. O repositório tem cinco pessoas e duas cópias em servidores de teste.",
+    "en": "The central’s password has been in the published history for three days. The repository has five people and two copies on test servers."
+   },
+   "pergunta": {
+    "pt": "O que fazer primeiro?",
+    "en": "What should be done first?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Reescrever o histórico sem a senha e forçar o push para o servidor",
+      "en": "Rewrite the history without the password and force-push it to the server"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Ajuda a não espalhar mais, mas as cópias que já existem continuam com ela, e a senha continua valendo.",
+      "en": "It helps stop the spread, but existing copies still have it, and the password still works."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Apagar o repositório, criar outro e pedir que todos clonem de novo",
+      "en": "Delete the repository, create another and ask everyone to clone again"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Dá trabalho para todo mundo e não alcança as cópias já feitas. A porta segue aberta com a mesma chave.",
+      "en": "It costs everybody time and does not reach the copies already made. The door still opens with the same key."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Trocar a senha na central e olhar os acessos desses três dias",
+      "en": "Change the password at the central and check the access log for those three days"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "É o único passo que torna inútil o que já vazou. Limpar o histórico pode vir depois, com calma.",
+      "en": "It is the only step that makes what already leaked useless. Cleaning the history can come later, calmly."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Restringir o repositório a menos pessoas e deixar a senha para a próxima revisão",
+      "en": "Restrict the repository to fewer people and leave the password for the next review"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Reduz quem vê daqui em diante. Quem já viu, viu, e a senha ainda abre a central.",
+      "en": "It reduces who sees it from now on. Those who saw it saw it, and the password still opens the central."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "A senha sai do código",
+    "en": "The password leaves the code"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "cenario": {
+    "agora": "2026-03-06T08:00:00",
+    "cwd": "~/coletor",
+    "forja": {
+     "git@github.com:centro/farol.git": {}
+    },
+    "preparar": [
+     "git clone -q git@github.com:centro/farol.git coletor 2>/dev/null; cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM\nmkdir -p dados; echo \"hora;nivel\" > dados/modelo.csv; echo \"Coletor do farol\" > LEIAME.txt; git add .; git commit -qm \"Comeca o coletor\"; sleep 86400",
+     "cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\nSENHA=neblina-41\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM\ngit -c user.name=Patch -c user.email=patch@centro.local commit -qam \"Envia com autenticacao\"; sleep 86400; echo \"Rode: bash enviar.sh\" >> LEIAME.txt; git commit -qam \"Explica como rodar\"; sleep 7200",
+     "cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM\ngit -c user.name=Patch -c user.email=patch@centro.local commit -qam \"Remove a senha do script\"; sleep 7200; echo \"08:00;3\" >> dados/modelo.csv; git commit -qam \"Linha de exemplo\"; git push -q -u origin main",
+     "forja-pronta",
+     "cd coletor; cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\nSENHA=farolete-73\necho \"POST /leituras usuario=estacao senha=$SENHA\"\nFIM"
+    ]
+   },
+   "pedido": {
+    "pt": "A senha nova chegou, e alguém já a escreveu dentro do `enviar.sh`, ainda sem commit. Não deixe acontecer de novo.\n\nFaça o script ler `SENHA` de um arquivo `.env`, ignorado pelo Git, e sair com erro se ele não existir. Publique um `.env.exemplo` sem o valor. Termine com commit e push.",
+    "en": "The new password arrived, and someone already wrote it inside `enviar.sh`, not yet committed. Do not let it happen again.\n\nMake the script read `SENHA` from a `.env` file, ignored by Git, and exit with an error if it does not exist. Publish a `.env.exemplo` without the value. Finish with a commit and a push."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "`bash enviar.sh` funciona aqui, com a senha nova",
+      "en": "`bash enviar.sh` works here, with the new password"
+     },
+     "prova": "cd ~/coletor; bash enviar.sh | grep -q 'senha=farolete-73$'"
+    },
+    {
+     "texto": {
+      "pt": "Quem troca o `.env` troca a senha; sem ele, o script sai com erro",
+      "en": "Whoever changes `.env` changes the password; without it, the script exits with an error"
+     },
+     "prova": "cd ~/coletor; echo SENHA=outra-9 > .env; bash enviar.sh | grep -q 'senha=outra-9$' && rm .env && ! bash enviar.sh"
+    },
+    {
+     "texto": {
+      "pt": "Publicado, com `.env.exemplo` e sem a senha em lugar nenhum",
+      "en": "Published, with `.env.exemplo` and no password anywhere"
+     },
+     "prova": "cd ~/coletor; git show origin/main:.env.exemplo | grep -q \"^SENHA=\" && ! git log origin/main -p | grep -q farolete && ! git show origin/main:.env && git show origin/main:enviar.sh | grep -q \"\\.env\" && ! git status -s | grep -q \"\\.env$\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "No bash, `. ./.env` lê o arquivo e cria as variáveis. Antes dele, um teste: `[ -f .env ] || { …; exit 1; }`.",
+     "en": "In bash, `. ./.env` reads the file and creates the variables. Before it, a test: `[ -f .env ] || { …; exit 1; }`."
+    },
+    {
+     "pt": "Escreva o `.gitignore` antes do `git add .`, e confira com `git status -s` o que vai entrar.",
+     "en": "Write `.gitignore` before `git add .`, and check with `git status -s` what is about to go in."
+    }
+   ],
+   "solucao": [
+    "echo \"SENHA=farolete-73\" > .env",
+    "echo \".env\" > .gitignore",
+    "echo \"SENHA=\" > .env.exemplo",
+    "cat > enviar.sh <<'FIM'\n#!/bin/bash\ncd \"$(dirname \"$0\")\"\n[ -f .env ] || { echo \"falta o .env: copie o .env.exemplo e preencha\" >&2; exit 1; }\n. ./.env\necho \"POST /leituras usuario=estacao senha=${SENHA:?vazia no .env}\"\nFIM",
+    "bash enviar.sh",
+    "git status -s",
+    "git add .",
+    "git commit -m \"Senha sai do codigo e vai para o .env\"",
+    "git push"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/coletor; git log -p --all | grep -q farolete",
+     "diga": {
+      "pt": "A senha nova entrou num commit. Se ainda não publicou, `git reset --soft HEAD~1` desfaz; se publicou, ela já precisa ser trocada outra vez.",
+      "en": "The new password went into a commit. If you have not published it, `git reset --soft HEAD~1` undoes it; if you have, it already needs changing again."
+     }
+    },
+    {
+     "linha": "enviar\\.sh",
+     "prova": "cd ~/coletor; mv .env /tmp/e && bash enviar.sh >/dev/null 2>&1",
+     "diga": {
+      "pt": "Sem o `.env` o script segue em frente com a senha vazia e sai com 0. Teste o arquivo antes de ler e saia com `exit 1`.",
+      "en": "Without `.env` the script carries on with an empty password and exits with 0. Test for the file before reading it and `exit 1`."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "O código pode ir para qualquer lugar agora. A senha mora na máquina que precisa dela.",
+    "en": "The code can go anywhere now. The password lives on the machine that needs it."
+   }
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "O primeiro commit da estufa",
+   "en": "The greenhouse’s first commit"
+  },
+  "painel": [
+   "git",
+   "arquivos"
+  ],
+  "raiz": "~/estufa",
+  "cenario": {
+   "agora": "2026-03-10T14:00:00",
+   "cwd": "~/estufa",
+   "forja": {
+    "git@github.com:centro/estufa.git": {}
+   },
+   "arquivos": {
+    "~/estufa/regar.sh": [
+     "#!/bin/bash",
+     "# liga a agua se a terra estiver seca",
+     "cd \"$(dirname \"$0\")\"",
+     "CHAVE=samambaia-52",
+     "umidade=$(tail -n 1 dados/exemplo.csv | cut -d \";\" -f 2)",
+     "echo \"umidade $umidade, chave $CHAVE\""
+    ],
+    "~/estufa/dados/exemplo.csv": [
+     "hora;umidade",
+     "08:00;41"
+    ],
+    "~/estufa/dados/2026-03-09.csv": [
+     "hora;umidade",
+     "08:00;39"
+    ],
+    "~/estufa/dados/2026-03-10.csv": [
+     "hora;umidade",
+     "08:00;37"
+    ],
+    "~/estufa/pacotes/grafico/index.js": "gerado\n",
+    "~/estufa/pacotes/grafico/lib/a.js": "gerado\n",
+    "~/estufa/regar.log": "ligou\n",
+    "~/estufa/estufa.pem": [
+     "# chave do servidor da estufa",
+     "MIIBVQIBADANBgkq"
+    ],
+    "~/estufa/LEIAME.txt": [
+     "Estufa do centro",
+     "pacotes/ e baixado pelo instalador",
+     "dados/ recebe um arquivo por dia; o exemplo.csv serve para testar",
+     "estufa.pem abre o servidor da estufa"
+    ]
+   },
+   "preparar": [
+    "cd estufa; git init -q; git remote add origin git@github.com:centro/estufa.git"
+   ]
+  },
+  "pedido": {
+   "pt": "A pasta `~/estufa` nunca foi versionada: o `git init` foi feito e o remoto já está ligado, mas não há commit. Leia o `LEIAME.txt`, decida o que entra e publique na `main` com `git push -u origin main`.\n\nQuem clonar precisa conseguir rodar `bash regar.sh` depois de criar o próprio `.env` com `CHAVE=…`, e nenhum segredo pode estar em nenhum commit.",
+   "en": "The `~/estufa` folder (greenhouse) was never versioned: `git init` is done and the remote is set up, but there is no commit. Read `LEIAME.txt` (it says: `pacotes/` is downloaded by the installer; `dados/` gets one file per day and `exemplo.csv` is there for testing; `estufa.pem` opens the greenhouse server), decide what goes in and publish to `main` with `git push -u origin main`.\n\nWhoever clones it must be able to run `bash regar.sh` after creating their own `.env` with `CHAVE=…`, and no secret may be in any commit."
+  },
+  "objetivos": [
+   {
+    "texto": {
+     "pt": "Um clone roda com o próprio `.env`",
+     "en": "A clone runs with its own `.env`"
+    },
+    "prova": "cd /tmp; git clone -q git@github.com:centro/estufa.git c 2>/dev/null; cd c; echo CHAVE=teste-1 > .env; bash regar.sh | grep -q \"umidade 41, chave teste-1\""
+   },
+   {
+    "texto": {
+     "pt": "E na sua máquina continua funcionando",
+     "en": "And on your machine it still works"
+    },
+    "prova": "cd ~/estufa; bash regar.sh | grep -q \"umidade 41, chave samambaia-52\""
+   },
+   {
+    "texto": {
+     "pt": "Nenhum segredo em nenhum commit",
+     "en": "No secret in any commit"
+    },
+    "prova": "cd ~/estufa; git log --oneline | grep -q . && ! git log -p --all | grep -Eq \"samambaia|MIIBVQIB\""
+   },
+   {
+    "texto": {
+     "pt": "Nada gerado, hoje ou amanhã",
+     "en": "Nothing generated, today or tomorrow"
+    },
+    "prova": "cd ~/estufa; test -s regar.log && test -s estufa.pem && test -d pacotes && echo x > dados/2026-03-11.csv && echo x > outro.log && git add . && ! git ls-files | grep -Eq \"pacotes|\\.log$|2026-|\\.pem$|^\\.env$\" && git ls-files | grep -q dados/exemplo.csv && git ls-files | grep -q LEIAME.txt"
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Escreva o `.gitignore` antes do primeiro `git add` e leia a lista do `git status` antes do commit.",
+    "en": "Write `.gitignore` before the first `git add` and read the `git status` list before the commit."
+   }
+  ],
+  "solucao": [
+   "cat > .gitignore <<'FIM'\n.env\n*.pem\n*.log\npacotes/\ndados/*\n!dados/exemplo.csv\nFIM",
+   "echo \"CHAVE=samambaia-52\" > .env",
+   "echo \"CHAVE=\" > .env.exemplo",
+   "cat > regar.sh <<'FIM'\n#!/bin/bash\n# liga a agua se a terra estiver seca\ncd \"$(dirname \"$0\")\"\n[ -f .env ] || { echo \"falta o .env\" >&2; exit 1; }\n. ./.env\numidade=$(tail -n 1 dados/exemplo.csv | cut -d \";\" -f 2)\necho \"umidade $umidade, chave $CHAVE\"\nFIM",
+   "bash regar.sh",
+   "git add .",
+   "git status -s",
+   "git commit -m \"Primeira versao da estufa\"",
+   "git push -u origin main"
+  ],
+  "avisos": [
+   {
+    "linha": "commit|push",
+    "prova": "cd ~/estufa; git log -p --all | grep -Eq \"samambaia|MIIBVQIB\"",
+    "diga": {
+     "pt": "Um segredo entrou num commit. Tirar num commit seguinte não adianta: ele fica no anterior. Aqui dá para recomeçar o histórico, porque nada foi usado por ninguém ainda; reinicie e confira o `git status` antes.",
+     "en": "A secret went into a commit. Removing it in a later commit does not help: it stays in the earlier one. Here you can start the history over, because nobody has used it yet; reset the lab and check `git status` first."
+    }
+   },
+   {
+    "linha": "commit|push",
+    "prova": "cd ~/estufa; git log --oneline | grep -q . && ! git ls-files | grep -q dados/exemplo.csv",
+    "diga": {
+     "pt": "O `dados/exemplo.csv` ficou de fora, e sem ele quem clonar não consegue rodar. Ignore `dados/*` e abra a exceção para ele.",
+     "en": "`dados/exemplo.csv` was left out, and without it whoever clones cannot run the script. Ignore `dados/*` and open an exception for it."
+    }
+   }
+  ],
+  "sucesso": {
+   "pt": "Um repositório que qualquer pessoa da equipe consegue clonar, rodar e mostrar a alguém de fora sem suar frio.",
+   "en": "A repository anyone on the team can clone, run and show to an outsider without breaking a sweat."
+  }
+ },
+ "conceitos": [
+  {
+   "termo": ".gitignore",
+   "def": {
+    "pt": "Regras do que fica de fora. `pasta/*` com `!pasta/x` abre exceção.",
+    "en": "Rules for what stays out. `folder/*` with `!folder/x` opens an exception."
+   }
+  },
+  {
+   "termo": "git rm --cached",
+   "def": {
+    "pt": "Para de acompanhar sem apagar da pasta.",
+    "en": "Stops tracking without deleting from the folder."
+   }
+  },
+  {
+   "termo": "git log -p -S \"texto\"",
+   "def": {
+    "pt": "Os commits em que um trecho entrou ou saiu.",
+    "en": "The commits where a piece of text came in or went out."
+   }
+  },
+  {
+   "termo": ".env + .env.exemplo",
+   "def": {
+    "pt": "O segredo fica na máquina; o repositório diz só o que preencher.",
+    "en": "The secret stays on the machine; the repository only says what to fill in."
+   }
+  }
+ ],
+ "limites": {
+  "pt": "Um `.env` protege do Git, e só dele: quem entra na máquina lê o arquivo. Em produção, as equipes usam um cofre de segredos, que entrega a senha na hora, registra quem pediu e troca de tempos em tempos.\n\nReescrever o histórico é possível (a ferramenta recomendada hoje é o `git filter-repo`), mas muda o código de todos os commits dali em diante e obriga a equipe inteira a clonar de novo. Não substitui a troca da senha.",
+  "en": "A `.env` file protects you from Git, and only from Git: whoever gets into the machine can read it. In production, teams use a secrets vault, which hands over the password on demand, records who asked and rotates it from time to time.\n\nRewriting history is possible (the tool recommended today is `git filter-repo`), but it changes the hash of every commit from there on and forces the whole team to clone again. It does not replace changing the password."
+ },
+ "trabalho": {
+  "pt": "Programas varrem repositórios públicos atrás de chaves e costumam achá-las em minutos. Por isso as plataformas oferecem alerta de segredo, que bloqueia o push quando reconhece uma chave. Um `.gitignore` bem escrito e um `.env.exemplo` são das primeiras coisas que alguém repara ao abrir o seu projeto.",
+  "en": "Programs sweep public repositories for keys and usually find them within minutes. That is why the platforms offer secret alerts, which block a push when they recognise a key. A well-written `.gitignore` and a `.env.exemplo` are among the first things people notice when they open your project."
+ },
+ "despedida": {
+  "pt": "Mais leve assim. E a senha antiga não abre mais nada: foi essa a parte que resolveu.",
+  "en": "Lighter this way. And the old password no longer opens anything: that was the part that fixed it."
+ }
+}

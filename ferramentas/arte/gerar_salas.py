@@ -1,10 +1,10 @@
 # Gera img/fosforo/: a entrada, uma sala por console e as aves (com asa aberta).
 # Preparar:  python3.11 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy==5.0.1 pillow numpy
-# Usar:      /tmp/bl/bin/python ferramentas/arte/gerar_salas.py [salas | 0..11 | aves]
+# Usar:      /tmp/bl/bin/python ferramentas/arte/gerar_salas.py [salas | 0..11 | turno | t0..t14 | aves]
 import os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fosforo import *
-import salas, aves
+import salas, aves, turno
 
 SAIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'img', 'fosforo'); os.makedirs(SAIDA, exist_ok=True); CRU = os.environ.get('CRU')  # CRU=pasta guarda a imagem antes do retículo
 
@@ -21,6 +21,12 @@ def sala(n):
     limpa(n + 5); salas.SALAS[n](); w, h = (960, 440) if n == 0 else (960, 540); w, h = int(w * R), int(h * R); im = foto(f'sala-{n}', w, h, 40, 1.5)
     def guarda(nome, w, h): reticula(im.resize((w, h), Image.LANCZOS), .95, .6).convert('RGB').save(os.path.join(SAIDA, nome + '.webp'), lossless=True, method=6)
     guarda(f'sala-{n}', w, h); n and guarda(f'mini-{n}', 320, 180); print('ok sala', n, flush=True)
+
+
+def chamado(n):
+    """uma sala do corte do turno da noite; a acesa e a apagada (chamado que ainda não abriu)"""
+    limpa(n + 40); turno.CHAMADOS[n](); w, h = turno.TAMANHO.get(n, (320, 200)); w, h = int(w * R), int(h * R); im = foto(f'turno-{n}', w, h, 48, 2.5).resize((w, h), Image.LANCZOS)
+    reticula(im, 1.15, .6).convert('RGB').save(os.path.join(SAIDA, f'turno-{n}.webp'), lossless=True, method=6); print('ok turno', n, flush=True)
 
 
 def contorno(im):
@@ -42,4 +48,4 @@ def acabar(arq, im, w, h):
 
 
 if __name__ == '__main__':
-    for a in sys.argv[1:] or ['salas']: [sala(n) for n in salas.SALAS] if a == 'salas' else [ave(n, k) for n in aves.AVES for k in (False, True)] if a == 'aves' else ave(*a.split('-')) if a.split('-')[0] in aves.AVES else sala(int(a))
+    for a in sys.argv[1:] or ['salas']: [sala(n) for n in salas.SALAS] if a == 'salas' else [ave(n, k) for n in aves.AVES for k in (False, True)] if a == 'aves' else [chamado(n) for n in turno.CHAMADOS] if a == 'turno' else chamado(int(a[1:])) if a[0] == 't' else ave(*a.split('-')) if a.split('-')[0] in aves.AVES else sala(int(a))

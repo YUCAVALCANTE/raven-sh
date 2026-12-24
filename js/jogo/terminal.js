@@ -2,7 +2,7 @@
 // completa nomes com Tab, abre o editor quando a pessoa digita nano, e explica cada erro do terminal.
 // Nada do que se digita sai do navegador.
 import { L, getLang } from './i18n.js';
-import { h, limpar, anunciar } from './ui.js';
+import { h, limpar, anunciar, rico } from './ui.js';
 import { normalizar } from './shell.js';
 import { explicarErro } from './logica.js';
 import { som } from './som.js';
@@ -11,21 +11,26 @@ const COMANDOS = ['pwd', 'ls', 'cd', 'tree', 'cat', 'head', 'tail', 'wc', 'grep'
   'whoami', 'id', 'sudo', 'ps', 'top', 'kill', 'sh', 'bash', 'git', 'ci', 'deploy', 'status', 'rollback', 'docker', 'kubectl', 'nano', 'clear', 'history', 'help', 'reset-lab'];
 const SUB = { git: ['init', 'status', 'add', 'commit', 'log', 'diff', 'branch', 'switch', 'merge', 'restore', 'tag'], ci: ['test', 'run'], docker: ['build', 'images', 'run', 'ps', 'exec', 'stop', 'start', 'rm', 'volume'], kubectl: ['apply', 'get', 'delete'] };
 
+const SUB_LAB = { git: ['init', 'clone', 'status', 'add', 'commit', 'log', 'show', 'diff', 'branch', 'switch', 'merge', 'restore', 'reset', 'revert', 'stash', 'rm', 'tag', 'remote', 'fetch', 'pull', 'push', 'blame', 'check-ignore'], docker: ['build', 'images', 'run', 'ps', 'logs', 'exec', 'stop', 'start', 'rm', 'rmi', 'network', 'volume', 'inspect', 'compose', 'push', 'tag'],
+  kubectl: ['apply', 'get', 'describe', 'logs', 'exec', 'diff', 'delete', 'rollout', 'scale', 'set', 'port-forward', 'wait', 'annotate', 'explain', 'create'], systemctl: ['status', 'start', 'stop', 'restart', 'reload', 'enable', 'disable', 'cat', 'is-active', 'daemon-reload', 'reset-failed', 'list-units'], gh: ['run', 'pr'] };
+const comandosDe = sh => sh.copia ? Object.keys(sh.comandos).filter(c => !c.startsWith('forja-') && /^[a-z]/.test(c)).sort() : COMANDOS;
+
 export function caminhoCurto(sh) {
   const c = sh.cwd;
+  if (sh.copia) return c === sh.casa ? '~' : c.startsWith(sh.casa + '/') ? '~' + c.slice(sh.casa.length) : c;
   return c === '/home/raven' ? '~' : c.startsWith('/home/raven/') ? '~' + c.slice(11) : c;
 }
-export const prompt = sh => `${sh.usuario}@centro:${caminhoCurto(sh)}$`;
+export const prompt = sh => sh.pergunta && sh.copia ? '…' : sh.caixa ? (sh.usuario === 'root' ? `${caminhoCurto(sh)} #` : `${caminhoCurto(sh)} $`) : `${sh.usuario}@${sh.copia ? sh.host : 'centro'}:${caminhoCurto(sh)}${sh.copia && sh.usuario === 'root' ? '#' : '$'}`;
 
 // sh: o laboratório; aoRodar(linha, resultado) é chamado depois de cada comando e de cada arquivo salvo no editor.
-export function criarTerminal(sh, { aoRodar = () => {}, titulo = 'tty1', id = 'term' } = {}) {
+export function criarTerminal(sh, { aoRodar = () => {}, avisar = null, titulo = 'tty1', id = 'term' } = {}) {
   const saida = h('div', { class: 'term-saida', role: 'log', 'aria-live': 'polite', 'aria-label': L('Saída do terminal', 'Terminal output'), tabindex: '0' });
   const rotulo = h('label', { for: `${id}-entrada` }, prompt(sh));
-  const entrada = h('input', { id: `${id}-entrada`, type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'send',
+  const entrada = h('input', { id: `${id}-entrada`, type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'send', placeholder: L('digite um comando', 'type a command'),
     'aria-describedby': `${id}-dica` });
   const form = h('form', { class: 'term-form', onsubmit: e => { e.preventDefault(); executar(entrada.value); } },
     rotulo, entrada, h('button', { class: 'term-enviar', type: 'submit', 'aria-label': L('Executar comando', 'Run command') }, '⏎'));
-  let pos = -1, rascunho = '';
+  let pos = -1, rascunho = '', pendente = '';
 
   const inserir = txt => { entrada.value += txt; entrada.focus(); };
   const teclas = h('div', { class: 'atalhos', role: 'group', 'aria-label': L('Teclas de ajuda', 'Helper keys') },
@@ -42,12 +47,12 @@ export function criarTerminal(sh, { aoRodar = () => {}, titulo = 'tty1', id = 't
     saida, form, teclas, dica);
 
   function linha(classe, texto) {
-    const p = h('p', { class: `term-linha ${classe}` }, texto);
+    const p = h('p', { class: `term-linha ${classe}` }, classe === 'explica' ? rico(texto) : texto); // a explicação traz comando entre crases
     saida.append(p);
     return p;
   }
-  function mostrar(res) {
-    let explicou = false;
+  function mostrar(res, calado = false) {
+    let explicou = calado;
     for (const l of res.linhas) {
       if (l.t === 'limpar') { limpar(saida); continue; }
       linha(l.t, l.s);
@@ -60,14 +65,20 @@ export function criarTerminal(sh, { aoRodar = () => {}, titulo = 'tty1', id = 't
   }
 
   function executar(texto) {
-    const cmd = String(texto || '').trim();
+    let cmd = String(texto || '');
+    if (!pendente) cmd = cmd.trim();
     entrada.value = '';
     pos = -1;
-    const p = linha('cmd', '');
-    p.append(h('span', { class: 'p' }, prompt(sh) + ' '), cmd);
-    if (!cmd) return;
+    cmd.split('\n').forEach((l, i) => linha('cmd', '').append(h('span', { class: 'p' }, (i || pendente ? '>' : prompt(sh)) + ' '), l));
+    if (!cmd && !pendente && !sh.pergunta) return;
+    if (sh.incompleto && !sh.pergunta) { // for sem done, aspas abertas, <<FIM: espera o resto
+      cmd = pendente ? pendente + '\n' + cmd : cmd; pendente = '';
+      if (sh.incompleto(cmd)) { pendente = cmd; rotulo.textContent = '>'; saida.scrollTop = saida.scrollHeight; return; }
+    }
     const res = sh.rodar(cmd);
-    mostrar(res);
+    const aviso = avisar?.(cmd, res);
+    mostrar(res, !!aviso);
+    if (aviso) { linha('explica', aviso); saida.scrollTop = saida.scrollHeight; }
     rotulo.textContent = prompt(sh);
     som(res.codigo === 0 ? 'tecla' : 'erro');
     if (res.editor) abrirEditor(res.editor);
@@ -90,13 +101,14 @@ export function criarTerminal(sh, { aoRodar = () => {}, titulo = 'tty1', id = 't
     const palavras = v.split(/\s+/);
     const ultima = palavras[palavras.length - 1];
     let opcoes;
-    if (palavras.length === 1) opcoes = COMANDOS.filter(c => c.startsWith(ultima));
-    else if (palavras.length === 2 && SUB[palavras[0]]) opcoes = SUB[palavras[0]].filter(c => c.startsWith(ultima));
+    const subs = sh.copia ? SUB_LAB : SUB;
+    if (palavras.length === 1) opcoes = comandosDe(sh).filter(c => c.startsWith(ultima));
+    else if (palavras.length === 2 && subs[palavras[0]]) opcoes = subs[palavras[0]].filter(c => c.startsWith(ultima));
     else {
       const barra = ultima.lastIndexOf('/');
       const dirTxt = barra >= 0 ? ultima.slice(0, barra + 1) : '';
       const inicio = ultima.slice(barra + 1);
-      const dir = normalizar(dirTxt || '.', sh.cwd);
+      const dir = sh.copia ? sh.caminho(dirTxt || '.') : normalizar(dirTxt || '.', sh.cwd);
       opcoes = sh.filhos(dir, inicio.startsWith('.')).map(p => {
         const n = p.slice(p.lastIndexOf('/') + 1);
         return dirTxt + n + (sh.fs.get(p).tipo === 'd' ? '/' : '');
@@ -121,12 +133,19 @@ export function criarTerminal(sh, { aoRodar = () => {}, titulo = 'tty1', id = 't
     else if (e.key === 'ArrowDown') { e.preventDefault(); voltarHistorico(-1); }
     else if (e.key === 'Tab' && entrada.value.trim()) { e.preventDefault(); completar(); }
     else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); limpar(saida); }
+    else if (e.key === 'c' && e.ctrlKey && sh.copia && entrada.selectionStart === entrada.selectionEnd) { e.preventDefault(); linha('cmd', '').append(h('span', { class: 'p' }, (pendente ? '>' : prompt(sh)) + ' '), entrada.value + '^C'); pendente = ''; sh.pergunta = null; entrada.value = ''; rotulo.textContent = prompt(sh); }
+  });
+  // colar várias linhas: vão todas para o laboratório, como num terminal de verdade
+  entrada.addEventListener('paste', e => {
+    const t = (e.clipboardData?.getData('text/plain') || '').replace(/\r/g, '');
+    if (!sh.incompleto || !/\n./.test(t.trimEnd())) return;
+    e.preventDefault(); executar(entrada.value + t.replace(/\n+$/, ''));
   });
 
   // ---------- editor (o "nano" do laboratório) ----------
   function abrirEditor(abs) {
     const no = sh.fs.get(abs);
-    const nomeArq = abs.startsWith('/home/raven/') ? '~/' + abs.slice(12) : abs;
+    const casa = (sh.casa || '/home/raven') + '/', nomeArq = abs.startsWith(casa) ? '~/' + abs.slice(casa.length) : abs;
     const area = h('textarea', { class: 'editor-area', spellcheck: 'false', autocapitalize: 'off', 'aria-label': L(`Conteúdo de ${nomeArq}`, `Contents of ${nomeArq}`) });
     area.value = no?.conteudo ?? '';
     const aviso = h('p', { class: 'small', role: 'status' });
@@ -170,6 +189,7 @@ export function criarTerminal(sh, { aoRodar = () => {}, titulo = 'tty1', id = 't
     info: txt => { linha('info', txt); saida.scrollTop = saida.scrollHeight; },
     atualizarPrompt: () => { rotulo.textContent = prompt(sh); },
     limpar: () => limpar(saida),
-    trocarShell: novo => { sh = novo; rotulo.textContent = prompt(sh); },
+    explicar: txt => { linha('explica', txt); saida.scrollTop = saida.scrollHeight; },
+    trocarShell: novo => { sh = novo; pendente = ''; rotulo.textContent = prompt(sh); },
   };
 }

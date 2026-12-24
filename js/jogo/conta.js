@@ -20,7 +20,7 @@ const TABELA = 'progresso_sh';
 // Mesma chave de sessão dos outros jogos (mesmo domínio): quem entrou lá já chega conectado aqui.
 const CHAVE_SESSAO = 'sb-mssudkzjvzbbdnlwnxso-auth-token';
 
-let sb = null, U = null, ativos = null, situacao = 'fora', envioT = null, aoMudar = () => {}, carregadoPara = null;
+let sb = null, U = null, ativos = null, situacao = 'fora', envioT = null, naNuvem = null, aoMudar = () => {}, carregadoPara = null;
 // situacao: 'fora' | 'carregando' | 'dentro' | 'erro'
 
 export const usuario = () => U;
@@ -80,14 +80,19 @@ async function entrou(ses) {
   limparEndereco();
   const { data, error } = await sb.from(TABELA).select('dados').eq('user_id', U.id).maybeSingle();
   if (error) { situacao = 'erro'; aoMudar(); return; }
-  E.juntarProgresso(data?.dados);
-  await enviar();
+  E.juntarProgresso(data?.dados); naNuvem = data?.dados || null; E.voltarTurno(U.id);
+  await enviar(false);
   aoMudar();
 }
 
-async function enviar() {
+// Lê antes de gravar: a linha é trocada inteira, e o que outro aparelho pôs lá não pode sumir. Só ao fechar a página não dá tempo de ler.
+async function enviar(ler = true) {
   if (!sb || !U) return;
-  const { error } = await sb.from(TABELA).upsert({ user_id: U.id, dados: E.progresso(), atualizado: new Date().toISOString() });
+  const quem = U.id, zerou = E.apagouAgora(); let error = null, dados = naNuvem;
+  if (zerou) dados = null; else if (ler) { const r = await sb.from(TABELA).select('dados').eq('user_id', quem).maybeSingle(); if (U?.id !== quem) return; error = r.error; dados = r.data?.dados;
+    if (dados && !dados.avancado && naNuvem?.avancado) dados = { ...dados, avancado: naNuvem.avancado }; } // só uma versão antiga do jogo grava sem o turno: vale o último que vimos lá
+  if (!error) { const novo = E.progressoCom(dados); ({ error } = await sb.from(TABELA).upsert({ user_id: quem, dados: novo, atualizado: new Date().toISOString() })); if (!error) naNuvem = novo; }
+  if (error && zerou) E.apagouAgora(true); // tenta de novo na próxima
   const antes = situacao;
   situacao = error ? 'erro' : 'dentro';
   if (antes !== situacao) aoMudar();
@@ -97,7 +102,7 @@ async function enviar() {
 export async function iniciarConta(quandoMudar) {
   aoMudar = quandoMudar || aoMudar;
   E.quandoSalvar(() => { if (sb && U) { clearTimeout(envioT); envioT = setTimeout(enviar, 800); } });
-  addEventListener('pagehide', () => { if (envioT && U) { clearTimeout(envioT); enviar(); } });
+  addEventListener('pagehide', () => { if (envioT && U) { clearTimeout(envioT); enviar(false); } });
   if (!temSessao()) return;
   situacao = 'carregando';
   try {
@@ -120,9 +125,9 @@ async function entrar(p) {
 
 async function sair() {
   clearTimeout(envioT);
-  if (sb && U) await enviar();
-  U = null; carregadoPara = null; situacao = 'fora';
-  E.limparProgresso();
+  if (sb && U) { E.guardarTurno(U.id); await enviar(); }
+  U = null; naNuvem = null; carregadoPara = null; situacao = 'fora';
+  E.limparProgresso(); E.apagouAgora();
   if (sb) await sb.auth.signOut().catch(() => {});
   aoMudar();
 }
@@ -142,9 +147,9 @@ async function apagarConta() {
   if (!sb || !U) return false;
   const { error } = await sb.rpc('apagar_minha_conta');
   if (error) return false;
-  clearTimeout(envioT);
-  U = null; carregadoPara = null; situacao = 'fora';
-  E.limparProgresso();
+  clearTimeout(envioT); E.esquecerTurno(U.id);
+  U = null; naNuvem = null; carregadoPara = null; situacao = 'fora';
+  E.limparProgresso(); E.apagouAgora();
   await sb.auth.signOut().catch(() => {});
   return true;
 }

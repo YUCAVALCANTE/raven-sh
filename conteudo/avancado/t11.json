@@ -1,0 +1,749 @@
+{
+ "id": "t11",
+ "mundo": 9,
+ "quem": "relay",
+ "titulo": {
+  "pt": "Dois contêineres conversando",
+  "en": "Two containers talking"
+ },
+ "tema": {
+  "pt": "Dockerfile, rede entre contêineres, compose e volume",
+  "en": "Dockerfile, container networking, compose and volumes"
+ },
+ "abertura": {
+  "pt": "O painel do farol e o estoque de peças viraram dois contêineres. O estoque caiu assim que subiu, o painel roda como root e um não acha o outro.\n\nNa outra rota, cada um funciona sozinho no computador de alguém. Aqui precisam funcionar juntos, e continuar funcionando depois que alguém os recriar.",
+  "en": "The lighthouse panel and the parts inventory became two containers. The inventory died as soon as it started, the panel runs as root and one cannot find the other.\n\nOn the other route, each one works on its own on someone’s computer. Here they must work together, and keep working after someone recreates them."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Uma **imagem** é um pacote parado. Um **contêiner** é um processo que nasceu dela, com um disco só seu e uma rede só sua. Quando o processo principal termina, o contêiner para. Quando o contêiner é apagado, o disco dele vai junto.\n\nTrês perguntas resolvem quase tudo: **o processo principal ainda está vivo?** (`docker ps -a` e `docker logs`), **quem é “localhost” aqui dentro?** (o próprio contêiner) e **onde moram os dados?** (num volume, ou em lugar nenhum).",
+   "en": "An **image** is a package at rest. A **container** is a process born from it, with its own disk and its own network. When the main process ends, the container stops. When the container is removed, its disk goes with it.\n\nThree questions solve almost everything: **is the main process still alive?** (`docker ps -a` and `docker logs`), **who is “localhost” in here?** (the container itself) and **where does the data live?** (in a volume, or nowhere)."
+  },
+  "blocos": [
+   {
+    "arquivo": "Dockerfile",
+    "titulo": {
+     "pt": "A receita da imagem",
+     "en": "The image recipe"
+    },
+    "texto": {
+     "pt": "Cada linha roda na ordem, durante o `docker build`. Só o `CMD` espera: ele é o processo que vai rodar quando alguém criar o contêiner.",
+     "en": "Each line runs in order, during `docker build`. Only `CMD` waits: it is the process that will run when someone creates the container."
+    },
+    "codigo": "FROM python:3.13-slim\nWORKDIR /app\nCOPY requisitos.txt .\nRUN pip install -r requisitos.txt\nCOPY . .\nRUN useradd leitor\nUSER leitor\nCMD [\"python\", \"servidor.py\"]",
+    "nota": {
+     "pt": "`WORKDIR` cria a pasta e entra nela. `USER` vale dali para baixo, inclusive para o `CMD`: por isso vem depois de tudo que precisa de root. Os requisitos entram antes do código para o Docker reaproveitar a instalação quando só o código mudar.",
+     "en": "`WORKDIR` creates the folder and enters it. `USER` applies from there down, `CMD` included: that is why it comes after everything that needs root. Requirements go in before the code so Docker can reuse the installation when only the code changes."
+    }
+   },
+   {
+    "arquivo": "compose.yml",
+    "titulo": {
+     "pt": "Vários contêineres num arquivo",
+     "en": "Several containers in one file"
+    },
+    "texto": {
+     "pt": "O Compose cria uma rede para o projeto, e nela cada serviço é achado **pelo nome**. Em `\"5000:80\"`, a porta da esquerda é a da sua máquina e a da direita é a de dentro do contêiner.",
+     "en": "Compose creates a network for the project, and in it each service is found **by name**. In `\"5000:80\"`, the port on the left is on your machine and the one on the right is inside the container."
+    },
+    "codigo": "services:\n  loja:\n    image: loja:3\n    ports: [\"5000:80\"]\n    environment:\n      BANCO: banco:5432\n  banco:\n    image: postgres:17\n    volumes: [\"pedidos:/var/lib/postgresql/data\"]\nvolumes:\n  pedidos:",
+    "nota": {
+     "pt": "O banco não tem `ports`: a loja fala com ele pela rede do projeto, e ninguém de fora alcança. O volume `pedidos` existe fora dos contêineres e sobrevive a eles.",
+     "en": "The database has no `ports`: the shop talks to it over the project network, and nobody outside can reach it. The `pedidos` volume exists outside the containers and outlives them."
+    }
+   }
+  ],
+  "confira": {
+   "pergunta": {
+    "pt": "A loja está num contêiner e o banco em outro, na mesma rede. A loja tenta falar com `localhost:5432` e a conexão é recusada. Por quê?",
+    "en": "The shop is in one container and the database in another, on the same network. The shop tries `localhost:5432` and the connection is refused. Why?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Faltou publicar a porta do banco com `-p 5432:5432`",
+      "en": "The database port was not published with `-p 5432:5432`"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Publicar serve para quem está fora, na sua máquina. Entre contêineres da mesma rede não precisa.",
+      "en": "Publishing is for those outside, on your machine. Between containers on the same network it is not needed."
+     }
+    },
+    {
+     "texto": {
+      "pt": "O banco ainda está subindo, e basta tentar de novo",
+      "en": "The database is still starting, and trying again is enough"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Pode acontecer, mas aqui nenhuma espera resolve: o pedido nunca sai do contêiner da loja.",
+      "en": "It can happen, but no amount of waiting helps here: the request never leaves the shop’s container."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Contêineres são isolados e só conversam por arquivos",
+      "en": "Containers are isolated and only talk through files"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Eles conversam pela rede. Basta estarem na mesma e usarem o nome um do outro.",
+      "en": "They talk over the network. They only need to share one and use each other’s name."
+     }
+    },
+    {
+     "texto": {
+      "pt": "`localhost` ali é a própria loja, e nela ninguém ouve a 5432",
+      "en": "`localhost` there is the shop itself, and nobody listens on 5432 in it"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. Cada contêiner tem o seu `localhost`. O endereço certo é o nome do outro: `banco:5432`.",
+      "en": "Yes. Each container has its own `localhost`. The right address is the name of the other one: `banco:5432`."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "agora": "2026-03-14T20:00:00",
+  "cwd": "~/farol",
+  "arquivos": {
+   "~/farol/estoque/Dockerfile": [
+    "FROM busybox:1.36",
+    "WORKDIR /app",
+    "COPY . .",
+    "RUN chmod +x iniciar.sh www/cgi-bin/*",
+    "RUN mkdir /dados && mv estoque.txt /dados/",
+    "CMD [\"./iniciar.sh\"]"
+   ],
+   "~/farol/estoque/iniciar.sh": [
+    "#!/bin/sh",
+    ": \"${DADOS:?defina DADOS com a pasta do estoque}\"",
+    "echo \"estoque no ar na porta 9000\"",
+    "exec httpd -f -p 9000 -h /app/www"
+   ],
+   "~/farol/estoque/estoque.txt": [
+    "lampada 3",
+    "fusivel 12"
+   ],
+   "~/farol/estoque/www/cgi-bin/estoque": [
+    "#!/bin/sh",
+    "echo \"Content-Type: text/plain\"",
+    "echo",
+    "cat \"$DADOS/estoque.txt\""
+   ],
+   "~/farol/painel/Dockerfile": [
+    "FROM busybox:1.36",
+    "COPY www /www",
+    "RUN chmod +x /www/cgi-bin/*",
+    "CMD [\"httpd\", \"-f\", \"-p\", \"8080\", \"-h\", \"/www\"]"
+   ],
+   "~/farol/painel/www/cgi-bin/saude": [
+    "#!/bin/sh",
+    "if n=$(wget -qO- \"http://$ESTOQUE/cgi-bin/estoque\"); then",
+    "  printf \"Content-Type: text/plain\\n\\npainel ok\\n%s\\n\" \"$n\"",
+    "else",
+    "  echo \"falhou ao falar com $ESTOQUE\" >&2",
+    "  printf \"Status: 502 Bad Gateway\\n\\npainel sem estoque\\n\"",
+    "fi"
+   ]
+  },
+  "preparar": [
+   "cd ~/farol; docker build -q -t estoque:1 estoque >/dev/null",
+   "cd ~/farol; docker run -d --name estoque estoque:1 >/dev/null",
+   "sleep 120"
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O contêiner que saiu",
+    "en": "The container that exited"
+   },
+   "painel": [
+    "containers",
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "O `docker ps` não mostra o `estoque`, mas alguém o criou há dois minutos. Descubra por que ele parou e deixe um contêiner chamado `estoque` rodando a partir da imagem `estoque:1`.\n\nAs peças vêm dentro da imagem, na pasta `/dados`.",
+    "en": "`docker ps` does not show `estoque`, but someone created it two minutes ago. Find out why it stopped and leave a container called `estoque` running from the `estoque:1` image.\n\nThe parts come inside the image, in the `/dados` folder."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Você leu o motivo no log do contêiner",
+      "en": "You read the reason in the container’s log"
+     },
+     "usou": "docker (container )?logs"
+    },
+    {
+     "texto": {
+      "pt": "`estoque` rodando",
+      "en": "`estoque` running"
+     },
+     "prova": "docker ps | grep -Eq \"Up .* estoque$\""
+    },
+    {
+     "texto": {
+      "pt": "Ele responde com a lista de peças",
+      "en": "It answers with the list of parts"
+     },
+     "prova": "docker exec estoque wget -qO- localhost:9000/cgi-bin/estoque | grep -q \"lampada 3\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`docker ps -a` mostra também os que pararam. `docker logs estoque` mostra o que ele disse antes de sair.",
+     "en": "`docker ps -a` also shows the stopped ones. `docker logs estoque` shows what it said before exiting."
+    },
+    {
+     "pt": "A variável entra na criação: `docker run -d --name estoque -e NOME=valor estoque:1`. O antigo ocupa o nome, então apague-o antes.",
+     "en": "The variable goes in at creation: `docker run -d --name estoque -e NAME=value estoque:1`. The old one holds the name, so remove it first."
+    }
+   ],
+   "solucao": [
+    "docker ps -a",
+    "docker logs estoque",
+    "docker rm estoque",
+    "docker run -d --name estoque -e DADOS=/dados estoque:1",
+    "docker logs estoque"
+   ],
+   "avisos": [
+    {
+     "linha": "docker (start|restart)",
+     "prova": "! docker ps | grep -q \" estoque$\"",
+     "diga": {
+      "pt": "Ele subiu e saiu de novo, pelo mesmo motivo. `start` liga o mesmo contêiner com as mesmas variáveis: para dar uma variável nova, é preciso criar outro.",
+      "en": "It started and exited again, for the same reason. `start` turns on the same container with the same variables: to give it a new variable you have to create another."
+     }
+    },
+    {
+     "linha": "docker run",
+     "saida": "already in use",
+     "diga": {
+      "pt": "O contêiner parado ainda existe e segura o nome. `docker rm estoque` apaga o antigo; a imagem continua lá.",
+      "en": "The stopped container still exists and holds the name. `docker rm estoque` removes the old one; the image stays."
+     }
+    },
+    {
+     "linha": "docker run",
+     "prova": "docker ps -a | grep -q \"Exited.* estoque$\"",
+     "diga": {
+      "pt": "O novo também saiu. Leia o `docker logs estoque`: ele diz o nome da variável que falta. O valor é a pasta das peças.",
+      "en": "The new one exited too. Read `docker logs estoque`: it names the missing variable. The value is the parts folder."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "O contêiner contou por que saiu. Sem o `-a`, parecia que ele nunca tinha existido.",
+    "en": "The container told you why it exited. Without `-a`, it looked as if it had never existed."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Uma receita sem root",
+    "en": "A recipe without root"
+   },
+   "painel": [
+    "containers",
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "O `painel/Dockerfile` funciona, mas o servidor roda como root e os arquivos ficam soltos na raiz. Reescreva para que:\n\n- tudo fique em `/app`, com `WORKDIR`;\n- o processo rode com uma conta comum chamada `painel` (na busybox: `adduser -D -H painel`);\n- ele continue servindo a pasta `www` na porta 8080.\n\nConstrua como `painel:1`.",
+    "en": "`painel/Dockerfile` works, but the server runs as root and the files sit loose in the root folder. Rewrite it so that:\n\n- everything lives in `/app`, with `WORKDIR`;\n- the process runs as an ordinary account called `painel` (on busybox: `adduser -D -H painel`);\n- it keeps serving the `www` folder on port 8080.\n\nBuild it as `painel:1`."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "A imagem `painel:1` abre em `/app`",
+      "en": "The `painel:1` image opens in `/app`"
+     },
+     "prova": "test \"$(docker run --rm --entrypoint pwd painel:1)\" = /app"
+    },
+    {
+     "texto": {
+      "pt": "O processo roda como `painel`",
+      "en": "The process runs as `painel`"
+     },
+     "prova": "test \"$(docker run --rm --entrypoint whoami painel:1)\" = painel"
+    },
+    {
+     "texto": {
+      "pt": "O servidor responde na 8080 e a página roda",
+      "en": "The server answers on 8080 and the page runs"
+     },
+     "prova": "docker rm -f pp >/dev/null 2>&1; docker run -d --name pp -e ESTOQUE=nada:1 painel:1 >/dev/null; sleep 1; docker exec pp wget -qO- localhost:8080/cgi-bin/saude 2>&1 | grep -q 502"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "O caminho do `chmod` e o do `CMD` mudam junto com a pasta: agora é `/app/www`.",
+     "en": "The path in `chmod` and in `CMD` changes along with the folder: it is now `/app/www`."
+    },
+    {
+     "pt": "A ordem importa: copiar, dar permissão, criar a conta, e só então `USER painel`.",
+     "en": "Order matters: copy, set permissions, create the account, and only then `USER painel`."
+    }
+   ],
+   "solucao": [
+    "cat > painel/Dockerfile <<'FIM'\nFROM busybox:1.36\nWORKDIR /app\nCOPY www ./www\nRUN chmod +x www/cgi-bin/*\nRUN adduser -D -H painel\nUSER painel\nCMD [\"httpd\", \"-f\", \"-p\", \"8080\", \"-h\", \"/app/www\"]\nFIM",
+    "docker build -t painel:1 painel",
+    "docker run --rm painel:1 whoami"
+   ],
+   "avisos": [
+    {
+     "linha": "docker build",
+     "saida": "Operation not permitted",
+     "diga": {
+      "pt": "O `USER` veio cedo demais. Dali para baixo tudo roda como `painel`, e o `COPY` deixou os arquivos com o root: `painel` não pode mudar a permissão deles. Desça o `USER`.",
+      "en": "`USER` came too early. From there down everything runs as `painel`, and `COPY` left the files owned by root: `painel` cannot change their permissions. Move `USER` down."
+     }
+    },
+    {
+     "linha": "docker (build|run)",
+     "prova": "docker image inspect painel:1 >/dev/null 2>&1 && docker run --rm --entrypoint whoami painel:1 2>&1 | grep -q \"unable to find user\"",
+     "diga": {
+      "pt": "A imagem foi construída, mas o contêiner não nasce: `USER painel` cita uma conta que ninguém criou. Falta o `RUN adduser` antes.",
+      "en": "The image was built, but the container never starts: `USER painel` names an account nobody created. The `RUN adduser` before it is missing."
+     }
+    },
+    {
+     "linha": "docker build",
+     "prova": "docker run --rm --entrypoint whoami painel:1 2>/dev/null | grep -qx root",
+     "diga": {
+      "pt": "Construiu, e ainda roda como root. Criar a conta não troca ninguém: quem troca é a linha `USER`.",
+      "en": "It built, and still runs as root. Creating the account switches nobody: the `USER` line does."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Se alguém invadir o painel, entra como uma conta que não manda em nada.",
+    "en": "If someone breaks into the panel, they get in as an account with no power."
+   }
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Quem é localhost",
+    "en": "Who is localhost"
+   },
+   "painel": [
+    "containers"
+   ],
+   "pedido": {
+    "pt": "Você testa o caminho entre os dois criando um painel de ensaio, que procura o estoque em `localhost:9000`. O `estoque` está rodando ao lado, na porta 9000 dele.",
+    "en": "You test the path between the two by creating a trial panel that looks for the inventory on `localhost:9000`. `estoque` is running next to it, on its own port 9000."
+   },
+   "preparar": [
+    "cd ~/farol; docker ps | grep -q \" estoque$\" || { docker rm -f estoque >/dev/null 2>&1; docker run -d --name estoque -e DADOS=/dados estoque:1 >/dev/null; }"
+   ],
+   "comando": "docker run --rm painel:1 wget -qO- localhost:9000/cgi-bin/estoque",
+   "pergunta": {
+    "pt": "O que o painel de ensaio consegue?",
+    "en": "What does the trial panel get?"
+   },
+   "explica": {
+    "pt": "O nome existe e a resposta é imediata: o pedido foi para `127.0.0.1` do próprio painel de ensaio, onde a porta 9000 está vazia. “Recusada” quer dizer que a máquina respondeu, e nenhum programa ouvia naquela porta. Espera longa costuma ser rede que engole o pedido.",
+    "en": "The name exists and the answer is immediate: the request went to `127.0.0.1` of the trial panel itself, where port 9000 is empty. “Refused” means the machine answered, and no program was listening on that port. A long wait is usually a network swallowing the request."
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Conexão recusada: ninguém ouve a 9000 dentro dele",
+      "en": "Connection refused: nobody listens on 9000 inside it"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "A lista de peças, porque os dois estão na mesma máquina",
+      "en": "The list of parts, because both are on the same machine"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Uma espera longa, até o tempo do `wget` acabar",
+      "en": "A long wait, until `wget` runs out of time"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Erro de nome: `localhost` não existe em contêineres",
+      "en": "A name error: `localhost` does not exist in containers"
+     },
+     "ok": false
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Pelo nome, na mesma rede",
+    "en": "By name, on the same network"
+   },
+   "painel": [
+    "containers"
+   ],
+   "pedido": {
+    "pt": "Crie uma rede chamada `farol`, ponha o `estoque` nela e suba o `painel` na mesma rede, com a porta 8080 aberta para a sua máquina.\n\nO painel lê na variável `ESTOQUE` o endereço de quem ele consulta. No fim, `curl localhost:8080/cgi-bin/saude` deve mostrar as peças.",
+    "en": "Create a network called `farol`, put `estoque` on it and start `painel` on the same network, with port 8080 open to your machine.\n\nThe panel reads from the `ESTOQUE` variable the address of the one it asks. In the end, `curl localhost:8080/cgi-bin/saude` should show the parts."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Os dois na rede `farol`",
+      "en": "Both on the `farol` network"
+     },
+     "prova": "n=$(docker network inspect farol -f '{{range .Containers}}{{.Name}} {{end}}'); echo \"$n\" | grep -qw estoque && echo \"$n\" | grep -qw painel"
+    },
+    {
+     "texto": {
+      "pt": "Da sua máquina, a página mostra as peças",
+      "en": "From your machine, the page shows the parts"
+     },
+     "prova": "curl -s localhost:8080/cgi-bin/saude | grep -q \"lampada 3\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`docker network create farol` e `docker network connect farol estoque`.",
+     "en": "`docker network create farol` and `docker network connect farol estoque`."
+    },
+    {
+     "pt": "Tudo numa linha: `docker run -d --name painel --network farol -p 8080:8080 -e ESTOQUE=estoque:9000 painel:1`.",
+     "en": "All in one line: `docker run -d --name painel --network farol -p 8080:8080 -e ESTOQUE=estoque:9000 painel:1`."
+    }
+   ],
+   "solucao": [
+    "docker network create farol",
+    "docker network connect farol estoque",
+    "docker run -d --name painel --network farol -p 8080:8080 -e ESTOQUE=estoque:9000 painel:1",
+    "curl localhost:8080/cgi-bin/saude"
+   ],
+   "avisos": [
+    {
+     "linha": "curl",
+     "prova": "docker logs painel 2>&1 | grep -Eq \"falar com (localhost|127)\"",
+     "saida": "sem estoque",
+     "diga": {
+      "pt": "O painel procurou o estoque dentro dele mesmo. Em `ESTOQUE`, `localhost` não serve: use o nome do outro contêiner. Será preciso recriar o painel.",
+      "en": "The panel looked for the inventory inside itself. `localhost` will not do in `ESTOQUE`: use the name of the other container. You will have to recreate the panel."
+     }
+    },
+    {
+     "linha": "curl",
+     "saida": "sem estoque",
+     "prova": "docker logs painel 2>&1 | grep -q \"bad address\"",
+     "diga": {
+      "pt": "`bad address`: o painel não achou ninguém com esse nome. Os nomes só funcionam entre contêineres da mesma rede criada por você. Veja quem está em `docker network inspect farol`.",
+      "en": "`bad address`: the panel found nobody with that name. Names only work between containers on the same network you created. See who is in `docker network inspect farol`."
+     }
+    },
+    {
+     "linha": "curl",
+     "prova": "docker ps | grep \" painel$\" | grep -vq -- \"->\"",
+     "diga": {
+      "pt": "O painel está no ar, mas a porta 8080 dele só existe dentro da rede dos contêineres. Falta o `-p 8080:8080` na criação.",
+      "en": "The panel is up, but its port 8080 only exists inside the container network. The `-p 8080:8080` at creation is missing."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Dois processos isolados, uma rede em comum e nomes no lugar de endereços.",
+    "en": "Two isolated processes, one shared network and names instead of addresses."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Tudo num arquivo, e os dados fora",
+    "en": "All in one file, and the data outside"
+   },
+   "painel": [
+    "containers",
+    "arquivos"
+   ],
+   "preparar": [
+    "cat > ~/farol/compose.yml <<'FIM'\nservices:\n  painel:\n    build: ./painel\n    ports:\n      - \"8080:8080\"\n    environment:\n      ESTOQUE: estoque:9000\nFIM",
+    "cd ~/farol"
+   ],
+   "pedido": {
+    "pt": "Aqueles comandos moram só no seu histórico. O `compose.yml` já descreve o painel. Acrescente o `estoque` (construído de `./estoque`, sem porta aberta para fora) e guarde a pasta `/dados` num volume com nome.\n\nApague os contêineres antigos, suba com `docker compose up -d --build` e anote uma peça que chegou: `docker compose exec estoque sh -c \"echo antena 1 >> /dados/estoque.txt\"`. Ela precisa sobreviver a um `docker compose down`.",
+    "en": "Those commands live only in your history. `compose.yml` already describes the panel. Add `estoque` (built from `./estoque`, with no port open to the outside) and keep the `/dados` folder in a named volume.\n\nRemove the old containers, start with `docker compose up -d --build` and note a part that arrived: `docker compose exec estoque sh -c \"echo antena 1 >> /dados/estoque.txt\"`. It must survive a `docker compose down`."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "O painel responde, subido pelo Compose",
+      "en": "The panel answers, started by Compose"
+     },
+     "prova": "cd ~/farol; docker compose ps | grep -q painel && curl -s localhost:8080/cgi-bin/saude | grep -q \"fusivel 12\""
+    },
+    {
+     "texto": {
+      "pt": "A antena anotada continua lá depois de apagar e recriar tudo",
+      "en": "The antenna you noted is still there after removing and recreating everything"
+     },
+     "prova": "cd ~/farol; docker compose ps | grep -q estoque && docker compose down >/dev/null 2>&1; docker compose up -d >/dev/null 2>&1; sleep 2; curl -s localhost:8080/cgi-bin/saude | grep -q \"antena 1\""
+    },
+    {
+     "texto": {
+      "pt": "O estoque não abre porta para fora",
+      "en": "The inventory opens no port to the outside"
+     },
+     "prova": "cd ~/farol; docker compose ps | grep \" estoque \" | grep -qv -- \"->\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "O nome do serviço é o nome na rede: por isso `ESTOQUE: estoque:9000` já está certo.",
+     "en": "The service name is the name on the network: that is why `ESTOQUE: estoque:9000` is already right."
+    },
+    {
+     "pt": "No serviço: `volumes:` com `- pecas:/dados`. No fim do arquivo, sem recuo: `volumes:` e, dentro, `pecas:`.",
+     "en": "In the service: `volumes:` with `- pecas:/dados`. At the end of the file, with no indentation: `volumes:` and, inside, `pecas:`."
+    }
+   ],
+   "solucao": [
+    "cat > compose.yml <<'FIM'\nservices:\n  painel:\n    build: ./painel\n    ports:\n      - \"8080:8080\"\n    environment:\n      ESTOQUE: estoque:9000\n  estoque:\n    build: ./estoque\n    environment:\n      DADOS: /dados\n    volumes:\n      - pecas:/dados\nvolumes:\n  pecas:\nFIM",
+    "docker rm -f painel estoque",
+    "docker compose up -d --build",
+    "docker compose exec estoque sh -c \"echo antena 1 >> /dados/estoque.txt\"",
+    "docker compose down",
+    "docker compose up -d",
+    "curl localhost:8080/cgi-bin/saude"
+   ],
+   "avisos": [
+    {
+     "linha": "compose up",
+     "saida": "already allocated",
+     "diga": {
+      "pt": "A porta 8080 ainda é do painel antigo, criado à mão. `docker rm -f painel estoque` tira os dois do caminho.",
+      "en": "Port 8080 still belongs to the old panel, created by hand. `docker rm -f painel estoque` gets both out of the way."
+     }
+    },
+    {
+     "linha": "compose exec|curl|compose up",
+     "prova": "cd ~/farol; docker compose ps | grep -q estoque && docker compose exec estoque grep -q antena /dados/estoque.txt || exit 1; docker compose down >/dev/null 2>&1; docker compose up -d >/dev/null 2>&1; sleep 1; ! docker compose exec estoque grep -q antena /dados/estoque.txt",
+     "diga": {
+      "pt": "A antena está anotada no disco do contêiner, e o `docker compose down` vai apagar esse disco. Falta ligar `/dados` a um volume com nome.",
+      "en": "The antenna is noted on the container’s own disk, and `docker compose down` will delete that disk. `/dados` still has to be tied to a named volume."
+     }
+    },
+    {
+     "linha": "compose up",
+     "saida": "undefined volume",
+     "diga": {
+      "pt": "O serviço usa um volume que o arquivo não declarou. No fim, sem recuo, escreva `volumes:` e o nome dele com dois-pontos.",
+      "en": "The service uses a volume the file did not declare. At the end, with no indentation, write `volumes:` and its name with a colon."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "O arquivo vai para o Git, e qualquer pessoa da equipe sobe o farol com um comando.",
+    "en": "The file goes into Git, and anyone on the team can start the lighthouse with one command."
+   }
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "Por conta própria: o mural da vila",
+   "en": "On your own: the village notice board"
+  },
+  "painel": [
+   "containers",
+   "arquivos"
+  ],
+  "cenario": {
+   "agora": "2026-03-21T19:00:00",
+   "cwd": "~/mural",
+   "arquivos": {
+    "~/mural/compose.yml": [
+     "services:",
+     "  mural:",
+     "    build: ./mural",
+     "    ports:",
+     "      - \"8081:80\"",
+     "    environment:",
+     "      AVISOS: localhost:7000",
+     "  avisos:",
+     "    build: ./avisos"
+    ],
+    "~/mural/mural/Dockerfile": [
+     "FROM busybox:1.36",
+     "WORKDIR /app",
+     "COPY . .",
+     "RUN chmod +x www/cgi-bin/*",
+     "CMD [\"httpd\", \"-f\", \"-p\", \"3000\", \"-h\", \"/app/www\"]"
+    ],
+    "~/mural/mural/www/cgi-bin/mural": [
+     "#!/bin/sh",
+     "n=$(wget -qO- \"http://$AVISOS/cgi-bin/avisos\") || { echo \"falhou ao falar com $AVISOS\" >&2; printf \"Status: 502 Bad Gateway\\n\\nmural vazio\\n\"; exit; }",
+     "printf \"Content-Type: text/plain\\n\\nMURAL\\n%s\\n\" \"$n\""
+    ],
+    "~/mural/avisos/Dockerfile": [
+     "FROM busybox:1.36",
+     "WORKDIR /app",
+     "COPY . .",
+     "RUN chmod +x www/cgi-bin/*",
+     "RUN chmod +x iniciar.sh && mkdir /guarda",
+     "CMD [\"./iniciar.sh\"]"
+    ],
+    "~/mural/avisos/iniciar.sh": [
+     "#!/bin/sh",
+     "[ -n \"$GUARDA\" ] || { echo \"GUARDA vazia: em que pasta ficam os avisos?\" >&2; exit 1; }",
+     "[ -f \"$GUARDA/avisos.txt\" ] || echo \"mare alta as 19h\" > \"$GUARDA/avisos.txt\"",
+     "echo \"avisos no ar na porta 7000\"",
+     "exec httpd -f -p 7000 -h /app/www"
+    ],
+    "~/mural/avisos/www/cgi-bin/avisos": [
+     "#!/bin/sh",
+     "echo \"Content-Type: text/plain\"",
+     "echo",
+     "cat \"$GUARDA/avisos.txt\""
+    ]
+   }
+  },
+  "pedido": {
+   "pt": "A vila tem um mural de avisos com dois serviços, em `~/mural`. O `docker compose up -d --build` termina sem erro e a página não abre. O código está certo: o que está errado é o `compose.yml`, em mais de um ponto.\n\nNo fim, `curl localhost:8081/cgi-bin/mural` mostra os avisos, e um aviso novo continua lá depois de `docker compose down` e `docker compose up -d`.",
+   "en": "The village has a notice board with two services, in `~/mural`. `docker compose up -d --build` finishes with no error and the page does not open. The code is right: what is wrong is `compose.yml`, in more than one place.\n\nIn the end, `curl localhost:8081/cgi-bin/mural` shows the notices, and a new notice is still there after `docker compose down` and `docker compose up -d`."
+  },
+  "objetivos": [
+   {
+    "texto": {
+     "pt": "A página abre na 8081 e mostra os avisos",
+     "en": "The page opens on 8081 and shows the notices"
+    },
+    "prova": "curl -s localhost:8081/cgi-bin/mural | grep -q \"mare alta\""
+   },
+   {
+    "texto": {
+     "pt": "Um aviso novo sobrevive a apagar e recriar",
+     "en": "A new notice survives removal and recreation"
+    },
+    "prova": "cd ~/mural; docker compose exec avisos sh -c 'echo PROVA >> $GUARDA/avisos.txt'; docker compose down >/dev/null 2>&1; docker compose up -d >/dev/null 2>&1; sleep 2; curl -s localhost:8081/cgi-bin/mural | grep -q PROVA"
+   },
+   {
+    "texto": {
+     "pt": "O código dos serviços ficou como estava",
+     "en": "The services’ code stayed as it was"
+    },
+    "prova": "cd ~/mural; grep -q \"p 7000\" avisos/iniciar.sh && grep -q 3000 mural/Dockerfile && ! grep -q GUARDA= avisos/iniciar.sh avisos/Dockerfile"
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Um problema por vez, de fora para dentro: a porta, quem o mural procura, e se o outro serviço está vivo.",
+    "en": "One problem at a time, from the outside in: the port, who the board looks for, and whether the other service is alive."
+   },
+   {
+    "pt": "`docker compose ps -a` e `docker compose logs` contam quase tudo. A porta em que o mural ouve está no `CMD` do Dockerfile.",
+    "en": "`docker compose ps -a` and `docker compose logs` tell almost everything. The port the board listens on is in the Dockerfile’s `CMD`."
+   }
+  ],
+  "solucao": [
+   "docker compose up -d --build",
+   "docker compose ps -a",
+   "docker compose logs avisos",
+   "cat mural/Dockerfile avisos/iniciar.sh",
+   "cat > compose.yml <<'FIM'\nservices:\n  mural:\n    build: ./mural\n    ports:\n      - \"8081:3000\"\n    environment:\n      AVISOS: avisos:7000\n  avisos:\n    build: ./avisos\n    environment:\n      GUARDA: /guarda\n    volumes:\n      - guarda:/guarda\nvolumes:\n  guarda:\nFIM",
+   "docker compose up -d",
+   "sleep 2; curl localhost:8081/cgi-bin/mural"
+  ],
+  "avisos": [
+   {
+    "linha": "curl|compose up",
+    "prova": "cd ~/mural; docker compose ps -a | grep \" avisos \" | grep -q Exited",
+    "caminho": true,
+    "diga": {
+     "pt": "O serviço `avisos` sobe e sai. O `docker compose logs avisos` diz o que falta a ele.",
+     "en": "The `avisos` service starts and exits. `docker compose logs avisos` says what it is missing."
+    }
+   },
+   {
+    "linha": "curl",
+    "saida": "mural vazio",
+    "diga": {
+     "pt": "O mural abre, mas procura os avisos no lugar errado. Para um contêiner, `localhost` é ele mesmo.",
+     "en": "The board opens, but looks for the notices in the wrong place. To a container, `localhost` is itself."
+    }
+   },
+   {
+    "linha": "curl",
+    "saida": "(reset|refused|Empty reply|connect)",
+    "diga": {
+     "pt": "A porta 8081 está aberta e do outro lado ninguém ouve. Em `\"8081:80\"`, a da direita precisa ser a porta em que o mural atende dentro do contêiner.",
+     "en": "Port 8081 is open and nobody listens on the other side. In `\"8081:80\"`, the one on the right must be the port the board answers on inside the container."
+    }
+   },
+   {
+    "linha": "curl",
+    "saida": "mare alta",
+    "prova": "! docker inspect mural-avisos-1 | grep -q '\"Type\": \"volume\"'",
+    "diga": {
+     "pt": "A página abre. Só que os avisos moram no disco do contêiner, e o `down` apaga esse disco. Falta um volume.",
+     "en": "The page opens. But the notices live on the container’s own disk, and `down` deletes it. A volume is missing."
+    }
+   }
+  ],
+  "sucesso": {
+   "pt": "Três enganos no mesmo arquivo, cada um com um sintoma diferente. Os três são os mais comuns de quem começa com o Compose.",
+   "en": "Three slips in one file, each with a different symptom. All three are among the most common ones when starting with Compose."
+  }
+ },
+ "conceitos": [
+  {
+   "termo": {
+    "pt": "imagem e contêiner",
+    "en": "image and container"
+   },
+   "def": {
+    "pt": "A imagem é o pacote pronto; o contêiner é um processo criado a partir dela. Variáveis e portas são dadas na criação.",
+    "en": "The image is the ready package; the container is a process created from it. Variables and ports are given at creation."
+   }
+  },
+  {
+   "termo": "USER",
+   "def": {
+    "pt": "Linha do Dockerfile que troca a conta dali para baixo. Sem ela, quase sempre o processo roda como root.",
+    "en": "Dockerfile line that switches the account from there down. Without it, the process almost always runs as root."
+   }
+  },
+  {
+   "termo": {
+    "pt": "nome na rede",
+    "en": "name on the network"
+   },
+   "def": {
+    "pt": "Contêineres da mesma rede criada por você se acham pelo nome. `localhost` é sempre o próprio contêiner.",
+    "en": "Containers on the same network you created find each other by name. `localhost` is always the container itself."
+   }
+  },
+  {
+   "termo": "volume",
+   "def": {
+    "pt": "Pasta guardada pelo Docker fora do contêiner. Sobrevive a `rm` e a `compose down`; some com `compose down -v`.",
+    "en": "A folder Docker keeps outside the container. It survives `rm` and `compose down`; `compose down -v` deletes it."
+   }
+  }
+ ],
+ "limites": {
+  "pt": "O laboratório imita o Docker 29 com as imagens `busybox` e `alpine`. Para imagens grandes, constrói-se em duas fases, com um `FROM` para compilar e outro para rodar: isso fica para o seu projeto. Volume também não é cópia de segurança, pois mora no mesmo computador.",
+  "en": "The lab imitates Docker 29 with the `busybox` and `alpine` images. Large images are built in two stages, one `FROM` to compile and another to run: that is left for your own project. A volume is not a backup either, since it lives on the same computer."
+ },
+ "trabalho": {
+  "pt": "Num projeto novo, um `compose.yml` que sobe tudo com um comando vale mais que uma página de instruções. Quando algo não conecta, comece por `docker compose ps -a` e `docker compose logs`, e só depois mexa no código.",
+  "en": "In a new project, a `compose.yml` that starts everything with one command is worth more than a page of instructions. When something does not connect, start with `docker compose ps -a` and `docker compose logs`, and only then touch the code."
+ },
+ "despedida": {
+  "pt": "Recriei tudo do zero, duas vezes. As peças continuaram na prateleira.",
+  "en": "I recreated everything from scratch, twice. The parts stayed on the shelf."
+ }
+}

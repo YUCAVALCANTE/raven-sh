@@ -1,0 +1,653 @@
+{
+ "id": "t09",
+ "mundo": 6,
+ "quem": "patch",
+ "titulo": {
+  "pt": "A revisão da Patch",
+  "en": "Patch’s review"
+ },
+ "tema": {
+  "pt": "ler um diff, pedir mudança e resolver conflito de regra",
+  "en": "reading a diff, asking for changes and solving a clash of rules"
+ },
+ "abertura": {
+  "pt": "Um pull request de Lumen espera revisão. A ideia é boa, a esteira está verde e a descrição termina com “Testes passando!”.\n\nEu nunca aprovo só pelo verde. A esteira responde o que os testes perguntam, e aqui alguém mexeu nas perguntas.",
+  "en": "A pull request from Lumen is waiting for review. The idea is good, the pipeline is green and the description ends with “Testes passando!” (tests passing).\n\nI never approve on green alone. The pipeline answers what the tests ask, and here someone changed the questions."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Revisar é responder a três perguntas, nesta ordem. **O que esta mudança promete?** Leia o título e a descrição. **O diff faz isso, e só isso?** Procure o que sobrou e o que sumiu. **Como eu saberia se quebrasse?** Olhe os testes.\n\nAs linhas com `-` merecem tanta atenção quanto as com `+`. Uma verificação apagada não deixa rastro nenhum na versão nova: só o diff mostra que ela existiu.",
+   "en": "Reviewing means answering three questions, in this order. **What does this change promise?** Read the title and the description. **Does the diff do that, and only that?** Look for what was left over and what went missing. **How would I know if it broke?** Look at the tests.\n\nLines with `-` deserve as much attention as those with `+`. A deleted check leaves no trace in the new version: only the diff shows it was ever there."
+  },
+  "blocos": [
+   {
+    "arquivo": "ler-o-diff.txt",
+    "titulo": {
+     "pt": "Ler um diff",
+     "en": "Reading a diff"
+    },
+    "texto": {
+     "pt": "`@@ -3,4 +3,5 @@` diz: na versão velha, 4 linhas a partir da 3; na nova, 5 linhas a partir da 3. Assim se chega ao número da linha de cada ponto.\n\nNeste exemplo, o título era “Arredonda o preço”. O arredondamento está lá. Veja o que veio junto.",
+     "en": "`@@ -3,4 +3,5 @@` says: in the old version, 4 lines starting at line 3; in the new one, 5 lines starting at line 3. That is how you get to the line number of each point.\n\nIn this example, the title was “Rounds the price”. The rounding is there. See what came along."
+    },
+    "codigo": "$ gh pr diff 12\n--- a/preco.sh\n+++ b/preco.sh\n@@ -3,4 +3,5 @@\n total=$(soma \"$1\")\n-[ \"$total\" -ge 0 ] || exit 1\n+total=$(arredonda \"$total\")\n+echo \"DEBUG $total\" >> /tmp/x\n echo \"$total\"\n exit 0",
+    "nota": {
+     "pt": "A linha 4 antiga, que recusava total negativo, sumiu sem explicação. A linha 5 nova é um rastro de teste esquecido. Nenhum dos dois aparece no título.",
+     "en": "Old line 4, which refused a negative total, vanished with no explanation. New line 5 is a forgotten debugging trace. Neither is in the title."
+    }
+   },
+   {
+    "arquivo": "conflito-de-regra.txt",
+    "titulo": {
+     "pt": "Conflito que não se resolve escolhendo um lado",
+     "en": "A conflict you cannot solve by picking a side"
+    },
+    "texto": {
+     "pt": "Num conflito, o Git mostra duas versões, e a tentação é ficar com uma. Só que o Git compara texto. A pergunta certa é: **qual é a regra que vale hoje?** Às vezes a resposta está num terceiro lugar, como uma decisão registrada depois das duas versões, e o certo é escrever algo que não está em nenhum dos lados.",
+     "en": "In a conflict, Git shows two versions, and the temptation is to keep one. But Git compares text. The right question is: **which rule holds today?** Sometimes the answer is somewhere else, such as a decision recorded after both versions, and the right thing is to write something that is on neither side."
+    }
+   }
+  ],
+  "confira": {
+   "pergunta": {
+    "pt": "Um pull request apaga um teste e a esteira continua verde. O que dá para concluir?",
+    "en": "A pull request deletes a test and the pipeline stays green. What can you conclude?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Que o teste era repetido, porque nada quebrou",
+      "en": "That the test was redundant, since nothing broke"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Nada quebrou entre os testes que sobraram. Sobre o apagado, a esteira não diz nada.",
+      "en": "Nothing broke among the remaining tests. About the deleted one, the pipeline says nothing."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Que ninguém mais confere aquele comportamento",
+      "en": "That nobody checks that behaviour any more"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. O verde de antes incluía aquela pergunta; o de agora não inclui.",
+      "en": "Yes. The green from before included that question; the one now does not."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Que o código novo passa também no teste antigo",
+      "en": "That the new code passes the old test as well"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "É justamente o que falta conferir: rode o teste antigo no código novo.",
+      "en": "That is precisely what is left to check: run the old test on the new code."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Que a esteira falhou em detectar a mudança",
+      "en": "That the pipeline failed to detect the change"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Ela rodou o que havia para rodar. Notar o que saiu é trabalho de quem revisa.",
+      "en": "It ran what there was to run. Noticing what left is the reviewer’s job."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "agora": "2026-03-08T09:00:00",
+  "cwd": "~/farol",
+  "forja": {
+   "git@github.com:centro/farol.git": {
+    "protegidas": [
+     "main"
+    ]
+   }
+  },
+  "preparar": [
+   "git clone -q git@github.com:centro/farol.git /tmp/lumen 2>/dev/null; cd /tmp/lumen; mkdir -p .github/workflows dados; cat > .github/workflows/esteira.yml <<'FIM'\nname: esteira\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  testes:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - name: Testes\n        run: bash testes.sh\nFIM\ncat > bateria.sh <<'FIM'\n#!/bin/bash\n# nivel da bateria, em %, pela ultima leitura\narquivo=${1:-dados/bateria.csv}\nleitura=$(tail -n 1 \"$arquivo\" | cut -d \";\" -f 2)\necho \"bateria $leitura%\"\nFIM\ncat > testes.sh <<'FIM'\n#!/bin/bash\n# espera LEITURA LINHA: com essa leitura, a saida precisa ter essa linha\nespera() {\n  printf \"hora;nivel\\n08:00;%s\\n\" \"$1\" > /tmp/leitura.csv\n  bash bateria.sh /tmp/leitura.csv | grep -qx \"$2\" || { echo \"leitura $1: faltou '$2'\"; exit 1; }\n}\nespera 40 \"bateria 40%\"\nespera 9 \"bateria 9%\"\necho \"bateria ok\"\nFIM\ncat > instalar.sh <<'FIM'\n#!/bin/bash\n# prepara a pasta de dados no servidor\nmkdir -p dados\nchmod 750 dados\necho \"pasta pronta\"\nFIM\nprintf 'hora;nivel\\n07:00;41\\n08:00;40\\n' > dados/bateria.csv; printf 'economia=25\\n' > limites.conf; printf '2026-03-02  modo de economia: limite de 20%%\\n2026-03-05  modo de economia: limite de 30%%\\n' > DECISOES.txt; git add .; git -c user.name=Relay -c user.email=relay@centro.local commit -qm \"Le a bateria\"; git push -q -u origin main; sleep 86400",
+   "cd /tmp/lumen; git switch -qc modo-economia; cat > bateria.sh <<'FIM'\n#!/bin/bash\n# nivel da bateria, em %, pela ultima leitura, e o modo do farol\narquivo=${1:-dados/bateria.csv}\nleitura=$(tail -n 1 \"$arquivo\" | cut -d \";\" -f 2)\nleitura=87\nlimite=30\nmodo=normal\nif [ \"$leitura\" -lt \"$limite\" ]; then\n  modo=economia\nfi\necho \"bateria $leitura%\"\necho \"modo $modo\"\nFIM\ncat > testes.sh <<'FIM'\n#!/bin/bash\n# espera LEITURA LINHA: com essa leitura, a saida precisa ter essa linha\nespera() {\n  printf \"hora;nivel\\n08:00;%s\\n\" \"$1\" > /tmp/leitura.csv\n  bash bateria.sh /tmp/leitura.csv | grep -qx \"$2\" || { echo \"leitura $1: faltou '$2'\"; exit 1; }\n}\nespera 87 \"bateria 87%\"\nespera 87 \"modo normal\"\necho \"bateria ok\"\nFIM\ncat > instalar.sh <<'FIM'\n#!/bin/bash\n# prepara a pasta de dados no servidor\n# evita o erro de permissao que deu no servidor\nmkdir -p dados\nchmod -R 777 dados\necho \"pasta pronta\"\nFIM\necho \"O farol tem dois modos: normal e economia.\" > LEIAME.txt; git add .; git -c user.name=Lumen -c user.email=lumen@centro.local commit -qm \"Modo de economia\"; git push -q -u origin modo-economia 2>/dev/null; forja-pr git@github.com:centro/farol.git Lumen modo-economia main \"Modo de economia\" \"Com pouca bateria o farol passa para o modo de economia. Testes passando!\"; sleep 3600; cd; git clone -q git@github.com:centro/farol.git farol 2>/dev/null",
+   "forja-pronta"
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Três pontos no meio do diff",
+    "en": "Three spots in the middle of the diff"
+   },
+   "painel": [
+    "esteira",
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "Leia o pedido (`gh pr view 1`) e a mudança (`gh pr diff 1`). Há três problemas que o título não conta: um valor de teste esquecido, uma permissão aberta demais e uma verificação que sumiu.\n\nGrave em `~/revisao.txt` uma linha para cada um, no formato `arquivo:linha`. Para o que foi acrescentado, use o número na versão nova; para o que sumiu, o número na versão antiga. Depois peça as mudanças no próprio pull request, citando os três arquivos.",
+    "en": "Read the request (`gh pr view 1`) and the change (`gh pr diff 1`). There are three problems the title does not mention: a forgotten test value, a permission that is far too open and a check that went missing.\n\nWrite one line for each to `~/revisao.txt`, in the format `file:line`. For what was added, use the number in the new version; for what went missing, the number in the old version. Then request the changes on the pull request itself, naming the three files."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "O valor fixo que ficou no código",
+      "en": "The fixed value left in the code"
+     },
+     "prova": "grep -Eq \"^bateria.sh: ?5\\b\" ~/revisao.txt"
+    },
+    {
+     "texto": {
+      "pt": "A permissão aberta para todo mundo",
+      "en": "The permission open to everyone"
+     },
+     "prova": "grep -Eq \"^instalar.sh: ?5\\b\" ~/revisao.txt"
+    },
+    {
+     "texto": {
+      "pt": "A verificação que sumiu",
+      "en": "The check that went missing"
+     },
+     "prova": "grep -Eq \"^testes.sh: ?(7|8)\\b\" ~/revisao.txt"
+    },
+    {
+     "texto": {
+      "pt": "Mudanças pedidas no pull request nº 1, citando os três arquivos",
+      "en": "Changes requested on pull request no. 1, naming the three files"
+     },
+     "prova": "cd ~/farol; gh pr view 1 | grep -q \"Requested changes\" && for a in bateria.sh instalar.sh testes.sh; do gh pr view 1 --comments | grep -q $a || exit 1; done"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Compare com o que a descrição promete. `87` aparece em dois arquivos: por quê?",
+     "en": "Compare it with what the description promises. `87` appears in two files: why?"
+    },
+    {
+     "pt": "Para o número na versão nova, `gh pr checkout 1` e `grep -n`. Para a antiga, `git show origin/main:testes.sh | grep -n espera`.",
+     "en": "For the number in the new version, `gh pr checkout 1` and `grep -n`. For the old one, `git show origin/main:testes.sh | grep -n espera`."
+    },
+    {
+     "pt": "`gh pr review 1 --request-changes --body \"$(cat ~/revisao.txt)\"` registra a revisão.",
+     "en": "`gh pr review 1 --request-changes --body \"$(cat ~/revisao.txt)\"` records the review."
+    }
+   ],
+   "solucao": [
+    "gh pr view 1",
+    "gh pr diff 1",
+    "gh pr checkout 1",
+    "grep -n \"leitura=87\" bateria.sh",
+    "grep -n 777 instalar.sh",
+    "git show origin/main:testes.sh | grep -n \"^espera [0-9]\"",
+    "cat > ~/revisao.txt <<'FIM'\nbateria.sh:5 valor fixo de teste, a leitura real e ignorada\ninstalar.sh:5 777 deixa qualquer conta escrever; use 750\ntestes.sh:8 sumiu o teste com bateria baixa\nFIM",
+    "gh pr review 1 --request-changes --body \"$(cat ~/revisao.txt)\""
+   ],
+   "avisos": [
+    {
+     "linha": "--approve|-a\\b",
+     "diga": {
+      "pt": "Aprovado, ele entra na `main` com a bateria sempre em 87%. Leia o diff de novo e procure os três pontos.",
+      "en": "Approved, it goes into `main` with the battery always at 87%. Read the diff again and look for the three spots."
+     }
+    },
+    {
+     "prova": "grep -Eq \"^(testes|instalar|bateria).sh\" ~/revisao.txt && ! grep -q \"^testes.sh\" ~/revisao.txt && test $(wc -l < ~/revisao.txt) -ge 2",
+     "linha": "review",
+     "diga": {
+      "pt": "Faltou o que **sumiu**. Olhe as linhas com `-` do `testes.sh`: dois casos existiam na versão antiga.",
+      "en": "What went **missing** is not there. Look at the `-` lines of `testes.sh`: the old version had two cases."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Os três são de um tipo que a esteira não vê sozinha. Era preciso alguém ler.",
+    "en": "All three are of a kind the pipeline cannot see on its own. Someone had to read it."
+   }
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "O teste antigo no código novo",
+    "en": "The old test on the new code"
+   },
+   "painel": [
+    "arquivos",
+    "git"
+   ],
+   "pedido": {
+    "pt": "Você está na branch de Lumen. O `git show origin/main:testes.sh` traz os testes de antes, que esperam uma leitura de 40 e outra de 9.",
+    "en": "You are on Lumen’s branch. `git show origin/main:testes.sh` brings the tests from before, which expect one reading of 40 and another of 9."
+   },
+   "comando": "git show origin/main:testes.sh > antigos.sh; bash antigos.sh; rm antigos.sh",
+   "pergunta": {
+    "pt": "O que os testes antigos dizem do código novo?",
+    "en": "What do the old tests say about the new code?"
+   },
+   "explica": {
+    "pt": "Com o `leitura=87` esquecido, qualquer bateria aparece com 87%. Os testes foram ajustados para 87 e ficaram verdes. Rodar os testes de antes no código de agora é uma forma rápida de descobrir se uma mudança só mudou o que prometeu.",
+    "en": "With `leitura=87` left behind, every battery shows up as 87%. The tests were adjusted to 87 and turned green. Running the earlier tests on the current code is a quick way to find out whether a change only changed what it promised."
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "“bateria ok”, como na esteira do pull request",
+      "en": "“bateria ok”, as in the pull request’s pipeline"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Que só a leitura de 9 falha, a que foi apagada",
+      "en": "That only the reading of 9 fails, the one deleted"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Que com a leitura de 40 a saída está errada",
+      "en": "That with a reading of 40 the output is wrong"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "Nada: eles não rodam fora da branch `main`",
+      "en": "Nothing: they do not run outside the `main` branch"
+     },
+     "ok": false
+    }
+   ]
+  },
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "Como dizer",
+    "en": "How to say it"
+   },
+   "pedido": {
+    "pt": "Falta escrever a Lumen sobre a linha `leitura=87`. Lumen está há duas semanas na equipe.",
+    "en": "You still have to write to Lumen about the line `leitura=87`. Lumen joined the team two weeks ago."
+   },
+   "pergunta": {
+    "pt": "Qual comentário resolve mais rápido, e bem?",
+    "en": "Which comment gets it solved fastest, and well?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "“O bateria.sh tem um problema sério e os testes não pegam. Dá uma olhada com calma no arquivo inteiro antes de pedir revisão de novo?”",
+      "en": "“bateria.sh has a serious problem the tests do not catch. Could you take a careful look at the whole file before asking for review again?”"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Lumen vai procurar o que você já achou. Diga a linha e o efeito.",
+      "en": "Lumen will have to look for what you already found. Give the line and the effect."
+     }
+    },
+    {
+     "texto": {
+      "pt": "“Com a linha 5, uma bateria em 9% aparece como 87%. Parece valor de teste: dá para tirar e voltar o caso do 9 no testes.sh?”",
+      "en": "“With line 5, a battery at 9% shows up as 87%. It looks like a test value: could you remove it and bring back the 9 case in testes.sh?”"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Diz onde, o que acontece por causa disso e o que fazer. Dá para agir sem perguntar mais nada.",
+      "en": "It says where, what happens because of it and what to do. Lumen can act on it with no further questions."
+     }
+    },
+    {
+     "texto": {
+      "pt": "“Valor fixo no código é má prática e já combinamos isso na reunião. Por favor, siga o guia da equipe nos próximos pull requests.”",
+      "en": "“Hard-coded values are bad practice and we agreed on this in the meeting. Please follow the team guide in your next pull requests.”"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Cita uma regra, mas não diz o que quebra nem onde. E soa como bronca.",
+      "en": "It quotes a rule, but does not say what breaks or where. And it sounds like a telling-off."
+     }
+    },
+    {
+     "texto": {
+      "pt": "“Ficou ótimo! Só tirei um 87 que tinha sobrado e mais umas coisinhas, já publiquei na sua branch, pode juntar quando quiser.”",
+      "en": "“Looks great! I just removed a leftover 87 and a few other little things, already published to your branch, merge whenever you like.”"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Resolve hoje, mas Lumen não fica sabendo do risco e ninguém conferiu as “coisinhas”.",
+      "en": "It fixes things today, but Lumen never learns about the risk and nobody checked the “little things”."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Consertar na branch",
+    "en": "Fixing it on the branch"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "Lumen agradeceu e pediu ajuda para terminar. Na branch `modo-economia`: tire o valor fixo, volte a permissão para `750` (só na pasta) e traga de volta os casos de 40 e 9, **somados** a um que prove o modo de economia.\n\nTeste e publique na mesma branch.",
+    "en": "Lumen thanked you and asked for help to finish. On the `modo-economia` branch: remove the fixed value, set the permission back to `750` (folder only) and bring back the 40 and 9 cases, **plus** one that proves the economy mode.\n\nTest it and publish to the same branch."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "O nível vem da leitura, e o modo também",
+      "en": "The level comes from the reading, and so does the mode"
+     },
+     "prova": "cd ~/farol; git fetch -q; git switch -q modo-economia; git diff --quiet origin/modo-economia || exit 1; for x in \"9 economia\" \"29 economia\" \"30 normal\" \"87 normal\"; do set -- $x; printf \"h;n\\n1;$1\\n\" > /tmp/b; test \"$(bash bateria.sh /tmp/b | tr \"\\n\" \" \")\" = \"bateria $1% modo $2 \" || exit 1; done"
+    },
+    {
+     "texto": {
+      "pt": "A pasta de dados fechada para estranhos",
+      "en": "The data folder closed to outsiders"
+     },
+     "prova": "cd ~/farol; git fetch -q; git show origin/modo-economia:instalar.sh > /tmp/i.sh; ! grep -Eq \"777|o\\+w|a\\+\" /tmp/i.sh && rm -rf /tmp/w && mkdir /tmp/w && cd /tmp/w && bash /tmp/i.sh && test \"$(stat -c %a dados)\" = 750"
+    },
+    {
+     "texto": {
+      "pt": "Testes que pegam o 87 fixo e um modo que não muda",
+      "en": "Tests that catch the fixed 87 and a mode that never changes"
+     },
+     "prova": "cd ~/farol; git fetch -q; git switch -q modo-economia; bash testes.sh && cp bateria.sh /tmp/ok.sh && sed \"s/^leitura=.*/leitura=87/\" /tmp/ok.sh > bateria.sh && ! bash testes.sh && sed \"s/modo=economia/modo=normal/\" /tmp/ok.sh > bateria.sh && ! bash testes.sh"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Os casos antigos estão em `git show origin/main:testes.sh`. O novo pode ser `espera 9 \"modo economia\"`.",
+     "en": "The old cases are in `git show origin/main:testes.sh`. The new one can be `espera 9 \"modo economia\"`."
+    },
+    {
+     "pt": "Depois de publicar, o pull request se atualiza sozinho: é a mesma branch.",
+     "en": "After publishing, the pull request updates itself: it is the same branch."
+    }
+   ],
+   "solucao": [
+    "sed -i '/^leitura=87$/d' bateria.sh",
+    "sed -i '/evita o erro/d; s/chmod -R 777 dados/chmod 750 dados/' instalar.sh",
+    "cat > testes.sh <<'FIM'\n#!/bin/bash\n# espera LEITURA LINHA: com essa leitura, a saida precisa ter essa linha\nespera() {\n  printf \"hora;nivel\\n08:00;%s\\n\" \"$1\" > /tmp/leitura.csv\n  bash bateria.sh /tmp/leitura.csv | grep -qx \"$2\" || { echo \"leitura $1: faltou '$2'\"; exit 1; }\n}\nespera 40 \"bateria 40%\"\nespera 9 \"bateria 9%\"\nespera 9 \"modo economia\"\nespera 87 \"modo normal\"\necho \"bateria ok\"\nFIM",
+    "bash testes.sh",
+    "git commit -am \"Le a bateria de verdade, fecha a pasta e volta os testes\"",
+    "git push"
+   ],
+   "avisos": [
+    {
+     "linha": "testes",
+     "saida": "faltou 'bateria (40|9)%'",
+     "diga": {
+      "pt": "O teste voltou e pegou o defeito: ainda há um `leitura=87` depois da leitura de verdade.",
+      "en": "The test is back and caught the fault: there is still a `leitura=87` after the real reading."
+     }
+    },
+    {
+     "linha": "push",
+     "prova": "cd ~/farol; git fetch -q; git show origin/modo-economia:testes.sh > /tmp/t; ! grep -q \"modo economia\" /tmp/t",
+     "diga": {
+      "pt": "Nenhum teste passa pelo modo de economia. Se alguém apagar aquele `if` amanhã, a esteira continua verde. Acrescente um caso com bateria baixa.",
+      "en": "No test goes through the economy mode. If someone deletes that `if` tomorrow, the pipeline stays green. Add a case with a low battery."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Agora o verde quer dizer alguma coisa: os testes falham se o defeito voltar.",
+    "en": "Now green means something: the tests fail if the fault comes back."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Nem um lado, nem o outro",
+    "en": "Neither one side nor the other"
+   },
+   "painel": [
+    "git",
+    "esteira",
+    "arquivos"
+   ],
+   "preparar": [
+    "cd /tmp/lumen; git switch -q main; git switch -qc modo-relay; cat > bateria.sh <<'FIM'\n#!/bin/bash\n# nivel da bateria, em %, pela ultima leitura\narquivo=${1:-dados/bateria.csv}\nleitura=$(tail -n 1 \"$arquivo\" | cut -d \";\" -f 2)\nlimite=20\nmodo=normal\n[ \"$leitura\" -ge \"$limite\" ] || modo=economia\necho \"bateria $leitura%\"\necho \"modo $modo\"\nFIM\necho \"2026-03-09  o limite deixa de ficar no codigo: vale o economia= do limites.conf, que a marinha atualiza. As regras acima estao revogadas.\" >> DECISOES.txt; git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Modo do farol e decisao sobre o limite\"; git push -q -u origin modo-relay 2>/dev/null; forja-pr git@github.com:centro/farol.git Relay modo-relay main \"Modo do farol\" \"Primeira versao.\"; gh pr checks 2 --watch >/dev/null; gh pr merge 2 --merge --delete-branch >/dev/null; sleep 600",
+    "cd ~/farol"
+   ],
+   "pedido": {
+    "pt": "Relay publicou outra versão do modo na `main`. Traga a `origin/main` para a `modo-economia`: vai dar conflito, porque Relay usou 20 e Lumen, 30.\n\nAntes de escolher, leia o `DECISOES.txt` que veio junto. Deixe valendo a regra de **hoje**, teste, publique e junte o pull request nº 1.",
+    "en": "Relay published another version of the mode on `main`. Bring `origin/main` into `modo-economia`: it will conflict, because Relay used 20 and Lumen, 30.\n\nBefore choosing, read the `DECISOES.txt` that came along (its last line, from 9 March, says: the limit is no longer in the code; what counts is `economia=` in `limites.conf`, which the navy updates; the rules above are revoked). Put **today’s** rule in force, test, publish and merge pull request no. 1."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Na `main`, vale o limite que estiver no `limites.conf`",
+      "en": "On `main`, the limit in `limites.conf` is the one that counts"
+     },
+     "prova": "cd /tmp; rm -rf p; git clone -q git@github.com:centro/farol.git p 2>/dev/null; cd p; printf \"h;n\\n1;24\\n\" > /tmp/a; printf \"h;n\\n1;25\\n\" > /tmp/b; bash bateria.sh /tmp/a | grep -qx \"modo economia\" && bash bateria.sh /tmp/b | grep -qx \"modo normal\" && echo \"economia=60\" > limites.conf && bash bateria.sh /tmp/b | grep -qx \"modo economia\""
+    },
+    {
+     "texto": {
+      "pt": "Pull request nº 1 juntado, com a esteira verde",
+      "en": "Pull request no. 1 merged, with a green pipeline"
+     },
+     "prova": "cd ~/farol; gh pr view 1 | grep -q \"^Merged\""
+    },
+    {
+     "texto": {
+      "pt": "O registro das decisões continua inteiro",
+      "en": "The record of decisions is still whole"
+     },
+     "prova": "cd ~/farol; git fetch -q; test $(git show origin/main:DECISOES.txt | wc -l) -ge 3 && ! git show origin/main:bateria.sh | grep -Eq \"^(<<<|===|>>>)\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git fetch`, `git merge origin/main`, e o `DECISOES.txt` já aparece na pasta.",
+     "en": "`git fetch`, `git merge origin/main`, and `DECISOES.txt` is already in the folder."
+    },
+    {
+     "pt": "O limite pode sair do arquivo assim: `limite=$(grep \"^economia=\" limites.conf | cut -d = -f 2)`.",
+     "en": "The limit can come from the file like this: `limite=$(grep \"^economia=\" limites.conf | cut -d = -f 2)`."
+    }
+   ],
+   "solucao": [
+    "git fetch",
+    "git merge origin/main",
+    "cat DECISOES.txt limites.conf",
+    "cat > bateria.sh <<'FIM'\n#!/bin/bash\n# nivel da bateria, em %, pela ultima leitura, e o modo do farol\narquivo=${1:-dados/bateria.csv}\nleitura=$(tail -n 1 \"$arquivo\" | cut -d \";\" -f 2)\nlimite=$(grep \"^economia=\" \"$(dirname \"$0\")/limites.conf\" | cut -d = -f 2)\nmodo=normal\nif [ \"$leitura\" -lt \"$limite\" ]; then\n  modo=economia\nfi\necho \"bateria $leitura%\"\necho \"modo $modo\"\nFIM",
+    "bash testes.sh",
+    "git add bateria.sh",
+    "git commit -m \"Junta a main: o limite vem do limites.conf\"",
+    "git push",
+    "gh pr checks 1 --watch",
+    "gh pr merge 1 --merge --delete-branch"
+   ],
+   "avisos": [
+    {
+     "linha": "commit|push",
+     "prova": "cd ~/farol; git fetch -q; test -z \"$(git log --oneline HEAD..origin/main)\" && git show HEAD:bateria.sh | grep -Eq \"limite=[0-9]+\"",
+     "diga": {
+      "pt": "O limite continua escrito no código, com um dos números antigos. A última linha do `DECISOES.txt` revogou os dois: ele agora mora no `limites.conf`.",
+      "en": "The limit is still written in the code, with one of the old numbers. The last line of `DECISOES.txt` revoked both: it now lives in `limites.conf`."
+     }
+    },
+    {
+     "linha": "gh pr merge",
+     "saida": "not mergeable",
+     "diga": {
+      "pt": "Ou há conflito, ou a esteira ainda não terminou. Veja `gh pr checks 1 --watch` e confira se a branch já contém a `origin/main`.",
+      "en": "Either there is a conflict or the pipeline has not finished. See `gh pr checks 1 --watch` and check whether the branch already contains `origin/main`."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "O resultado não estava em nenhum dos lados. Estava numa frase escrita ontem, que o Git não tem como ler.",
+    "en": "The result was on neither side. It was in a sentence written yesterday, which Git has no way to read."
+   }
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "O relatório mais rápido",
+   "en": "The faster report"
+  },
+  "painel": [
+   "git",
+   "esteira",
+   "arquivos"
+  ],
+  "cenario": {
+   "agora": "2026-03-09T09:00:00",
+   "cwd": "~/relatorio",
+   "forja": {
+    "git@github.com:centro/relatorio.git": {
+     "protegidas": [
+      "main"
+     ]
+    }
+   },
+   "preparar": [
+    "git clone -q git@github.com:centro/relatorio.git /tmp/lumen 2>/dev/null; cd /tmp/lumen; mkdir -p .github/workflows; cat > .github/workflows/esteira.yml <<'FIM'\nname: esteira\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  testes:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - name: Testes\n        run: bash testes.sh\nFIM\ncat > relatorio.sh <<'FIM'\n#!/bin/bash\nset -euo pipefail\npasta=${1:?uso: relatorio.sh PASTA}\n[ -d \"$pasta\" ] || { echo \"a pasta $pasta nao existe\" >&2; exit 1; }\ntotal=$(cat \"$pasta\"/*.csv | wc -l)\necho \"leituras: $total\"\nFIM\ncat > testes.sh <<'FIM'\n#!/bin/bash\nmkdir -p \"/tmp/mes de marco\"; printf \"08:00;9\\n09:00;41\\n\" > \"/tmp/mes de marco/a.csv\"; printf \"10:00;100\\n\" > \"/tmp/mes de marco/b.csv\"\nfalha() { echo \"falhou: $1\"; exit 1; }\nbash relatorio.sh \"/tmp/mes de marco\" | grep -qx \"leituras: 3\" || falha \"contagem\"\n! bash relatorio.sh /tmp/nao-existe >/dev/null 2>&1 || falha \"pasta inexistente deveria dar erro\"\n! bash relatorio.sh >/dev/null 2>&1 || falha \"sem argumento deveria dar erro\"\necho \"relatorio ok\"\nFIM\ngit add .; git -c user.name=Relay -c user.email=relay@centro.local commit -qm \"Conta as leituras do mes\"; git push -q -u origin main; sleep 86400; git switch -qc maior-leitura; cat > relatorio.sh <<'FIM'\n#!/bin/bash\npasta=$1\ntotal=$(cat $pasta/*.csv | wc -l)\nmaior=$(cat $pasta/*.csv | cut -d \";\" -f 2 | sort | tail -n 1)\nrm -rf $pasta/tmp\necho \"leituras: $total\"\necho \"maior: $maior\"\nFIM\ncat > testes.sh <<'FIM'\n#!/bin/bash\nmkdir -p /tmp/marco; printf \"08:00;12\\n09:00;41\\n\" > /tmp/marco/a.csv\nfalha() { echo \"falhou: $1\"; exit 1; }\nbash relatorio.sh /tmp/marco | grep -qx \"leituras: 2\" || falha \"contagem\"\nbash relatorio.sh /tmp/marco | grep -qx \"maior: 41\" || falha \"maior\"\necho \"relatorio ok\"\nFIM\ngit -c user.name=Lumen -c user.email=lumen@centro.local commit -qam \"Mostra a maior leitura\"; git push -q -u origin maior-leitura 2>/dev/null; forja-pr git@github.com:centro/relatorio.git Lumen maior-leitura main \"Mostra a maior leitura\" \"Acrescenta a linha maior: N e limpa a subpasta tmp que o coletor deixa. Aproveitei para simplificar o script.\"; sleep 7200; cd; git clone -q git@github.com:centro/relatorio.git relatorio 2>/dev/null; rm -rf /tmp/lumen",
+    "forja-pronta"
+   ]
+  },
+  "pedido": {
+   "pt": "Outro pull request verde, no repositório `~/relatorio`: o nº 1, “Mostra a maior leitura”. A descrição termina com “Aproveitei para simplificar o script”.\n\nDesta vez não há lista de problemas. Revise, conserte na própria branch tudo o que a simplificação levou embora ou fez errado, garanta com testes que não volta, e junte.",
+   "en": "Another green pull request, in the `~/relatorio` repository: no. 1, “Mostra a maior leitura” (shows the highest reading). It adds a `maior: N` line and cleans the `tmp` subfolder the collector leaves behind. The description ends with “I took the chance to simplify the script”.\n\nThis time there is no list of problems. Review it, fix on the branch itself everything the simplification took away or got wrong, make sure with tests that it will not come back, and merge."
+  },
+  "objetivos": [
+   {
+    "texto": {
+     "pt": "Na `main`, conta e acha a maior leitura em qualquer pasta",
+     "en": "On `main`, it counts and finds the highest reading in any folder"
+    },
+    "prova": "cd /tmp; rm -rf prova; git clone -q git@github.com:centro/relatorio.git prova 2>/dev/null; cd prova; mkdir -p \"/tmp/a b/tmp\"; printf \"1;9\\n2;100\\n3;41\\n\" > \"/tmp/a b/x.csv\"; test \"$(bash relatorio.sh \"/tmp/a b\" | tr \"\\n\" \" \")\" = \"leituras: 3 maior: 100 \" && ! test -e \"/tmp/a b/tmp\" && test -s \"/tmp/a b/x.csv\""
+   },
+   {
+    "texto": {
+     "pt": "Pedido estranho dá erro e não apaga nada",
+     "en": "An odd request gives an error and deletes nothing"
+    },
+    "prova": "cd /tmp; rm -rf prova; git clone -q git@github.com:centro/relatorio.git prova 2>/dev/null; cd prova; touch /tmp/fica; ! bash relatorio.sh > /tmp/s1 2>/dev/null && test -e /tmp/fica && ! grep -q leituras /tmp/s1 && ! bash relatorio.sh /tmp/nao-ha >/dev/null 2>&1"
+   },
+   {
+    "texto": {
+     "pt": "Os testes recusam a versão “simplificada”",
+     "en": "The tests refuse the “simplified” version"
+    },
+    "prova": "cd /tmp; rm -rf prova; git clone -q git@github.com:centro/relatorio.git prova 2>/dev/null; cd prova; bash testes.sh && cat > relatorio.sh <<'FIM'\n#!/bin/bash\npasta=$1\ntotal=$(cat $pasta/*.csv | wc -l)\nmaior=$(cat $pasta/*.csv | cut -d \";\" -f 2 | sort | tail -n 1)\nrm -rf $pasta/tmp\necho \"leituras: $total\"\necho \"maior: $maior\"\nFIM\n! bash testes.sh"
+   },
+   {
+    "texto": {
+     "pt": "Pull request nº 1 juntado",
+     "en": "Pull request no. 1 merged"
+    },
+    "prova": "cd /tmp; rm -rf prova; git clone -q git@github.com:centro/relatorio.git prova 2>/dev/null; cd prova; gh pr view 1 | grep -q \"^Merged\""
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Pegue cada linha com `-` e pergunte o que ela impedia. Depois rode os testes antigos no código novo.",
+    "en": "Take each `-` line and ask what it was preventing. Then run the old tests on the new code."
+   }
+  ],
+  "comentario": {
+   "pt": "volta a conferência de entrada e as aspas, ordena como número e soma os testes",
+   "en": "brings back the input checks and quotes, sorts as numbers and adds up the tests"
+  },
+  "solucao": [
+   "gh pr diff 1",
+   "gh pr checkout 1",
+   "git show origin/main:testes.sh > /tmp/antigos.sh",
+   "bash /tmp/antigos.sh",
+   "cat > relatorio.sh <<'FIM'\n#!/bin/bash\nset -euo pipefail\npasta=${1:?uso: relatorio.sh PASTA}\n[ -d \"$pasta\" ] || { echo \"a pasta $pasta nao existe\" >&2; exit 1; }\ntotal=$(cat \"$pasta\"/*.csv | wc -l)\nmaior=$(cat \"$pasta\"/*.csv | cut -d \";\" -f 2 | sort -n | tail -n 1)\nrm -rf \"$pasta/tmp\"\necho \"leituras: $total\"\necho \"maior: $maior\"\nFIM",
+   "cat > testes.sh <<'FIM'\n#!/bin/bash\nmkdir -p \"/tmp/mes de marco\"; printf \"08:00;9\\n09:00;41\\n\" > \"/tmp/mes de marco/a.csv\"; printf \"10:00;100\\n\" > \"/tmp/mes de marco/b.csv\"\nfalha() { echo \"falhou: $1\"; exit 1; }\nbash relatorio.sh \"/tmp/mes de marco\" | grep -qx \"leituras: 3\" || falha \"contagem\"\nbash relatorio.sh \"/tmp/mes de marco\" | grep -qx \"maior: 100\" || falha \"maior\"\n! bash relatorio.sh /tmp/nao-existe >/dev/null 2>&1 || falha \"pasta inexistente deveria dar erro\"\n! bash relatorio.sh >/dev/null 2>&1 || falha \"sem argumento deveria dar erro\"\necho \"relatorio ok\"\nFIM",
+   "bash testes.sh",
+   "git commit -am \"Volta as conferencias e ordena como numero\"",
+   "git push",
+   "gh pr checks 1 --watch",
+   "gh pr merge 1 --merge --delete-branch"
+  ],
+  "avisos": [
+   {
+    "linha": "gh pr merge",
+    "prova": "cd /tmp; rm -rf prova; git clone -q git@github.com:centro/relatorio.git prova 2>/dev/null; cd prova; gh pr view 1 | grep -q \"^Merged\" && printf \"1;9\\n2;100\\n\" > /tmp/x.csv && mkdir -p /tmp/k && cp /tmp/x.csv /tmp/k/ && ! bash relatorio.sh /tmp/k | grep -qx \"maior: 100\"",
+    "diga": {
+     "pt": "Entrou na `main`, e com as leituras 9 e 100 ele responde que a maior é 9. O `sort` puro compara letra por letra. Reinicie e revise antes de juntar.",
+     "en": "It is in `main` now, and with readings 9 and 100 it answers that the highest is 9. Plain `sort` compares letter by letter. Reset the lab and review before merging."
+    }
+   },
+   {
+    "linha": "push|testes\\.sh",
+    "prova": "cd ~/relatorio; test \"$(git branch --show-current)\" = maior-leitura && ! git diff --quiet origin/main -- relatorio.sh && mkdir -p /tmp/k && touch /tmp/fica && printf \"1;9\\n2;100\\n\" > /tmp/k/x.csv && bash relatorio.sh /tmp/k | grep -qx \"maior: 100\" && bash relatorio.sh </dev/null >/dev/null 2>&1",
+    "diga": {
+     "pt": "A conta está certa, mas sem argumento o script segue adiante: `$pasta/tmp` vira `/tmp`, e o `rm -rf` apaga a pasta temporária do servidor. Faltam as conferências do começo.",
+     "en": "The sum is right, but with no argument the script carries on: `$pasta/tmp` becomes `/tmp`, and `rm -rf` wipes the server’s temporary folder. The checks at the top are missing."
+    }
+   }
+  ],
+  "sucesso": {
+   "pt": "Quatro linhas “a mais” seguravam quatro acidentes. Quem simplifica precisa saber o que cada uma impedia, e agora os testes contam.",
+   "en": "Four “extra” lines were holding back four accidents. Whoever simplifies must know what each one prevented, and now the tests tell the story."
+  }
+ },
+ "conceitos": [
+  {
+   "termo": "gh pr diff / checkout",
+   "def": {
+    "pt": "Mostra a mudança; traz a branch dela para a sua máquina.",
+    "en": "Shows the change; brings its branch to your machine."
+   }
+  },
+  {
+   "termo": "@@ -3,4 +3,5 @@",
+   "def": {
+    "pt": "Onde o trecho fica na versão antiga e na nova.",
+    "en": "Where the hunk sits in the old and in the new version."
+   }
+  },
+  {
+   "termo": {
+    "pt": "- linha",
+    "en": "- line"
+   },
+   "def": {
+    "pt": "O que saiu. Pergunte sempre o que aquilo impedia.",
+    "en": "What left. Always ask what it was preventing."
+   }
+  },
+  {
+   "termo": "gh pr review --request-changes",
+   "def": {
+    "pt": "Registra a revisão com o que precisa mudar.",
+    "en": "Records the review with what needs to change."
+   }
+  },
+  {
+   "termo": {
+    "pt": "conflito",
+    "en": "conflict"
+   },
+   "def": {
+    "pt": "Decida pela regra que vale hoje, mesmo que ela não esteja em nenhum dos lados.",
+    "en": "Decide by the rule that holds today, even if it is on neither side."
+   }
+  }
+ ],
+ "limites": {
+  "pt": "Revisão pega o que está escrito, e pouco do que falta pensar. Se a ideia do pull request está errada, discutir linha por linha é perder tempo: converse antes.\n\nTambém há um limite de tamanho. Depois de algumas centenas de linhas a atenção cai e a aprovação vira formalidade. Peça mudanças menores, e faça as suas assim.",
+  "en": "A review catches what is written, and little of what is yet to be thought through. If the idea behind the pull request is wrong, going line by line is a waste of time: talk first.\n\nThere is a size limit too. After a few hundred lines attention drops and approval becomes a formality. Ask for smaller changes, and make yours that way."
+ },
+ "trabalho": {
+  "pt": "Muitas equipes só juntam com a aprovação de outra pessoa, inclusive para quem tem vinte anos de casa. Comentários que dizem onde, o efeito e uma sugestão são o que as pessoas lembram de quem revisa bem. Em entrevistas técnicas, revisar um trecho de código em voz alta é um exercício comum.",
+  "en": "Many teams only merge with another person’s approval, even for someone with twenty years at the company. Comments that say where, the effect and a suggestion are what people remember about good reviewers. In technical interviews, reviewing a piece of code out loud is a common exercise."
+ },
+ "despedida": {
+  "pt": "Boa revisão. Lumen aprendeu, a `main` está inteira e o 87 voltou a ser só um número.",
+  "en": "Good review. Lumen learned something, `main` is whole and 87 is just a number again."
+ }
+}

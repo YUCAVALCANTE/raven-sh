@@ -1,0 +1,653 @@
+{
+ "id": "t08",
+ "mundo": 6,
+ "quem": "patch",
+ "titulo": {
+  "pt": "O repositório dos outros",
+  "en": "Other people’s repository"
+ },
+ "tema": {
+  "pt": "clone, push recusado, fetch, pull e pull request",
+  "en": "clone, refused push, fetch, pull and pull request"
+ },
+ "abertura": {
+  "pt": "Até aqui o repositório era só seu. Agora ele mora num servidor, e eu, Relay e Lumen mexemos nele ao mesmo tempo que você.\n\nMais cedo ou mais tarde o seu push vai ser recusado. É uma boa notícia: quer dizer que ninguém passou por cima do trabalho de ninguém.",
+  "en": "So far the repository was yours alone. Now it lives on a server, and Relay, Lumen and I change it at the same time as you.\n\nSooner or later your push will be refused. That is good news: it means nobody ran over anybody’s work."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Um repositório remoto é uma cópia completa, igual à sua, num lugar que todos alcançam. O apelido dela costuma ser `origin`.\n\n`origin/main` é a **lembrança** que o seu Git tem da `main` do servidor, da última vez que vocês conversaram. O `git fetch` atualiza essa lembrança sem tocar nos seus arquivos. O `git pull` faz o `fetch` e já junta na sua branch. E o `git push` só é aceito se o seu histórico **contém** tudo o que está lá.",
+   "en": "A remote repository is a full copy, just like yours, somewhere everyone can reach. Its nickname is usually `origin`.\n\n`origin/main` is your Git’s **memory** of the server’s `main`, from the last time they talked. `git fetch` updates that memory without touching your files. `git pull` does the `fetch` and joins it into your branch right away. And `git push` is only accepted if your history **contains** everything that is there."
+  },
+  "blocos": [
+   {
+    "arquivo": "recusado.txt",
+    "titulo": {
+     "pt": "Quando o push é recusado",
+     "en": "When the push is refused"
+    },
+    "texto": {
+     "pt": "Você e uma colega partiram do mesmo commit. A colega publicou primeiro. Antes de publicar, você precisa trazer o que ela mandou, e vale a pena **olhar** antes de juntar.",
+     "en": "You and a colleague started from the same commit. The colleague published first. Before publishing, you need to bring in what was sent, and it pays to **look** before joining."
+    },
+    "codigo": "$ git push\n ! [rejected]        cardapio -> cardapio (fetch first)\nerror: failed to push some refs to 'git@github.com:centro/refeitorio.git'\n$ git fetch\n   2f60c8e..8ad114b  cardapio   -> origin/cardapio\n$ git log --oneline HEAD..origin/cardapio\n8ad114b Troca o prato de sexta\n$ git pull --rebase\nSuccessfully rebased and updated refs/heads/cardapio.\n$ git push",
+    "nota": {
+     "pt": "`HEAD..origin/cardapio` quer dizer “o que há lá e eu não tenho”. `git pull --rebase` recoloca os seus commits **depois** dos que chegaram. `git pull --no-rebase` cria um commit de junção. Os dois servem; siga o costume da equipe.",
+     "en": "`HEAD..origin/cardapio` means “what is there and I do not have”. `git pull --rebase` puts your commits **after** the ones that arrived. `git pull --no-rebase` creates a merge commit. Both work; follow the team’s habit."
+    }
+   },
+   {
+    "arquivo": "pull-request.txt",
+    "titulo": {
+     "pt": "Pedir para entrar",
+     "en": "Asking to get in"
+    },
+    "texto": {
+     "pt": "Em equipe, a `main` costuma ser **protegida**: ninguém publica direto nela. Você publica uma branch e abre um **pull request**, um pedido de revisão. A esteira testa, alguém lê, e só então a mudança entra.\n\nNo terminal, quem faz isso no GitHub é o `gh`. `gh pr checks --watch` espera os testes terminarem.",
+     "en": "In a team, `main` is usually **protected**: nobody publishes straight to it. You publish a branch and open a **pull request**, a request for review. The pipeline tests it, somebody reads it, and only then does the change go in.\n\nIn the terminal, GitHub’s tool for that is `gh`. `gh pr checks --watch` waits for the tests to finish."
+    },
+    "codigo": "$ git push -u origin cardapio\n$ gh pr create --title \"Prato de sexta\" --body \"Troca o peixe por torta.\"\nhttps://github.com/centro/refeitorio/pull/12\n$ gh pr checks --watch\nAll checks were successful\n$ gh pr merge --merge --delete-branch"
+   }
+  ],
+  "confira": {
+   "pergunta": {
+    "pt": "O push foi recusado com “fetch first”. O que isso conta sobre a branch no servidor?",
+    "en": "The push was refused with “fetch first”. What does that say about the branch on the server?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Ela tem um conflito que alguém precisa resolver lá",
+      "en": "It has a conflict that someone must solve there"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Conflito só aparece ao juntar, e isso acontece na sua máquina. Às vezes nem há conflito.",
+      "en": "A conflict only shows up when joining, and that happens on your machine. Often there is none."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Ela está protegida e só aceita mudança por pull request",
+      "en": "It is protected and only takes changes by pull request"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "A recusa por proteção tem outro texto: fala em “protected branch”.",
+      "en": "A refusal for protection reads differently: it mentions “protected branch”."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Ela está atrás da sua e precisa ser atualizada antes",
+      "en": "It is behind yours and must be updated first"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Se ela só estivesse atrás, o push passaria: é para isso que ele serve.",
+      "en": "If it were just behind, the push would go through: that is what it is for."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Ela tem commits que o seu histórico não contém",
+      "en": "It has commits your history does not contain"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. Trazendo esses commits para a sua branch, o push passa.",
+      "en": "Yes. Bring those commits into your branch and the push goes through."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "agora": "2026-03-08T09:00:00",
+  "forja": {
+   "git@github.com:centro/farol.git": {
+    "protegidas": [
+     "main"
+    ]
+   }
+  },
+  "preparar": [
+   "git clone -q git@github.com:centro/farol.git /tmp/patch 2>/dev/null; cd /tmp/patch; mkdir -p .github/workflows; cat > .github/workflows/esteira.yml <<'FIM'\nname: esteira\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  testes:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - name: Testes\n        run: bash testes.sh\nFIM\ncat > limites.conf <<'FIM'\n# limites que disparam um aviso\nvento=60\nonda=4\nneblina=200\nFIM\ncat > testes.sh <<'FIM'\n#!/bin/bash\n# cada limite precisa existir uma vez so e ser um numero\nfor n in vento onda neblina; do\n  v=$(grep \"^$n=\" limites.conf | cut -d = -f 2)\n  [[ $v =~ ^[0-9]+$ ]] || { echo \"limite $n invalido: '$v'\"; exit 1; }\ndone\necho \"limites ok\"\nFIM\ngit add .; git -c user.name=Patch -c user.email=patch@centro.local commit -qm \"Limites dos avisos\"; sleep 86400; echo \"Avisos do farol\" > LEIAME.txt; git add .; git -c user.name=Relay -c user.email=relay@centro.local commit -qm \"Explica o projeto\"; git push -q -u origin main; sleep 7200",
+   "forja-pronta"
+  ],
+  "cwd": "~"
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Chegar e propor",
+    "en": "Arrive and propose"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "O projeto dos avisos está em `git@github.com:centro/farol.git`. Clone em `~/farol`, crie a branch `limite-chuva` e acrescente no fim do `limites.conf` a linha `chuva=30`.\n\nFaça o commit e publique a **branch**.",
+    "en": "The alerts project is at `git@github.com:centro/farol.git`. Clone it into `~/farol`, create the branch `limite-chuva` and add the line `chuva=30` (rain) at the end of `limites.conf`.\n\nCommit it and publish the **branch**."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Clone em `~/farol`, na branch `limite-chuva`",
+      "en": "Clone in `~/farol`, on branch `limite-chuva`"
+     },
+     "prova": "cd ~/farol && test \"$(git branch --show-current)\" = limite-chuva"
+    },
+    {
+     "texto": {
+      "pt": "A branch no servidor tem `chuva=30`",
+      "en": "The branch on the server has `chuva=30`"
+     },
+     "prova": "cd ~/farol; git fetch -q; git show origin/limite-chuva:limites.conf | grep -qx chuva=30 && git show origin/limite-chuva:limites.conf | grep -qx neblina=200"
+    },
+    {
+     "texto": {
+      "pt": "A sua branch sabe com qual do servidor ela conversa",
+      "en": "Your branch knows which one on the server it talks to"
+     },
+     "prova": "cd ~/farol; git fetch -q; git status | grep -q \"origin/limite-chuva\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git clone git@github.com:centro/farol.git` cria a pasta `farol`. Entre nela e use `git switch -c limite-chuva`.",
+     "en": "`git clone git@github.com:centro/farol.git` creates the `farol` folder. Go in and use `git switch -c limite-chuva`."
+    },
+    {
+     "pt": "No primeiro push, `-u` liga a sua branch à do servidor: `git push -u origin limite-chuva`.",
+     "en": "On the first push, `-u` links your branch to the server’s: `git push -u origin limite-chuva`."
+    }
+   ],
+   "solucao": [
+    "git clone git@github.com:centro/farol.git",
+    "cd farol",
+    "git switch -c limite-chuva",
+    "echo \"chuva=30\" >> limites.conf",
+    "git commit -am \"Limite de chuva\"",
+    "git push -u origin limite-chuva"
+   ],
+   "avisos": [
+    {
+     "linha": "push",
+     "saida": "protected branch|GH006",
+     "diga": {
+      "pt": "A `main` é protegida: mudanças entram por pull request. Leve o commit para uma branch com `git switch -c limite-chuva` e publique essa.",
+      "en": "`main` is protected: changes go in by pull request. Take the commit to a branch with `git switch -c limite-chuva` and publish that one."
+     }
+    },
+    {
+     "linha": "git push *$",
+     "saida": "no upstream branch",
+     "diga": {
+      "pt": "A branch é nova, e o Git não sabe para onde mandar. A própria mensagem traz o comando, com `-u` (ou `--set-upstream`).",
+      "en": "The branch is new, and Git does not know where to send it. The message itself has the command, with `-u` (or `--set-upstream`)."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "A branch está à vista de todos. Repare que o servidor já oferece o endereço para abrir o pull request.",
+    "en": "The branch is visible to everyone. Notice that the server already offers the address to open the pull request."
+   }
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "O fetch muda o quê?",
+    "en": "What does fetch change?"
+   },
+   "painel": [
+    "git"
+   ],
+   "preparar": [
+    "cd /tmp/patch; git fetch -q; git switch -q limite-chuva; cat > testes.sh <<'FIM'\n#!/bin/bash\n# cada limite precisa existir uma vez so e ser um numero\nfor n in vento onda neblina chuva; do\n  v=$(grep \"^$n=\" limites.conf | cut -d = -f 2)\n  [[ $v =~ ^[0-9]+$ ]] || { echo \"limite $n invalido: '$v'\"; exit 1; }\ndone\necho \"limites ok\"\nFIM\ngit -c user.name=Patch -c user.email=patch@centro.local commit -qam \"Testa o limite de chuva\"; git push -q; sleep 300",
+    "cd ~/farol"
+   ],
+   "pedido": {
+    "pt": "Gostei da ideia e publiquei um commit na sua branch: o `testes.sh` agora também confere a chuva.",
+    "en": "I liked the idea and published a commit on your branch: `testes.sh` now checks the rain limit too."
+   },
+   "comando": "cd ~/farol; git fetch -q; grep -c chuva testes.sh; git status | sed -n 2p",
+   "pergunta": {
+    "pt": "Depois do `git fetch`, o que aparece?",
+    "en": "After `git fetch`, what shows up?"
+   },
+   "explica": {
+    "pt": "O `fetch` traz os commits e move só o `origin/limite-chuva`. A sua pasta e a sua branch ficam como estavam, e por isso ele pode ser usado a qualquer hora, sem risco.",
+    "en": "`fetch` brings the commits and only moves `origin/limite-chuva`. Your folder and your branch stay as they were, so you can use it at any time, without risk."
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "0, e um aviso de que a sua branch está 1 commit atrás",
+      "en": "0, and a notice that your branch is 1 commit behind"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "1, porque o `testes.sh` da pasta já foi atualizado",
+      "en": "1, because the `testes.sh` in the folder has been updated"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "0, e “up to date”: nada chegou antes do `pull`",
+      "en": "0, and “up to date”: nothing arrives before `pull`"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Um erro, porque a branch tem dois donos",
+      "en": "An error, because the branch has two owners"
+     },
+     "ok": false
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Push recusado",
+    "en": "Push refused"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "Sem reparar no meu commit, você decide que o certo é `chuva=35`. Mude, faça o commit e tente publicar. Vai ser recusado.\n\nVeja o que há no servidor que você não tem, junte os dois trabalhos, confira com `bash testes.sh` e publique.",
+    "en": "Not noticing my commit, you decide the right value is `chuva=35`. Change it, commit and try to publish. It will be refused.\n\nSee what the server has that you do not, join both pieces of work, check with `bash testes.sh` and publish."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Olhar o que chegou, antes de juntar",
+      "en": "Look at what arrived, before joining"
+     },
+     "usou": "^git (log|diff|show)\\b.*(origin/|@\\{u|FETCH_HEAD)"
+    },
+    {
+     "texto": {
+      "pt": "No servidor: `chuva=35` e o teste da Patch",
+      "en": "On the server: `chuva=35` and Patch’s test"
+     },
+     "prova": "cd ~/farol; git fetch -q; git show origin/limite-chuva:limites.conf | grep -qx chuva=35 && git show origin/limite-chuva:testes.sh | grep -q \"neblina chuva\""
+    },
+    {
+     "texto": {
+      "pt": "Os commits dos dois continuam no histórico",
+      "en": "Both people’s commits are still in the history"
+     },
+     "prova": "cd ~/farol; git fetch -q; git log origin/limite-chuva --format=%s | grep -q \"^Testa o limite de chuva\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git log --oneline HEAD..origin/limite-chuva` lista o que falta em você; `git diff HEAD...origin/limite-chuva` mostra as mudanças.",
+     "en": "`git log --oneline HEAD..origin/limite-chuva` lists what you are missing; `git diff HEAD...origin/limite-chuva` shows the changes."
+    },
+    {
+     "pt": "`git pull --rebase` põe o seu commit depois do meu. Aí o push passa.",
+     "en": "`git pull --rebase` puts your commit after mine. Then the push goes through."
+    }
+   ],
+   "solucao": [
+    "sed -i 's/chuva=30/chuva=35/' limites.conf",
+    "git commit -am \"Chuva: 35 mm\"",
+    "git push",
+    "git fetch",
+    "git log --oneline HEAD..origin/limite-chuva",
+    "git pull --rebase",
+    "bash testes.sh",
+    "git push"
+   ],
+   "avisos": [
+    {
+     "linha": "push.*(--force|-f\\b)",
+     "diga": {
+      "pt": "O push forçado jogou fora o meu commit. O Git recusou justamente para proteger isso. Reinicie, traga o que falta com `git pull --rebase` e publique sem forçar.",
+      "en": "The forced push threw my commit away. Git refused precisely to protect it. Reset the lab, bring in what is missing with `git pull --rebase` and publish without forcing."
+     }
+    },
+    {
+     "caminho": true,
+     "linha": "^git pull *$",
+     "saida": "divergent|reconcile",
+     "diga": {
+      "pt": "Os dois históricos se separaram, e o Git quer saber como juntar. Escolha: `git pull --rebase` (o seu vai para depois) ou `git pull --no-rebase` (commit de junção).",
+      "en": "The two histories have split, and Git wants to know how to join them. Choose: `git pull --rebase` (yours goes after) or `git pull --no-rebase` (merge commit)."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Dois trabalhos na mesma branch, e nenhum se perdeu. A recusa fez o papel dela.",
+    "en": "Two pieces of work on the same branch, and neither was lost. The refusal did its job."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "A main andou",
+    "en": "main moved on"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "preparar": [
+    "cd /tmp/patch; git switch -q main; git switch -qc limite-raio; echo \"raio=15\" >> limites.conf; git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Limite de raio\"; git push -q -u origin limite-raio 2>/dev/null; forja-pr git@github.com:centro/farol.git Relay limite-raio main \"Limite de raio\" \"Em km.\"; gh pr checks 1 --watch >/dev/null; gh pr merge 1 --merge --delete-branch >/dev/null; sleep 600",
+    "cd ~/farol"
+   ],
+   "pedido": {
+    "pt": "Enquanto isso, Relay colocou `raio=15` na `main`, no fim do mesmo `limites.conf`. A sua branch nasceu antes disso, e o pull request daria conflito.\n\nTraga a `main` do servidor para a sua branch, resolva o conflito mantendo **os dois** limites, teste e publique.",
+    "en": "Meanwhile, Relay put `raio=15` (lightning) on `main`, at the end of the same `limites.conf`. Your branch started before that, and the pull request would conflict.\n\nBring the server’s `main` into your branch, solve the conflict keeping **both** limits, test and publish."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "A branch publicada contém a `main` atual",
+      "en": "The published branch contains the current `main`"
+     },
+     "prova": "cd ~/farol; git fetch -q; test -z \"$(git log --oneline origin/limite-chuva..origin/main)\""
+    },
+    {
+     "texto": {
+      "pt": "Com `chuva=35` e `raio=15`, sem marcas de conflito",
+      "en": "With `chuva=35` and `raio=15`, and no conflict marks"
+     },
+     "prova": "cd ~/farol; git fetch -q; git show origin/limite-chuva:limites.conf > /tmp/l; grep -qx chuva=35 /tmp/l && grep -qx raio=15 /tmp/l && ! grep -Eq \"^(<<<|===|>>>)\" /tmp/l"
+    },
+    {
+     "texto": {
+      "pt": "Os testes passam",
+      "en": "The tests pass"
+     },
+     "prova": "cd ~/farol; git fetch -q; git switch -q limite-chuva && git diff --quiet HEAD && bash testes.sh"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git fetch` e depois `git merge origin/main`. O `git status` lista o arquivo em conflito.",
+     "en": "`git fetch`, then `git merge origin/main`. `git status` lists the file in conflict."
+    },
+    {
+     "pt": "Abra o arquivo, apague as três linhas de marca, deixe os dois limites, `git add` e `git commit`.",
+     "en": "Open the file, delete the three mark lines, keep both limits, `git add` and `git commit`."
+    }
+   ],
+   "solucao": [
+    "git fetch",
+    "git merge origin/main",
+    "cat limites.conf",
+    "sed -i '/^[<=>]\\{7\\}/d' limites.conf",
+    "bash testes.sh",
+    "git add limites.conf",
+    "git commit --no-edit",
+    "git push"
+   ],
+   "avisos": [
+    {
+     "linha": "commit|push",
+     "prova": "cd ~/farol; git fetch -q; git show HEAD:limites.conf | grep -Eq \"^(<<<|>>>)\"",
+     "diga": {
+      "pt": "As marcas `<<<<<<<` e `>>>>>>>` foram para o commit. O Git só confere se você deu `git add`, não o conteúdo. Limpe o arquivo e faça outro commit.",
+      "en": "The `<<<<<<<` and `>>>>>>>` marks went into the commit. Git only checks that you ran `git add`, not the content. Clean the file and commit again."
+     }
+    },
+    {
+     "linha": "merge main",
+     "diga": {
+      "pt": "Essa é a `main` da sua máquina, que está parada no tempo. A do servidor é `origin/main`, depois de um `git fetch`.",
+      "en": "That is your machine’s `main`, frozen in time. The server’s is `origin/main`, after a `git fetch`."
+     }
+    },
+    {
+     "linha": "commit|checkout|add",
+     "prova": "cd ~/farol; git fetch -q; git show HEAD:limites.conf | grep -qx chuva=35 && test -z \"$(git log --oneline HEAD..origin/main)\" && ! git show HEAD:limites.conf | grep -q raio",
+     "diga": {
+      "pt": "A junção ficou só com o seu lado, e o limite do raio sumiu da branch. Aqui os dois lados valem: acrescente `raio=15` de volta.",
+      "en": "The merge kept only your side, and the lightning limit vanished from the branch. Here both sides count: add `raio=15` back."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Resolver o conflito na branch, antes do pull request, deixa a `main` sempre inteira.",
+    "en": "Solving the conflict on the branch, before the pull request, keeps `main` whole at all times."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Abrir, esperar, juntar",
+    "en": "Open, wait, merge"
+   },
+   "painel": [
+    "git",
+    "esteira"
+   ],
+   "pedido": {
+    "pt": "Abra um pull request da `limite-chuva` para a `main`, com título e texto. Espere a esteira, junte e deixe a casa em ordem: a branch apagada no servidor e a sua `main` local atualizada.",
+    "en": "Open a pull request from `limite-chuva` to `main`, with a title and a body. Wait for the pipeline, merge it and leave the place tidy: the branch deleted on the server and your local `main` up to date."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Pull request juntado na `main`",
+      "en": "Pull request merged into `main`"
+     },
+     "prova": "cd ~/farol; gh pr view limite-chuva | grep -q \"^Merged\""
+    },
+    {
+     "texto": {
+      "pt": "`limite-chuva` não existe mais no servidor",
+      "en": "`limite-chuva` no longer exists on the server"
+     },
+     "prova": "cd /tmp; rm -rf z; git clone -q git@github.com:centro/farol.git z 2>/dev/null; cd z; ! git branch -r | grep -q limite-chuva"
+    },
+    {
+     "texto": {
+      "pt": "A sua `main` tem os dois limites",
+      "en": "Your `main` has both limits"
+     },
+     "prova": "cd ~/farol; git show main:limites.conf | grep -qx chuva=35 && git show main:limites.conf | grep -qx raio=15"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`gh pr create --title \"…\" --body \"…\"`, `gh pr checks --watch`, `gh pr merge --merge --delete-branch`.",
+     "en": "`gh pr create --title \"…\" --body \"…\"`, `gh pr checks --watch`, `gh pr merge --merge --delete-branch`."
+    }
+   ],
+   "solucao": [
+    "gh pr create --title \"Limite de chuva\" --body \"Aviso a partir de 35 mm, com teste.\"",
+    "gh pr checks --watch",
+    "gh pr merge --merge --delete-branch",
+    "git switch main",
+    "git pull",
+    "cat limites.conf"
+   ],
+   "avisos": [
+    {
+     "linha": "gh pr merge",
+     "saida": "policy prohibits",
+     "diga": {
+      "pt": "A `main` só aceita com a esteira verde, e ela ainda está rodando. Espere com `gh pr checks --watch`.",
+      "en": "`main` only accepts it with a green pipeline, and it is still running. Wait with `gh pr checks --watch`."
+     }
+    },
+    {
+     "linha": "push",
+     "saida": "GH006|protected",
+     "diga": {
+      "pt": "Publicar direto na `main` está bloqueado de propósito. O caminho é o pull request.",
+      "en": "Publishing straight to `main` is blocked on purpose. The way in is the pull request."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Do clone à `main`, com testes e sem atropelar ninguém. É o ciclo inteiro.",
+    "en": "From clone to `main`, with tests and without running anyone over. That is the whole cycle."
+   }
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "O pull request esquecido de Lumen",
+   "en": "Lumen’s forgotten pull request"
+  },
+  "painel": [
+   "git",
+   "esteira",
+   "arquivos"
+  ],
+  "cenario": {
+   "agora": "2026-03-08T09:00:00",
+   "cwd": "~",
+   "forja": {
+    "git@github.com:centro/sirene.git": {
+     "protegidas": [
+      "main"
+     ]
+    }
+   },
+   "preparar": [
+    "git clone -q git@github.com:centro/sirene.git /tmp/lumen 2>/dev/null; cd /tmp/lumen; mkdir -p .github/workflows; cat > .github/workflows/esteira.yml <<'FIM'\nname: esteira\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  testes:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - name: Testes\n        run: bash testes.sh\nFIM\ncat > sirene.sh <<'FIM'\n#!/bin/bash\n# quantos toques para cada aviso\ncase \"$1\" in\n  neblina) echo 2 ;;\n  tempestade) echo 5 ;;\n  *) echo \"aviso desconhecido: $1\" >&2; exit 1 ;;\nesac\nFIM\ncat > testes.sh <<'FIM'\n#!/bin/bash\nespera() {\n  saiu=$(bash sirene.sh \"$1\")\n  [ \"$saiu\" = \"$2\" ] || { echo \"$1: esperado $2 toques, saiu $saiu\"; exit 1; }\n}\nespera neblina 2\nespera tempestade 5\necho \"sirene ok\"\nFIM\ngit add .; git -c user.name=Relay -c user.email=relay@centro.local commit -qm \"Toques da sirene\"; git push -q -u origin main; sleep 3600; git switch -qc aviso-de-gelo; cat > sirene.sh <<'FIM'\n#!/bin/bash\n# quantos toques para cada aviso\ncase \"$1\" in\n  neblina) echo 2 ;;\n  tempestade) echo 5 ;;\n  gelo) echo 3 ;;\n  *) echo \"aviso desconhecido: $1\" >&2; exit 1 ;;\nesac\nFIM\ncat > testes.sh <<'FIM'\n#!/bin/bash\nespera() {\n  saiu=$(bash sirene.sh \"$1\")\n  [ \"$saiu\" = \"$2\" ] || { echo \"$1: esperado $2 toques, saiu $saiu\"; exit 1; }\n}\nespera neblina 2\nespera tempestade 5\nespera gelo 4\necho \"sirene ok\"\nFIM\ngit -c user.name=Lumen -c user.email=lumen@centro.local commit -qam \"Aviso de gelo na pista\"; git push -q -u origin aviso-de-gelo 2>/dev/null; forja-pr git@github.com:centro/sirene.git Lumen aviso-de-gelo main \"Aviso de gelo na pista\" \"Gelo: 4 toques, combinado com a marinha.\"; sleep 86400; git switch -q main; cat > sirene.sh <<'FIM'\n#!/bin/bash\n# quantos toques para cada aviso\ncase \"$1\" in\n  neblina) echo 2 ;;\n  tempestade) echo 6 ;;\n  maremoto) echo 9 ;;\n  *) echo \"aviso desconhecido: $1\" >&2; exit 1 ;;\nesac\nFIM\ncat > testes.sh <<'FIM'\n#!/bin/bash\nespera() {\n  saiu=$(bash sirene.sh \"$1\")\n  [ \"$saiu\" = \"$2\" ] || { echo \"$1: esperado $2 toques, saiu $saiu\"; exit 1; }\n}\nespera neblina 2\nespera tempestade 6\nespera maremoto 9\necho \"sirene ok\"\nFIM\ngit -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Tempestade passa a 6 toques, entra o maremoto\"; git push -q; sleep 3600; cd ..; rm -rf /tmp/lumen",
+    "forja-pronta"
+   ]
+  },
+  "pedido": {
+   "pt": "Lumen saiu de férias e deixou o pull request nº 1 aberto em `git@github.com:centro/sirene.git`. Ele está vermelho, e a `main` já andou desde então.\n\nTermine o trabalho de Lumen: o aviso de gelo precisa entrar na `main` por **esse mesmo** pull request, com a esteira verde e sem desfazer o que a equipe mudou nesse meio-tempo.",
+   "en": "Lumen went on holiday and left pull request no. 1 open at `git@github.com:centro/sirene.git`. It is red, and `main` has moved on since.\n\nFinish Lumen’s work: the ice alert must get into `main` through **that very** pull request, with a green pipeline and without undoing what the team changed in the meantime."
+  },
+  "objetivos": [
+   {
+    "texto": {
+     "pt": "O pull request nº 1 foi juntado",
+     "en": "Pull request no. 1 was merged"
+    },
+    "prova": "cd /tmp; rm -rf prova; git clone -q git@github.com:centro/sirene.git prova 2>/dev/null; cd prova; gh pr view 1 | grep -q \"^Merged\""
+   },
+   {
+    "texto": {
+     "pt": "Na `main`, os quatro avisos com os toques combinados",
+     "en": "On `main`, the four alerts with the agreed rings"
+    },
+    "prova": "cd /tmp; rm -rf prova; git clone -q git@github.com:centro/sirene.git prova 2>/dev/null; cd prova; test \"$(for a in neblina tempestade maremoto gelo; do bash sirene.sh $a; done | tr \"\\n\" \" \")\" = \"2 6 9 4 \" && ! bash sirene.sh nada"
+   },
+   {
+    "texto": {
+     "pt": "E testes que cobrem os quatro",
+     "en": "And tests that cover all four"
+    },
+    "prova": "cd /tmp; rm -rf prova; git clone -q git@github.com:centro/sirene.git prova 2>/dev/null; cd prova; bash testes.sh && for a in tempestade maremoto gelo; do cp sirene.sh /tmp/s; sed -i \"s/$a) echo ./$a) echo 1/\" sirene.sh; bash testes.sh >/dev/null && exit 1; cp /tmp/s sirene.sh; done; true"
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "`gh pr checkout 1` traz a branch de Lumen para a sua máquina. O combinado está no texto do pull request (`gh pr view 1`).",
+    "en": "`gh pr checkout 1` brings Lumen’s branch to your machine. The agreement is in the pull request text (`gh pr view 1`)."
+   }
+  ],
+  "comentario": {
+   "pt": "junta a main, deixa os quatro avisos nos dois arquivos, com 4 toques para o gelo",
+   "en": "merges main, keeps the four alerts in both files, with 4 rings for ice"
+  },
+  "solucao": [
+   "git clone git@github.com:centro/sirene.git",
+   "cd sirene",
+   "gh pr checkout 1",
+   "gh pr view 1",
+   "git merge origin/main",
+   "cat > sirene.sh <<'FIM'\n#!/bin/bash\n# quantos toques para cada aviso\ncase \"$1\" in\n  neblina) echo 2 ;;\n  tempestade) echo 6 ;;\n  maremoto) echo 9 ;;\n  gelo) echo 4 ;;\n  *) echo \"aviso desconhecido: $1\" >&2; exit 1 ;;\nesac\nFIM",
+   "cat > testes.sh <<'FIM'\n#!/bin/bash\nespera() {\n  saiu=$(bash sirene.sh \"$1\")\n  [ \"$saiu\" = \"$2\" ] || { echo \"$1: esperado $2 toques, saiu $saiu\"; exit 1; }\n}\nespera neblina 2\nespera tempestade 6\nespera maremoto 9\nespera gelo 4\necho \"sirene ok\"\nFIM",
+   "bash testes.sh",
+   "git add .",
+   "git commit --no-edit",
+   "git push",
+   "gh pr checks 1 --watch",
+   "gh pr merge 1 --merge --delete-branch"
+  ],
+  "avisos": [
+   {
+    "linha": "gh pr merge",
+    "saida": "not mergeable: the merge commit",
+    "diga": {
+     "pt": "Ele ainda conflita com a `main`. Traga a `origin/main` para dentro da branch de Lumen e resolva lá.",
+     "en": "It still conflicts with `main`. Bring `origin/main` into Lumen’s branch and solve it there."
+    }
+   },
+   {
+    "linha": "testes\\.sh|gh (pr checks|run)",
+    "saida": "gelo: esperado 4|failing",
+    "caminho": true,
+    "diga": {
+     "pt": "O teste espera 4 toques para o gelo e o script dá 3. O texto do pull request diz qual é o combinado: conserte o lado errado.",
+     "en": "The test expects 4 rings for ice and the script gives 3. The pull request text says what was agreed: fix the wrong side."
+    }
+   }
+  ],
+  "sucesso": {
+   "pt": "Lumen volta de férias com o trabalho na `main` e o nome no histórico. É assim que se quer ser recebido.",
+   "en": "Lumen comes back from holiday to find the work on `main` and their name in the history. That is how anyone wants to be welcomed."
+  }
+ },
+ "conceitos": [
+  {
+   "termo": "git clone / origin",
+   "def": {
+    "pt": "Copia o repositório inteiro; `origin` é o apelido do servidor.",
+    "en": "Copies the whole repository; `origin` is the server’s nickname."
+   }
+  },
+  {
+   "termo": "git fetch",
+   "def": {
+    "pt": "Atualiza o que você sabe do servidor sem mexer na pasta.",
+    "en": "Updates what you know about the server without touching the folder."
+   }
+  },
+  {
+   "termo": "git pull --rebase",
+   "def": {
+    "pt": "Busca e põe os seus commits depois dos que chegaram.",
+    "en": "Fetches and puts your commits after the ones that arrived."
+   }
+  },
+  {
+   "termo": "HEAD..origin/x",
+   "def": {
+    "pt": "Os commits que estão lá e você não tem.",
+    "en": "The commits that are there and you do not have."
+   }
+  },
+  {
+   "termo": "gh pr create / checks / merge",
+   "def": {
+    "pt": "Abre o pedido de revisão, acompanha os testes e junta.",
+    "en": "Opens the review request, follows the tests and merges."
+   }
+  }
+ ],
+ "limites": {
+  "pt": "O `rebase` refaz os seus commits com códigos novos. Ele é ótimo no que só você tem e atrapalha se outra pessoa já trabalha em cima daqueles commits: nesse caso, junte com merge.\n\nJunção sem conflito não quer dizer junção certa. O Git compara linhas, e não entende o programa: duas mudanças em arquivos diferentes podem quebrar uma à outra. Quem descobre é o teste.",
+  "en": "`rebase` remakes your commits with new hashes. It is great for what only you have and gets in the way if someone else is already building on those commits: in that case, use a merge.\n\nA merge without conflicts is not the same as a correct merge. Git compares lines and does not understand the program: two changes in different files can break each other. It is the test that finds out."
+ },
+ "trabalho": {
+  "pt": "É o dia a dia de quase toda equipe de software. Branches curtas, de um ou dois dias, conflitam pouco; branches de um mês viram um projeto só para juntar. No primeiro emprego, saber clonar, publicar uma branch, atualizar e responder a um pull request já deixa você útil na primeira semana.",
+  "en": "This is daily life in almost every software team. Short branches, a day or two long, rarely conflict; month-long branches become a project just to merge. In a first job, knowing how to clone, publish a branch, update it and answer a pull request makes you useful in your first week."
+ },
+ "despedida": {
+  "pt": "Repositório cheio de gente, e o seu trabalho no meio, inteiro. Que bom ter você na equipe.",
+  "en": "A repository full of people, and your work in the middle of it, whole. Glad to have you on the team."
+ }
+}
