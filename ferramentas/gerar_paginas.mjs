@@ -29,6 +29,7 @@ const seo = [
   '<ol>',
   ...missoes.map(({ m, def }) => `<li><a href="aulas/${def.seo.slug}/">${m.final ? 'Projeto final' : `Console ${dois(m.numero)} · ${esc(m.nome.pt)}`}: ${esc(def.titulo.pt)}</a> (${esc(m.tema.pt)})</li>`),
   '</ol>',
+  '<p>Para ir além há o turno da noite, o nível avançado: 14 chamados com log, serviço que não sobe, Git remoto, esteira, contêineres e cluster.</p>',
   '<p><a href="ementa/">Ementa completa</a> · <a href="/code-fauna/">Code Fauna</a></p>',
   '<noscript><p>O jogo precisa de JavaScript ligado. As aulas acima podem ser lidas sem ele.</p></noscript>',
   '</div>',
@@ -74,7 +75,7 @@ function pagina({ m, def }, i) {
 <meta property="og:image" content="${URL_BASE}img/og.png">
 <link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../css/fontes.css">
-<link rel="stylesheet" href="../../css/jogo.css?v=2">
+<link rel="stylesheet" href="../../css/jogo.css?v=3">
 <script type="application/ld+json">${JSON.stringify(ldAula)}</script>
 <script src="/code-fauna/js/medicao.js" defer></script>
 </head>

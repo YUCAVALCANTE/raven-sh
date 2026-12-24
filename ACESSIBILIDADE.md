@@ -42,6 +42,10 @@ Antes das correções: 14 apontamentos somando as telas e os três tamanhos.
 
 **Pensado para leitores de tela e teclado:** o terminal é um campo de texto com rótulo (o prompt); a saída fica numa região que pode receber foco; cada objetivo cumprido é anunciado ("Objetivo cumprido: 1 de 2"); a lista de ordenar usa botões "Subir/Descer" com o nome do item e anuncia a nova posição; o personagem e a cena são decorativos (`aria-hidden`); o foco vai para o título de cada etapa.
 
+## Turno da noite (24/12/2026)
+
+**Telas auditadas:** a entrada do turno na sala e no mapa, a lista dos 14 chamados, lição, etapas e fim de chamado, nos mesmos três tamanhos. Uma correção: os blocos do painel que rolam para os lados ou para baixo agora recebem foco pelo teclado (2.1.1). **Resultado:** 0 problemas.
+
 ## O que ainda falta
 
 1. Leitor de tela de verdade (NVDA, VoiceOver, TalkBack), principalmente o terminal simulado.
