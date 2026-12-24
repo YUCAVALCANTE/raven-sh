@@ -63,7 +63,7 @@ function sala(C, c) {
 export function telaTurno(C, raiz, rodape) {
   const n = resolvidos(C), total = C.turno.length, px = proximoChamado(C), raven = prepararPersonagem(personagem('raven', 'direita'));
   const portaria = h('div', { class: 'portaria' },
-    h('p', { class: 'portaria-quadro' }, L('quadro de chamados', 'call board')),
+    h('p', { class: 'portaria-quadro' }, L('Quadro de chamados', 'Call board')),
     h('p', {}, L('De noite o centro atende ocorrências. Cada sala é um caso do dia a dia de quem cuida de sistemas, com dados de verdade para investigar.', 'At night the centre handles incidents. Each room is a case from the daily life of people who look after systems, with real data to investigate.')),
     h('p', { class: 'portaria-conta' }, frase(C)),
     px ? h('a', { class: 'btn primario', href: destino(px.id) }, L(`Atender o chamado ${dois(px.numero)}`, `Take call ${dois(px.numero)}`)) : n < total ? h('a', { class: 'btn primario', href: '#/mapa' }, L('Religar os consoles', 'Bring the consoles back')) : null);
@@ -72,7 +72,7 @@ export function telaTurno(C, raiz, rodape) {
       h('header', { class: 'turno-superficie' }, h('img', { src: img(0), alt: '', width: 1280, height: 260 }), h('div', { class: 'turno-ave', 'aria-hidden': 'true' }, raven),
         h('div', { class: 'turno-titulo' }, h('p', { class: 'sobre' }, L('Nível avançado', 'Advanced level')), h('h1', { tabindex: '-1' }, L('Turno da noite', 'Night shift')))),
       h('div', { class: 'turno-andares' }, portaria, h('ol', { class: 'turno-salas', 'aria-label': L('Chamados do turno da noite', 'Night shift calls') }, C.turno.map(c => sala(C, c)))),
-      h('div', { class: `turno-selo${n === total ? ' ganho' : ''}` }, h('span', { class: 'lampada', 'aria-hidden': 'true' }, icone('ajustes')),
+      h('div', { class: `turno-selo${n === total ? ' ganho' : ''}` }, h('span', { class: 'lampada', 'aria-hidden': 'true' }, icone('lampada')),
         h('p', {}, h('b', {}, L('Selo Nível avançado', 'Advanced level badge')), ' · ', n === total ? L('aceso: você resolveu os 14 chamados.', 'lit: you resolved all 14 calls.') : L(`acende com os ${total} chamados resolvidos (faltam ${total - n}).`, `lights up once all ${total} calls are resolved (${total - n} to go).`)),
         h('p', { class: 'small' }, rico(L('O certificado do curso não depende do turno: ele continua saindo com as 11 missões dos consoles.', 'The course certificate does not depend on the shift: it still comes with the 11 console missions.'))))),
     h('p', { class: 'turno-volta' }, h('a', { class: 'btn alt', href: '#/mapa' }, L('Voltar aos consoles', 'Back to the consoles'))), rodape()));

@@ -25,6 +25,7 @@ export function s(tag, attrs = {}, ...filhos) {
 // Ícones de traço pontilhado em grade de 16, como os de um sistema antigo.
 const ICONES = {
   fechar: 'M3 3h3v2H3zM10 3h3v2h-3zM5 5h6v2H5zM6 7h4v2H6zM5 9h6v2H5zM3 11h3v2H3zM10 11h3v2h-3z',
+  lampada: 'M5 1h6v1h1v1h1v5h-1v1h-1v2H5V9H4V8H3V3h1V2h1zM6 3v3h1V4h2V3zM5 12h6v1H5zM6 14h4v1H6z',
   ajustes: 'M2 3h7v2H2zM13 3h1v2h-1zM10 2h2v4h-2zM2 7h2v2H2zM8 7h6v2H8zM5 6h2v4H5zM2 11h7v2H2zM13 11h1v2h-1zM10 10h2v4h-2z',
   som: 'M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h2v10H6zM10 6h1v4h-1zM12 4h1v8h-1zM14 2h1v12h-1z',
   mudo: 'M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h2v10H6zM10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v2h-1zM13 6h1v1h-1zM14 5h1v1h-1zM11 9h1v1h-1zM10 10h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1z',
