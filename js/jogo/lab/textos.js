@@ -304,8 +304,9 @@ export const TEXTOS = {
   diff(a, io) {
     const { o, r } = opcoes(a, 'uqrNU:', { unified: 'u', brief: 'q', recursive: 'r' });
     if (r.length < 2) return io.erro(`diff: missing operand after '${r[0] ?? 'diff'}'`, 2);
+    const vindo = r.includes('-') ? { no: { tipo: 'f', conteudo: io.entrada(), mtime: this.agora, modo: 0o600, dono: this.usuario, grupo: this.usuario } } : null, abre = f => f === '-' && vindo ? vindo.no.conteudo : abrirTexto(this, 'diff', f, io);
     const um = (f, g) => {
-      const x = this.achar(f), y = this.achar(g);
+      const x = f === '-' && vindo ? vindo : this.achar(f), y = g === '-' && vindo ? vindo : this.achar(g);
       if (!x.no || !y.no) { for (const [q, z] of [[f, x], [g, y]]) if (!z.no) io.erro(`diff: ${q}: ${z.erro}`); return 2; }
       if (x.no.tipo === 'd' && y.no.tipo === 'd') {
         let c = 0;
@@ -318,7 +319,7 @@ export const TEXTOS = {
         }
         return c;
       }
-      const A = abrirTexto(this, 'diff', f, io), B = abrirTexto(this, 'diff', g, io);
+      const A = abre(f), B = abre(g);
       if (A == null || B == null) return 2;
       if (A === B) return 0;
       if (o.q) { io.sai(`Files ${f} and ${g} differ`); return 1; }

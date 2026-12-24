@@ -181,6 +181,20 @@
     "en": "drift between what is declared and what is live"
    },
    "etapas": 5
+  },
+  {
+   "id": "t14",
+   "numero": 14,
+   "mundo": 11,
+   "titulo": {
+    "pt": "Plantão no Farol",
+    "en": "On call at the Lighthouse"
+   },
+   "tema": {
+    "pt": "um incidente do começo ao fim, sem roteiro",
+    "en": "an incident from start to finish, with no script"
+   },
+   "etapas": 5
   }
  ]
 }

@@ -39,9 +39,9 @@ const novoRepo = () => ({ commits: {}, branches: {}, HEAD: 'main', index: {}, ta
 const headDe = r => r.HEAD[0] === '@' ? r.HEAD.slice(1) : r.branches[r.HEAD] || null;
 const moverHead = (r, h) => { if (r.HEAD[0] === '@') r.HEAD = '@' + h; else r.branches[r.HEAD] = h; };
 const arvDe = (r, h) => h ? { ...r.commits[h].arvore } : {};
+const seg = d => `${Math.floor((d + 108e5) / 1000)} -0300`;
 function criarCommit(r, { arvore, pais, msg, autor, email, data, committer, semNl }) {
   const m = msg.replace(/\s+$/, '') + (semNl ? '' : '\n'), q = committer || { autor, email, data };
-  const seg = d => `${Math.floor((d + 108e5) / 1000)} -0300`;
   const h = objeto('commit', `tree ${hashArvore(arvore)}\n${pais.map(p => `parent ${p}\n`).join('')}author ${autor} <${email}> ${seg(data)}\ncommitter ${q.autor} <${q.email}> ${seg(q.data)}\n\n${m}`);
   if (!r.commits[h]) r.commits[h] = { msg: m.split('\n')[0], corpo: m, pais, arvore: { ...arvore }, n: ++r.n, autor, email, data, dataC: q.data };
   return h;
@@ -567,6 +567,13 @@ const G = {
     const h = resolver(r, x[1] || 'HEAD'); if (!h) return io.erro(`fatal: Failed to resolve '${x[1] || 'HEAD'}' as a valid ref.`, 128); if (r.tags[x[0]]) return io.erro(`fatal: tag '${x[0]}' already exists`, 128); if (o.a && !o.m) return io.erro('fatal: no tag message?', 128); r.tags[x[0]] = { h, ...(o.m ? { msg: o.m, autor: `${eu(this).autor} <${eu(this).email}>`, data: this.agora } : {}) };
   },
   remote(a, io, raiz, r) { if (a[0] === 'add') { if (r.remotos[a[1]]) return io.erro(`error: remote ${a[1]} already exists.`, 3); r.remotos[a[1]] = a[2]; return 0; } if (a[0] === 'remove' || a[0] === 'rm') { delete r.remotos[a[1]]; return 0; } if (a[0] === 'set-url') { r.remotos[a[1]] = a[2]; return 0; } if (a[0] === 'get-url') { io.sai(r.remotos[a[1]] || ''); return 0; } if (a[0] && a[0] !== '-v') throw new SemOpcao(`remote ${a[0]}`); for (const [n, u] of Object.entries(r.remotos)) if (a[0] === '-v') { io.sai(`${n}\t${u} (fetch)`); io.sai(`${n}\t${u} (push)`); } else io.sai(n); },
+  'ls-remote'(a, io, raiz, r) {
+    const { o, r: x } = opcoes(a, 'tq', { tags: 't', heads: 'h', branches: 'h', refs: 'R', quiet: 'q' }), n = x[0] || r.ups[r.HEAD]?.split('/')[0] || 'origin', q = remoto(this, io, r, n); if (!q) return 128;
+    const R = q.R, L = []; if (!o.t && !o.h && !o.R && R.branches[R.HEAD]) L.push([R.branches[R.HEAD], 'HEAD']);
+    if (o.h || !o.t) for (const b of Object.keys(R.branches).sort(porByte)) L.push([R.branches[b], `refs/heads/${b}`]);
+    if (o.t || !o.h) for (const t of Object.keys(R.tags).sort(porByte)) { const g = R.tags[t]; L.push([g.msg ? objeto('tag', `object ${g.h}\ntype commit\ntag ${t}\ntagger ${g.autor} ${seg(g.data)}\n\n${g.msg}\n`) : g.h, `refs/tags/${t}`]); if (g.msg && !o.R) L.push([g.h, `refs/tags/${t}^{}`]); }
+    if (!x[0] && !o.q) io.erro(`From ${q.url}`, 0, 'prog'); for (const [h, nome] of L) if (x.length < 2 || x.slice(1).some(p => nome === p || nome.endsWith('/' + p))) io.sai(`${h}\t${nome}`); return 0;
+  },
   fetch(a, io, raiz, r) { const { o, r: x } = opcoes(a, 'p', { all: 'a', prune: 'p', tags: 't' }), n = x[0] || 'origin', q = remoto(this, io, r, n); if (!q) return 128; buscar(this, io, r, n, q, o.p); },
   pull(a, io, raiz, r) {
     const { o, r: x } = opcoes(a, 'r', { rebase: 'r', 'no-rebase': 'N', 'ff-only': 'f', 'no-edit': 'e' }), n = x[0] || r.ups[r.HEAD]?.split('/')[0] || 'origin', q = remoto(this, io, r, n); if (!q) return 1;

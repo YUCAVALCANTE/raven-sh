@@ -229,7 +229,7 @@ export class Nucleo {
   conta(t) { try { return conta(t, n => this.valorDe(n), (n, v) => this.gravar(n, String(v))); } catch (e) { if (e instanceof ErroExpansao) throw e; throw new ErroExpansao(e.message); } }
   substituir(arv) { // $( ... )
     const b = new Balde();
-    this.ultimaSub = this.subshell(() => this.exec(arv, { ...this.fds, 1: b }));
+    this.nivel = (this.nivel || 0) + 1; try { this.ultimaSub = this.subshell(() => this.exec(arv, { ...this.fds, 1: b })); } finally { this.nivel--; }
     return b.t.replace(/\n+$/, '');
   }
   valor(p) {
@@ -417,17 +417,18 @@ export class Nucleo {
     return f;
   }
   indice(n, i) { const a = [this.vars[n]].flat(); const k = this.conta(i); return a[k < 0 ? a.length + k : k]; }
+  rastro(L, fds) { fds[2].w(`${'+'.repeat(1 + (this.nivel || 0))} ${L.map(p => citado(p)).join(' ')}\n`); } // bash -x: um + por nível de $( )
   simples(no, fds) {
     this.linha = no.ln;
     this.ultimaSub = 0;
     let palavras; const abertos = this.fdsAbertos; this.fdsAbertos = [];
     try {
       palavras = no.palavras.flatMap(p => this.palavras(p));
-      if (this.opc.x && palavras.length) fds[2].w('+ ' + palavras.map(p => /^[\w@%+=:,./-]+$/.test(p) ? p : `'${p.replace(/'/g, "'\\''")}'`).join(' ') + '\n');
+      if (this.opc.x && palavras.length) this.rastro(palavras, fds);
       const f = this.redirecionar(no.redir, fds);
       if (!f) return this.sair(1);
       if (!palavras.length) {
-        for (const a of no.atrib) this.atribuir(a);
+        for (const a of no.atrib) { this.atribuir(a); if (this.opc.x && !a.lista && a.idx == null && !a.soma) fds[2].w(`${'+'.repeat(1 + (this.nivel || 0))} ${a.nome}=${citado(this.valorDe(a.nome) ?? '', true)}\n`); }
         return this.sair(this.ultimaSub);
       }
       let volta = null;
@@ -606,6 +607,7 @@ export class Nucleo {
 }
 
 // ---------- opções de linha de comando ----------
+const citado = (p, vazio) => /^[\w@%+=:,./-]+$/.test(p) || (!p && vazio) ? p : `'${p.replace(/'/g, "'\\''")}'`;
 export class SemOpcao extends Error { constructor(op) { super(`option '${op}' is not available in the lab`); } }
 // letras: 'lah' são opções simples; 'n:' pede um valor. longas: { 'numeric-sort': 'n' }. Devolve { o: {l: true, n: '5'}, r: [restantes] }
 export function opcoes(a, letras, longas = {}, { ate = false, extra = '' } = {}) { // extra: letras com valor que só existem na forma longa (--name)

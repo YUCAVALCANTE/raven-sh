@@ -108,6 +108,8 @@ sed 's/a/A/g; s/e$/E!/' nomes.txt
 sed -E 's/^([a-z]+),?.*$/<\\1>/' csv.txt
 sed 's/\\(.*\\),\\(.*\\),\\(.*\\)/\\3 \\1/' csv.txt
 sed -i 's/8080/9090/' conf.ini; cat conf.ini
+sed 1d nomes.txt | diff - nomes.txt; cat nomes.txt | diff -q nomes.txt - && echo igual
+printf 'a=1\\nb="dois tres" c=\\nx=$(echo oi)\\nd=$(echo $(echo y) z)\\n[ "$a" -lt 3 ] && echo "a*b" ""\\nset -e\\nn=$(grep -c nada x.sh)\\necho nunca\\n' > x.sh; bash -x x.sh 2>&1; echo $?
 sed -i.bak '/^#/d' conf.ini; cat conf.ini conf.ini.bak | wc -l
 sed '/db/,$d' conf.ini
 sed '/porta/s/[0-9][0-9]*/1/' conf.ini
@@ -144,6 +146,7 @@ find p -name "*.log" -o -name "d*" | sort
 find p -maxdepth 1 -type f | sort
 find p -empty
 find . -name nomes.txt -size -1k
+mkdir pf; touch pf/a pf/b pf/c; chmod 666 pf/a; chmod 600 pf/b; chmod 664 pf/c; find pf -type f -perm -o+w; echo --; find pf -type f -perm -o=w; echo --; find pf -type f -perm /g+w,o+w | sort; echo --; find pf -type f -perm -002
 find . -size +2k
 find . -type f -name "*.txt" -size +1c | wc -l
 find p -name "*.txt" -exec basename {} \\; | sort

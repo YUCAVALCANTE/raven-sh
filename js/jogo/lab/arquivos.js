@@ -273,7 +273,7 @@ export const ARQUIVOS = {
         case '-size': { const t = pega(op), m = /^([-+]?)(\d+)([bckMGw]?)$/.exec(t); if (!m) throw new Error(`Invalid argument \`${t}' to -size`); const u = { c: 1, w: 2, '': 512, b: 512, k: 1024, M: 2 ** 20, G: 2 ** 30 }[m[3]]; return comp(m[1] + m[2], v => Math.ceil(this.tamanho(v.no) / u)); }
         case '-mtime': return comp(pega(op), v => Math.floor((this.agora - v.no.mtime) / 864e5)); case '-mmin': return comp(pega(op), v => Math.ceil((this.agora - v.no.mtime) / 6e4));
         case '-newer': { const { no } = this.achar(pega(op)); return v => v.no.mtime > (no?.mtime || 0); }
-        case '-perm': { const t = pega(op), m = parseInt(t.replace(/^[-/]/, ''), 8); if (Number.isNaN(m)) throw new SemOpcao(`-perm ${t}`); return v => t[0] === '-' ? (v.no.modo & m) === m : t[0] === '/' ? !!(v.no.modo & m) : v.no.modo === m; }
+        case '-perm': { const t = pega(op), x = t.replace(/^[-/]/, ''), m = /^[0-7]+$/.test(x) ? parseInt(x, 8) : /^[ugoa]*[+=][rwxst]+(,[ugoa]*[+=][rwxst]+)*$/.test(x) ? aplicarModo(x, { tipo: 'f', modo: 0 }) : NaN; if (Number.isNaN(m)) throw new SemOpcao(`-perm ${t}`); return v => t[0] === '-' ? (v.no.modo & m) === m : t[0] === '/' ? !!(v.no.modo & m) : v.no.modo === m; }
         case '-user': { const t = pega(op); return v => v.no.dono === t; } case '-group': { const t = pega(op); return v => v.no.grupo === t; }
         case '-empty': return v => v.no.tipo === 'd' ? !this.filhos(v.abs, true).length : !this.tamanho(v.no);
         case '-maxdepth': max = Number(pega(op)); return () => true; case '-mindepth': min = Number(pega(op)); return () => true; case '-xdev': return () => true;
