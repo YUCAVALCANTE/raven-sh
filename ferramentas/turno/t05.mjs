@@ -1,6 +1,6 @@
-import { _, op, certa } from './comum.mjs';
+import { _, op, certa, gravar } from './comum.mjs';
 
-const escreve = (arq, linhas) => `cat > ${arq} <<'FIM'\n${linhas.join('\n')}\nFIM`;
+const escreve = gravar;
 const D = '~/copias', V1 = ['#!/bin/bash', 'cp "$1" guardados/', 'echo "copia pronta"'];
 const V2 = ['#!/bin/bash', 'if [ $# -ne 1 ]; then', '  echo "uso: $0 ARQUIVO" >&2', '  exit 2', 'fi', 'if [ ! -f "$1" ]; then', '  echo "erro: $1 nao existe ou nao e um arquivo" >&2', '  exit 1', 'fi', 'cp "$1" guardados/', 'echo "copia pronta"'];
 const V3 = ['#!/bin/bash', 'set -eu', 'cd "$(dirname "$0")"', ...V2.slice(1, 9), 'destino="guardados/$(date +%F)-$(basename "$1")"', 'cp "$1" "$destino"', 'cmp -s "$1" "$destino"', 'echo "copia pronta: $destino"'];

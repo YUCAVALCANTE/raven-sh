@@ -339,7 +339,7 @@ const desconhecido = (io, t) => io.erro(`fatal: ambiguous argument '${t}': unkno
 // separa revisões e caminhos do fim da linha
 function separar(sh, raiz, r, a, io) {
   const k = a.indexOf('--'), revs = [], cam = k >= 0 ? a.slice(k + 1) : [];
-  for (const x of k >= 0 ? a.slice(0, k) : a) { if (!cam.length && intervalo(r, x)) revs.push(x); else if (k < 0 && (sh.existe(x) || rel(sh, raiz, x) in r.index)) cam.push(x); else { desconhecido(io, x); return null; } }
+  for (const x of k >= 0 ? a.slice(0, k) : a) { if ((k >= 0 || !cam.length) && intervalo(r, x)) revs.push(x); else if (k < 0 && (sh.existe(x) || rel(sh, raiz, x) in r.index)) cam.push(x); else { desconhecido(io, x); return null; } }
   const pres = cam.map(x => rel(sh, raiz, x)); return { revs, cam, filtro: pres.length ? p => pres.some(q => casa(q)(p)) : () => true };
 }
 function mostrarCommit(io, r, h, o, filtro) {
@@ -429,12 +429,12 @@ const G = {
     hs.forEach((h, i) => { if (i && !op.O && !op.f) io.sai(''); mostrarCommit(io, r, h, op, s.filtro); });
   },
   show(a, io, raiz, r) {
-    const { o, r: x } = opcoes(a, 's', { stat: 'S', oneline: 'O', 'name-only': 'N' });
+    const k = a.indexOf('--'), cam = k < 0 ? [] : a.slice(k + 1).map(x => rel(this, raiz, x)), { o, r: x } = opcoes(k < 0 ? a : a.slice(0, k), 's', { stat: 'S', oneline: 'O', 'name-only': 'N' });
     for (const t of x.length ? x : ['HEAD']) {
       const m = /^([^:]*):(.+)$/.exec(t); if (m) { const h = resolver(r, m[1]), e = h && r.commits[h].arvore[m[2].replace(/^\.\//, '')]; if (!e) return io.erro(`fatal: path '${m[2]}' ${this.existe(raiz + '/' + m[2]) ? 'exists on disk, but not in' : 'does not exist in'} '${m[1]}'`, 128); io.cru(e.c); continue; }
       const h = resolver(r, t); if (!h) return desconhecido(io, t);
       if (r.tags[t]?.msg) { const g = r.tags[t]; io.sai(`tag ${t}`, 'git'); io.sai(`Tagger: ${g.autor}`); io.sai(`Date:   ${dataG(g.data)}\n\n${g.msg}\n`); }
-      mostrarCommit(io, r, h, { p: !o.S && !o.N && !o.s, cc: !o.S && !o.N && !o.s, S: o.S, O: o.O, N: o.N && 'n' }, () => true);
+      mostrarCommit(io, r, h, { p: !o.S && !o.N && !o.s, cc: !o.S && !o.N && !o.s, S: o.S, O: o.O, N: o.N && 'n' }, p => !cam.length || cam.some(q => casa(q)(p)));
     }
   },
   diff(a, io, raiz, r) {

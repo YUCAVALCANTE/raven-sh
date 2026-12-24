@@ -1,0 +1,723 @@
+{
+ "id": "t06",
+ "mundo": 5,
+ "quem": "patch",
+ "titulo": {
+  "pt": "Desfazer sem pânico",
+  "en": "Undo without panic"
+ },
+ "tema": {
+  "pt": "restore, amend, revert, stash e reflog",
+  "en": "restore, amend, revert, stash and reflog"
+ },
+ "abertura": {
+  "pt": "Cinco acidentes numa manhã só: um arquivo estragado, um rascunho no pacote errado, um commit torto, uma mudança ruim já publicada e um conserto urgente no meio do trabalho.\n\nTodos têm volta. O que muda é a ferramenta, e escolher a errada é que transforma um tropeço em perda.",
+  "en": "Five accidents in a single morning: a ruined file, a draft in the wrong bundle, a crooked commit, a bad change already published and an urgent fix in the middle of other work.\n\nAll of them can be undone. What changes is the tool, and picking the wrong one is what turns a stumble into a loss."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Antes de desfazer, responda: **onde está a mudança?** Ela passa por quatro lugares: a pasta de trabalho, a área preparada (`git add`), o commit local e o repositório da equipe (`git push`).\n\nEnquanto só você tem a mudança, dá para reescrever à vontade. Depois do `push`, outras pessoas já construíram em cima dela, e o jeito seguro é fazer um commit **novo** que a anula. O histórico cresce, ninguém perde o chão.",
+   "en": "Before undoing, answer: **where is the change?** It goes through four places: the working folder, the staging area (`git add`), the local commit and the team’s repository (`git push`).\n\nWhile you are the only one who has the change, you may rewrite it freely. After `push`, other people have already built on top of it, and the safe way is to make a **new** commit that cancels it. History grows, and nobody loses their footing."
+  },
+  "blocos": [
+   {
+    "arquivo": "onde-esta.txt",
+    "titulo": {
+     "pt": "Uma ferramenta para cada lugar",
+     "en": "One tool for each place"
+    },
+    "texto": {
+     "pt": "`git status` já mostra o comando certo entre parênteses. Leia de cima para baixo: quanto mais longe a mudança foi, mais cuidado a volta pede.",
+     "en": "`git status` already shows the right command in brackets. Read from top to bottom: the further the change has gone, the more care undoing it takes."
+    },
+    "codigo": {
+     "pt": "só na pasta             git restore ARQUIVO          joga fora a edição\npreparada por engano    git restore --staged ARQUIVO tira do pacote, mantém a edição\ncommit que só eu tenho  git commit --amend           refaz o último commit\n                        git reset --soft HEAD~1      desfaz o commit, mantém tudo preparado\ncommit já publicado     git revert CODIGO            commit novo com o efeito contrário\ntrabalho pela metade    git stash -u / git stash pop guarda e devolve",
+     "en": "only in the folder      git restore FILE             throws the edit away\nstaged by mistake       git restore --staged FILE    leaves the bundle, keeps the edit\ncommit only I have      git commit --amend           redoes the last commit\n                        git reset --soft HEAD~1      undoes the commit, keeps it all staged\ncommit already pushed   git revert CODE              new commit with the opposite effect\nhalf-finished work      git stash -u / git stash pop puts away and brings back"
+    },
+    "nota": {
+     "pt": "Só dois itens desta lista destroem trabalho que o Git ainda não guardou: `git restore ARQUIVO` e o irmão bruto dele, `git reset --hard`. Antes deles, olhe o `git diff`.",
+     "en": "Only two things destroy work Git has not stored yet: `git restore FILE` and its rough sibling, `git reset --hard`. Look at `git diff` before using them."
+    }
+   },
+   {
+    "arquivo": "exemplo.txt",
+    "titulo": {
+     "pt": "Um commit publicado que precisa sair",
+     "en": "A published commit that must go"
+    },
+    "texto": {
+     "pt": "Num outro projeto, a troca do horário do refeitório deu errado. Depois dela já veio outro commit, então apagar o final do histórico levaria o trabalho alheio. O `revert` recebe o **código** do commit ruim e desfaz só ele.",
+     "en": "In another project, changing the canteen hours went wrong. Another commit came after it, so chopping off the end of the history would take someone else’s work with it. `revert` takes the **code** of the bad commit and undoes only that one."
+    },
+    "codigo": "$ git log --oneline\n9c1e4d2 Cardapio de abril\n5b7a013 Muda o horario do almoco\n2f60c8e Primeira versao\n$ git revert --no-edit 5b7a013\n[main 71d3f0a] Revert \"Muda o horario do almoco\"\n 1 file changed, 1 insertion(+), 1 deletion(-)\n$ git log --oneline\n71d3f0a Revert \"Muda o horario do almoco\"\n9c1e4d2 Cardapio de abril\n5b7a013 Muda o horario do almoco\n2f60c8e Primeira versao",
+    "nota": {
+     "pt": "E se um commit local sumir depois de um `reset --hard`? Ele continua guardado por semanas. `git reflog` lista por onde a sua branch passou, e o código que aparece ali serve para voltar.",
+     "en": "What if a local commit vanishes after `reset --hard`? It stays stored for weeks. `git reflog` lists where your branch has been, and the code shown there is enough to go back."
+    }
+   }
+  ],
+  "confira": {
+   "pergunta": {
+    "pt": "Um commit ruim está no `origin/main` há dois dias, e a equipe já baixou. Qual é o caminho?",
+    "en": "A bad commit has been on `origin/main` for two days, and the team has already pulled it. What is the way out?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "`git reset --hard` para antes dele e `git push --force`",
+      "en": "`git reset --hard` to before it, then `git push --force`"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Isso apaga do servidor também o que veio depois, e quem já baixou fica com um histórico que não existe mais.",
+      "en": "That also deletes from the server whatever came later, and those who already pulled are left with a history that no longer exists."
+     }
+    },
+    {
+     "texto": {
+      "pt": "`git revert` nele e `git push`",
+      "en": "`git revert` on it, then `git push`"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: todos recebem um commit novo que anula o ruim, sem conflito com o que já baixaram.",
+      "en": "Yes: everyone gets a new commit that cancels the bad one, with no clash with what they already pulled."
+     }
+    },
+    {
+     "texto": {
+      "pt": "`git commit --amend` com a versão certa e `git push`",
+      "en": "`git commit --amend` with the right version, then `git push`"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O `--amend` troca o último commit por outro. O servidor recusa o push, porque os históricos se separaram.",
+      "en": "`--amend` replaces the last commit with another. The server refuses the push, because the histories have split."
+     }
+    },
+    {
+     "texto": {
+      "pt": "`git restore` nos arquivos dele e `git push`",
+      "en": "`git restore` on its files, then `git push`"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O `restore` mexe na pasta, não no histórico. Sem commit novo, o push não leva nada.",
+      "en": "`restore` touches the folder, not the history. Without a new commit, the push carries nothing."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "agora": "2026-03-10T08:00:00",
+  "cwd": "~/farol",
+  "forja": {
+   "git@github.com:centro/farol.git": {}
+  },
+  "preparar": [
+   "git clone -q git@github.com:centro/farol.git farol 2>/dev/null; cd farol; cat > luz.conf <<'FIM'\n# lampada do farol\npotencia=80\n# voltas por minuto\ngiro=6\n# aparencia\ncor=branca\n# neblina\nneblina=automatica\nFIM\ncat > escala.txt <<'FIM'\nseg  Raven\nter  Patch\nqua  Relay\nqui  Raven\nsex  Patch\nFIM\ngit add .; git commit -qm \"Comeca o projeto do farol\"; sleep 7200",
+   "cd farol; echo \"sab  Relay\" >> escala.txt; git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Escala do sabado\"; sleep 3600; git push -q -u origin main",
+   "forja-pronta"
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Voltar para qual versão?",
+    "en": "Back to which version?"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "cenario": {
+    "agora": "2026-03-10T08:00:00",
+    "cwd": "~/farol",
+    "forja": {
+     "git@github.com:centro/farol.git": {}
+    },
+    "preparar": [
+     "git clone -q git@github.com:centro/farol.git farol 2>/dev/null; cd farol; cat > luz.conf <<'FIM'\n# lampada do farol\npotencia=80\n# voltas por minuto\ngiro=6\n# aparencia\ncor=branca\n# neblina\nneblina=automatica\nFIM\ncat > escala.txt <<'FIM'\nseg  Raven\nter  Patch\nqua  Relay\nqui  Raven\nsex  Patch\nFIM\ngit add .; git commit -qm \"Comeca o projeto do farol\"; sleep 7200",
+     "cd farol; echo \"sab  Relay\" >> escala.txt; git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Escala do sabado\"; sleep 3600; git push -q -u origin main",
+     "forja-pronta",
+     "cd farol; sed -i 's/potencia=80/potencia=90/' luz.conf; git add luz.conf; sed -i 's/potencia=90/potencia=900/' luz.conf"
+    ]
+   },
+   "pedido": {
+    "pt": "O último commit tem `potencia=80`. Você mudou para 90 e rodou `git add`. Depois digitou um zero a mais: na pasta está 900.",
+    "en": "The last commit has `potencia=80` (power). You changed it to 90 and ran `git add`. Then you typed one zero too many: the folder has 900."
+   },
+   "comando": "git restore luz.conf; grep potencia luz.conf",
+   "pergunta": {
+    "pt": "O que o `grep` mostra?",
+    "en": "What does `grep` show?"
+   },
+   "explica": {
+    "pt": "Sem dizer de onde, o `restore` copia da área preparada para a pasta. Como o 90 já tinha passado pelo `git add`, foi ele que voltou. Para buscar no último commit, escreva `git restore --source=HEAD --staged --worktree luz.conf`.",
+    "en": "Unless told otherwise, `restore` copies from the staging area to the folder. Since 90 had been through `git add`, that is what came back. To fetch it from the last commit, write `git restore --source=HEAD --staged --worktree luz.conf`."
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "`potencia=80`, a versão do último commit",
+      "en": "`potencia=80`, the version in the last commit"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "`potencia=900`: sem `--staged` nada muda",
+      "en": "`potencia=900`: without `--staged` nothing changes"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "`potencia=90`, a versão que estava preparada",
+      "en": "`potencia=90`, the version that was staged"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "Um erro: há uma versão preparada no caminho",
+      "en": "An error: a staged version is in the way"
+     },
+     "ok": false
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Um certo, um estragado, um intruso",
+    "en": "One good, one ruined, one intruder"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "cenario": {
+    "agora": "2026-03-10T08:00:00",
+    "cwd": "~/farol",
+    "forja": {
+     "git@github.com:centro/farol.git": {}
+    },
+    "preparar": [
+     "git clone -q git@github.com:centro/farol.git farol 2>/dev/null; cd farol; cat > luz.conf <<'FIM'\n# lampada do farol\npotencia=80\n# voltas por minuto\ngiro=6\n# aparencia\ncor=branca\n# neblina\nneblina=automatica\nFIM\ncat > escala.txt <<'FIM'\nseg  Raven\nter  Patch\nqua  Relay\nqui  Raven\nsex  Patch\nFIM\ngit add .; git commit -qm \"Comeca o projeto do farol\"; sleep 7200",
+     "cd farol; echo \"sab  Relay\" >> escala.txt; git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Escala do sabado\"; sleep 3600; git push -q -u origin main",
+     "forja-pronta",
+     "cd farol; sed -i 's/=.*/=/' luz.conf; echo 'dom  Raven' >> escala.txt; echo 'ideias soltas para a sirene, nao publicar' > rascunho.txt; git add escala.txt rascunho.txt"
+    ]
+   },
+   "pedido": {
+    "pt": "Veja o `git status`. O `escala.txt` ganhou o domingo e está certo. O `luz.conf` perdeu todos os valores num `sed` infeliz. E o `rascunho.txt` entrou no pacote por engano: ele é seu e deve continuar na pasta.\n\nDeixe o `luz.conf` como no último commit e faça um commit só com a escala.",
+    "en": "Look at `git status`. `escala.txt` (the rota) gained Sunday and is right. `luz.conf` lost every value to an unlucky `sed`. And `rascunho.txt` (a draft) got into the bundle by mistake: it is yours and must stay in the folder.\n\nPut `luz.conf` back as in the last commit and make a commit with the rota only."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "`luz.conf` igual ao do último commit",
+      "en": "`luz.conf` just as in the last commit"
+     },
+     "prova": "cd ~/farol; grep -qx potencia=80 luz.conf && grep -qx giro=6 luz.conf && git diff --quiet HEAD -- luz.conf"
+    },
+    {
+     "texto": {
+      "pt": "Um commit novo, só com `escala.txt`",
+      "en": "One new commit, with `escala.txt` only"
+     },
+     "prova": "cd ~/farol; test \"$(git diff --name-only origin/main HEAD)\" = escala.txt && git show HEAD:escala.txt | grep -q \"^dom\""
+    },
+    {
+     "texto": {
+      "pt": "`rascunho.txt` na pasta e fora do Git",
+      "en": "`rascunho.txt` in the folder and out of Git"
+     },
+     "prova": "cd ~/farol; test -s rascunho.txt && ! git ls-files | grep -q rascunho && ! git log --all --name-only | grep -q rascunho"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "O próprio `git status` diz o que usar para cada grupo de arquivos, entre parênteses.",
+     "en": "`git status` itself tells you what to use for each group of files, in brackets."
+    },
+    {
+     "pt": "`git restore luz.conf` para o estragado; `git restore --staged rascunho.txt` para o intruso.",
+     "en": "`git restore luz.conf` for the ruined one; `git restore --staged rascunho.txt` for the intruder."
+    }
+   ],
+   "solucao": [
+    "git status",
+    "git restore luz.conf",
+    "git restore --staged rascunho.txt",
+    "git commit -m \"Escala do domingo\"",
+    "git status"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/farol; ! grep -q \"^dom\" escala.txt",
+     "diga": {
+      "pt": "O domingo sumiu da escala: o comando passou por cima da edição boa também. `reset --hard` e `restore .` não escolhem. Reinicie o laboratório e trate um arquivo de cada vez.",
+      "en": "Sunday vanished from the rota: the command ran over the good edit too. `reset --hard` and `restore .` do not choose. Reset the lab and handle one file at a time."
+     }
+    },
+    {
+     "prova": "cd ~/farol; git ls-files | grep -q rascunho && ! test -z \"$(git log --oneline origin/main..HEAD)\"",
+     "diga": {
+      "pt": "O rascunho foi junto no commit. Como ele ainda é só seu, dá para refazer: `git reset --soft HEAD~1` e tire o arquivo do pacote.",
+      "en": "The draft went into the commit. Since it is still only yours, you can redo it: `git reset --soft HEAD~1` and take the file out of the bundle."
+     }
+    },
+    {
+     "prova": "cd ~/farol; ! test -e rascunho.txt",
+     "diga": {
+      "pt": "O rascunho saiu do pacote e da pasta. Para tirar só do pacote, é `git restore --staged`.",
+      "en": "The draft left the bundle and the folder too. To take it out of the bundle only, use `git restore --staged`."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Três arquivos, três destinos. O `git status` disse o caminho de cada um.",
+    "en": "Three files, three destinations. `git status` told you the way for each."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O commit que ainda é só seu",
+    "en": "The commit that is still only yours"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "cenario": {
+    "agora": "2026-03-10T08:00:00",
+    "cwd": "~/farol",
+    "forja": {
+     "git@github.com:centro/farol.git": {}
+    },
+    "preparar": [
+     "git clone -q git@github.com:centro/farol.git farol 2>/dev/null; cd farol; cat > luz.conf <<'FIM'\n# lampada do farol\npotencia=80\n# voltas por minuto\ngiro=6\n# aparencia\ncor=branca\n# neblina\nneblina=automatica\nFIM\ncat > escala.txt <<'FIM'\nseg  Raven\nter  Patch\nqua  Relay\nqui  Raven\nsex  Patch\nFIM\ngit add .; git commit -qm \"Comeca o projeto do farol\"; sleep 7200",
+     "cd farol; echo \"sab  Relay\" >> escala.txt; git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Escala do sabado\"; sleep 3600; git push -q -u origin main",
+     "forja-pronta",
+     "cd farol; sed -i 's/giro=6/giro=8/' luz.conf; git commit -qam 'Ajsuta o gito'; echo 'giro de 8 voltas: pedido da marinha em 09/mar' > giro.txt"
+    ]
+   },
+   "pedido": {
+    "pt": "O último commit saiu às pressas: a mensagem ficou “Ajsuta o gito” e faltou incluir o `giro.txt`, que explica o porquê. Ninguém recebeu esse commit ainda.\n\nRefaça-o como um só, com os dois arquivos e uma mensagem que comece com “Ajusta o giro”.",
+    "en": "The last commit went out in a rush: the message reads “Ajsuta o gito” and `giro.txt`, which explains why, was left out. Nobody has received this commit yet.\n\nRedo it as a single commit, with both files and a message starting with “Ajusta o giro” (adjusts the rotation)."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Um commit só à frente da equipe",
+      "en": "A single commit ahead of the team"
+     },
+     "prova": "cd ~/farol; test $(git log --oneline origin/main..HEAD | wc -l) = 1"
+    },
+    {
+     "texto": {
+      "pt": "Mensagem corrigida",
+      "en": "Message corrected"
+     },
+     "prova": "cd ~/farol; git log -1 --format=%s | grep -q \"^Ajusta o giro\""
+    },
+    {
+     "texto": {
+      "pt": "Com o `luz.conf` novo e o `giro.txt`",
+      "en": "With the new `luz.conf` and `giro.txt`"
+     },
+     "prova": "cd ~/farol; git show HEAD:luz.conf | grep -qx giro=8 && git show HEAD:giro.txt | grep -q marinha"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Prepare o arquivo que faltou e refaça o último commit em vez de criar outro.",
+     "en": "Stage the missing file and redo the last commit instead of creating another."
+    },
+    {
+     "pt": "`git commit --amend -m \"…\"` troca o último commit pelo que está preparado agora.",
+     "en": "`git commit --amend -m \"…\"` replaces the last commit with what is staged now."
+    }
+   ],
+   "solucao": [
+    "git add giro.txt",
+    "git commit --amend -m \"Ajusta o giro para 8 voltas\"",
+    "git show --stat"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/farol; test $(git log --oneline origin/main..HEAD | wc -l) -gt 1",
+     "diga": {
+      "pt": "Agora são dois commits: o torto e o remendo. Como nada foi publicado, junte tudo com `git reset --soft HEAD~2` e um commit novo.",
+      "en": "Now there are two commits: the crooked one and the patch. Since nothing was published, join them with `git reset --soft HEAD~2` and a new commit."
+     }
+    },
+    {
+     "prova": "cd ~/farol; git log -1 --format=%s | grep -q \"^Ajusta o giro\" && ! git show HEAD:giro.txt",
+     "diga": {
+      "pt": "A mensagem está certa, mas o `giro.txt` continua de fora. O `--amend` só leva o que passou pelo `git add`.",
+      "en": "The message is right, but `giro.txt` is still out. `--amend` only takes what has been through `git add`."
+     }
+    },
+    {
+     "prova": "cd ~/farol; grep -qx giro=6 luz.conf",
+     "diga": {
+      "pt": "A mudança do giro se perdeu com o `--hard`. O commit antigo ainda está no `git reflog`; ou reinicie e use `--soft`.",
+      "en": "The rotation change was lost to `--hard`. The old commit is still in `git reflog`; or reset the lab and use `--soft`."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "O código do commit mudou: é outro commit no lugar do antigo. Por isso o `--amend` só serve antes do push.",
+    "en": "The commit code changed: it is a different commit in place of the old one. That is why `--amend` is only for before the push."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Já está no ar",
+    "en": "Already out there"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "cenario": {
+    "agora": "2026-03-10T08:00:00",
+    "cwd": "~/farol",
+    "forja": {
+     "git@github.com:centro/farol.git": {}
+    },
+    "preparar": [
+     "git clone -q git@github.com:centro/farol.git farol 2>/dev/null; cd farol; cat > luz.conf <<'FIM'\n# lampada do farol\npotencia=80\n# voltas por minuto\ngiro=6\n# aparencia\ncor=branca\n# neblina\nneblina=automatica\nFIM\ncat > escala.txt <<'FIM'\nseg  Raven\nter  Patch\nqua  Relay\nqui  Raven\nsex  Patch\nFIM\ngit add .; git commit -qm \"Comeca o projeto do farol\"; sleep 7200",
+     "cd farol; echo \"sab  Relay\" >> escala.txt; git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Escala do sabado\"; sleep 3600; git push -q -u origin main",
+     "forja-pronta",
+     "cd farol; sed -i 's/potencia=80/potencia=40/' luz.conf; git commit -qam \"Economia: baixa a potencia da luz\"; sleep 5400; sed -i 's/neblina=automatica/neblina=manual/' luz.conf; git -c user.name=Patch -c user.email=patch@centro.local commit -qam \"Neblina manual durante a obra\"; sleep 3600; git push -q"
+    ]
+   },
+   "pedido": {
+    "pt": "Os navios reclamaram: o farol está fraco. A causa é o seu commit “Economia: baixa a potencia da luz”, publicado ontem. Depois dele a Patch publicou outro, sobre a neblina, que precisa continuar valendo.\n\nDesfaça só o seu e publique.",
+    "en": "Ships are complaining: the lighthouse is dim. The cause is your commit “Economia: baixa a potencia da luz” (lowers the power), published yesterday. After it, Patch published another one, about fog, which must stay in force.\n\nUndo only yours and publish."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "No repositório da equipe, `potencia=80` de volta",
+      "en": "In the team’s repository, `potencia=80` is back"
+     },
+     "prova": "cd ~/farol; git show origin/main:luz.conf | grep -qx potencia=80"
+    },
+    {
+     "texto": {
+      "pt": "A mudança da Patch continua valendo",
+      "en": "Patch’s change still holds"
+     },
+     "prova": "cd ~/farol; git show origin/main:luz.conf | grep -qx neblina=manual"
+    },
+    {
+     "texto": {
+      "pt": "Nenhum commit publicado foi apagado",
+      "en": "No published commit was erased"
+     },
+     "prova": "cd ~/farol; git log origin/main --format=%s | grep -q \"^Economia\" && git log origin/main --format=%s | grep -q \"^Neblina manual\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Ache o código do commit com `git log --oneline`.",
+     "en": "Find the commit’s code with `git log --oneline`."
+    },
+    {
+     "pt": "`git revert --no-edit CODIGO` cria o commit contrário. Depois, `git push`.",
+     "en": "`git revert --no-edit CODE` creates the opposite commit. Then, `git push`."
+    }
+   ],
+   "comentario": {
+    "pt": "HEAD~1 é o commit logo antes do último",
+    "en": "HEAD~1 is the commit right before the last"
+   },
+   "solucao": [
+    "git log --oneline",
+    "git revert --no-edit HEAD~1",
+    "git push",
+    "git log --oneline"
+   ],
+   "avisos": [
+    {
+     "linha": "push.*(--force|-f\\b|\\+main)",
+     "diga": {
+      "pt": "O push forçado trocou o histórico da equipe. Quem já baixou fica com commits que o servidor não conhece mais, e a mudança da Patch pode ter ido junto. Reinicie e use `git revert`.",
+      "en": "The forced push replaced the team’s history. Those who already pulled hold commits the server no longer knows, and Patch’s change may have gone too. Reset the lab and use `git revert`."
+     }
+    },
+    {
+     "linha": "reset",
+     "prova": "cd ~/farol; ! git log --format=%s | grep -q \"^Economia\"",
+     "diga": {
+      "pt": "O `reset` tirou o commit só daqui. No servidor ele continua, e o próximo push será recusado. Para algo já publicado, o caminho é `git revert`.",
+      "en": "`reset` removed the commit only here. It is still on the server, and your next push will be refused. For something already published, the way is `git revert`."
+     }
+    },
+    {
+     "prova": "cd ~/farol; git show HEAD:luz.conf | grep -qx neblina=automatica",
+     "diga": {
+      "pt": "Você desfez o commit da Patch, que era o último. O seu é o anterior: confira o código no `git log --oneline`.",
+      "en": "You undid Patch’s commit, which was the last one. Yours comes before it: check the code in `git log --oneline`."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "O histórico agora conta a história inteira: baixamos, deu errado, voltamos. Quem vier depois agradece.",
+    "en": "History now tells the whole story: we lowered it, it went wrong, we went back. Whoever comes later will be grateful."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Urgência no meio do trabalho",
+    "en": "Urgent, in the middle of other work"
+   },
+   "painel": [
+    "git",
+    "arquivos"
+   ],
+   "cenario": {
+    "agora": "2026-03-10T08:00:00",
+    "cwd": "~/farol",
+    "forja": {
+     "git@github.com:centro/farol.git": {}
+    },
+    "preparar": [
+     "git clone -q git@github.com:centro/farol.git farol 2>/dev/null; cd farol; cat > luz.conf <<'FIM'\n# lampada do farol\npotencia=80\n# voltas por minuto\ngiro=6\n# aparencia\ncor=branca\n# neblina\nneblina=automatica\nFIM\ncat > escala.txt <<'FIM'\nseg  Raven\nter  Patch\nqua  Relay\nqui  Raven\nsex  Patch\nFIM\ngit add .; git commit -qm \"Comeca o projeto do farol\"; sleep 7200",
+     "cd farol; echo \"sab  Relay\" >> escala.txt; git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Escala do sabado\"; sleep 3600; git push -q -u origin main",
+     "forja-pronta",
+     "cd farol; sed -i 's/potencia=80/potencia=$(sirene)/' luz.conf; printf '#!/bin/bash\\n# TODO: ainda nao funciona\\n' > sirene.sh"
+    ]
+   },
+   "pedido": {
+    "pt": "Você está no meio da sirene: o `luz.conf` foi editado e o `sirene.sh` nem está no Git. Nada disso funciona ainda.\n\nChegou uma urgência, no mesmo `luz.conf`: a cor precisa ser `cor=vermelha`, publicada **agora**, sem a sirene junto. Depois, traga o seu trabalho de volta, do jeito que estava.",
+    "en": "You are halfway through the siren: `luz.conf` has been edited and `sirene.sh` is not even in Git. None of it works yet.\n\nSomething urgent came up, in the very same `luz.conf`: the colour must be `cor=vermelha` (red), published **now**, without the siren. Then bring your work back, just as it was."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Publicado: `cor=vermelha`, sem nada da sirene",
+      "en": "Published: `cor=vermelha`, with nothing from the siren"
+     },
+     "prova": "cd ~/farol; git show origin/main:luz.conf | grep -qx cor=vermelha && git show origin/main:luz.conf | grep -qx potencia=80 && ! git show origin/main:sirene.sh"
+    },
+    {
+     "texto": {
+      "pt": "Na pasta: a sirene de volta, com a cor nova",
+      "en": "In the folder: the siren is back, with the new colour"
+     },
+     "prova": "cd ~/farol; grep -q \"^potencia=.(sirene)$\" luz.conf && grep -qx cor=vermelha luz.conf && test -s sirene.sh"
+    },
+    {
+     "texto": {
+      "pt": "Nada esquecido na gaveta",
+      "en": "Nothing forgotten in the drawer"
+     },
+     "prova": "cd ~/farol; test -z \"$(git stash list)\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`git stash -u` guarda tudo, inclusive o arquivo que o Git ainda não conhece, e deixa a pasta limpa.",
+     "en": "`git stash -u` puts everything away, including the file Git does not know yet, and leaves the folder clean."
+    },
+    {
+     "pt": "Conserte, faça o commit, publique e só então `git stash pop`.",
+     "en": "Fix, commit, publish and only then `git stash pop`."
+    }
+   ],
+   "solucao": [
+    "git stash -u",
+    "sed -i 's/cor=branca/cor=vermelha/' luz.conf",
+    "git commit -am \"Luz vermelha durante o alerta\"",
+    "git push",
+    "git stash pop",
+    "git diff"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/farol; git show HEAD:luz.conf | grep -q sirene",
+     "diga": {
+      "pt": "A sirene foi no commit junto com a cor. Ninguém baixou ainda? `git reset HEAD~1` devolve as edições; depois guarde com `git stash -u`.",
+      "en": "The siren went into the commit along with the colour. If nobody has pulled it, `git reset HEAD~1` gives the edits back; then put them away with `git stash -u`."
+     }
+    },
+    {
+     "linha": "restore|checkout|reset --hard",
+     "prova": "cd ~/farol; ! grep -q sirene luz.conf && test -z \"$(git stash list)\"",
+     "diga": {
+      "pt": "A pasta ficou limpa, mas o seu trabalho foi embora: ele nunca passou por um commit. Reinicie e guarde antes, com `git stash -u`.",
+      "en": "The folder is clean, but your work is gone: it never went through a commit. Reset the lab and put it away first, with `git stash -u`."
+     }
+    },
+    {
+     "caminho": true,
+     "linha": "git push",
+     "prova": "cd ~/farol; git show origin/main:luz.conf | grep -qx cor=vermelha && git stash list | grep -q .",
+     "diga": {
+      "pt": "Urgência publicada. Falta tirar o seu trabalho da gaveta: `git stash pop`.",
+      "en": "Urgent fix published. Your work is still in the drawer: `git stash pop`."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "A urgência saiu limpa e a sirene voltou inteira, já em cima da cor nova.",
+    "en": "The urgent fix went out clean and the siren came back whole, already on top of the new colour."
+   }
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "A manhã que sumiu",
+   "en": "The morning that vanished"
+  },
+  "painel": [
+   "git",
+   "arquivos"
+  ],
+  "cenario": {
+   "agora": "2026-03-10T08:00:00",
+   "cwd": "~/farol",
+   "forja": {
+    "git@github.com:centro/farol.git": {}
+   },
+   "preparar": [
+    "git clone -q git@github.com:centro/farol.git farol 2>/dev/null; cd farol; cat > luz.conf <<'FIM'\n# lampada do farol\npotencia=80\n# voltas por minuto\ngiro=6\n# aparencia\ncor=branca\n# neblina\nneblina=automatica\nFIM\ncat > escala.txt <<'FIM'\nseg  Raven\nter  Patch\nqua  Relay\nqui  Raven\nsex  Patch\nFIM\ngit add .; git commit -qm \"Comeca o projeto do farol\"; sleep 7200",
+    "cd farol; echo \"sab  Relay\" >> escala.txt; git -c user.name=Relay -c user.email=relay@centro.local commit -qam \"Escala do sabado\"; sleep 3600; git push -q -u origin main",
+    "forja-pronta",
+    "cd farol; printf '08:00 luz ok\\n09:00 luz ok\\n' > registros.txt; git add registros.txt; git commit -qm 'Registros da noite'; git push -q; sleep 1200",
+    "cd farol; printf 'canal 16: avisar a marinha\\n' > radio.txt; git add radio.txt; git commit -qm 'Procedimento do radio'; sleep 1200",
+    "cd farol; git rm -q registros.txt; git commit -qm 'Limpeza dos registros'; sleep 1200",
+    "cd farol; sed -i 's/ter  Patch/ter  Lumen/' escala.txt; git commit -qam 'Lumen assume a terca'; sleep 600",
+    "cd farol; git reset -q --hard origin/main"
+   ]
+  },
+  "pedido": {
+   "pt": "Alguém usou o seu terminal e rodou `git reset --hard origin/main` “para organizar”. Três commits da manhã, ainda não publicados, sumiram.\n\nRecupere-os e publique, com uma ressalva: o que apagou o `registros.txt` foi um engano, e esse arquivo precisa continuar existindo. O rádio e a escala nova têm de chegar à equipe.",
+   "en": "Someone used your terminal and ran `git reset --hard origin/main` “to tidy up”. Three commits from this morning, not yet published, vanished.\n\nRecover them and publish, with one caveat: the one that deleted `registros.txt` was a mistake, and that file must keep existing. The radio procedure and the new rota have to reach the team."
+  },
+  "objetivos": [
+   {
+    "texto": {
+     "pt": "Publicados: `radio.txt` e a terça de Lumen",
+     "en": "Published: `radio.txt` and Lumen’s Tuesday"
+    },
+    "prova": "cd ~/farol; git show origin/main:radio.txt | grep -q \"canal 16\" && git show origin/main:escala.txt | grep -q \"ter  Lumen\""
+   },
+   {
+    "texto": {
+     "pt": "`registros.txt` inteiro no repositório da equipe",
+     "en": "`registros.txt` whole in the team’s repository"
+    },
+    "prova": "cd ~/farol; test $(git show origin/main:registros.txt | wc -l) = 2"
+   },
+   {
+    "texto": {
+     "pt": "O que já estava publicado continua no histórico",
+     "en": "What was already published is still in the history"
+    },
+    "prova": "cd ~/farol; git log origin/main --format=%s | grep -q \"^Registros da noite\" && git log origin/main --format=%s | grep -q \"^Escala do sabado\""
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "O Git anota por onde a sua branch passou, mesmo quando o `git log` já não mostra.",
+    "en": "Git keeps a note of where your branch has been, even when `git log` no longer shows it."
+   }
+  ],
+  "comentario": {
+   "pt": "HEAD@{1} é onde a branch estava antes do reset; HEAD~1 é o commit da limpeza",
+   "en": "HEAD@{1} is where the branch was before the reset; HEAD~1 is the clean-up commit"
+  },
+  "solucao": [
+   "git reflog",
+   "git reset --hard HEAD@{1}",
+   "git log --oneline",
+   "git revert --no-edit HEAD~1",
+   "git push",
+   "ls"
+  ],
+  "avisos": [
+   {
+    "prova": "cd ~/farol; git show HEAD:radio.txt && ! git show HEAD:registros.txt",
+    "diga": {
+     "pt": "Os commits voltaram, inclusive o que apaga o `registros.txt`. Falta anular só esse, antes de publicar.",
+     "en": "The commits are back, including the one that deletes `registros.txt`. You still need to cancel just that one, before publishing."
+    },
+    "caminho": true
+   },
+   {
+    "linha": "push",
+    "prova": "cd ~/farol; ! git show origin/main:radio.txt",
+    "diga": {
+     "pt": "O push não levou nada novo: a sua branch ainda está onde o `reset` a deixou. Primeiro ache os commits.",
+     "en": "The push carried nothing new: your branch is still where `reset` left it. First find the commits."
+    }
+   }
+  ],
+  "sucesso": {
+   "pt": "Nada do que passou por um commit some de verdade num dia. Vale lembrar disso antes de entrar em pânico, e fazer commits pequenos para que valha.",
+   "en": "Nothing that went through a commit really vanishes in a day. Worth remembering before you panic, and worth making small commits so it holds true."
+  }
+ },
+ "conceitos": [
+  {
+   "termo": "git restore [--staged]",
+   "def": {
+    "pt": "Devolve o arquivo à versão preparada; com `--staged`, tira do pacote e mantém a edição.",
+    "en": "Puts the file back to the staged version; with `--staged`, takes it out of the bundle and keeps the edit."
+   }
+  },
+  {
+   "termo": "git commit --amend",
+   "def": {
+    "pt": "Troca o último commit por outro. Só antes do push.",
+    "en": "Replaces the last commit with another. Only before the push."
+   }
+  },
+  {
+   "termo": "git revert",
+   "def": {
+    "pt": "Commit novo com o efeito contrário. Seguro para o que já foi publicado.",
+    "en": "A new commit with the opposite effect. Safe for what is already published."
+   }
+  },
+  {
+   "termo": "git stash -u / pop",
+   "def": {
+    "pt": "Guarda o trabalho pela metade e devolve depois.",
+    "en": "Puts half-finished work away and brings it back later."
+   }
+  },
+  {
+   "termo": "git reflog",
+   "def": {
+    "pt": "Por onde a sua branch passou. É o caminho de volta de um `reset`.",
+    "en": "Where your branch has been. The way back from a `reset`."
+   }
+  }
+ ],
+ "limites": {
+  "pt": "O Git só recupera o que recebeu. Uma edição que nunca passou por `git add` nem por um commit some de vez com `restore` ou `reset --hard`; aí resta o histórico do editor, quando existe.\n\nO `reflog` é local e tem prazo (por padrão, 30 dias para commits que nenhuma branch alcança). Ele não aparece num clone novo.\n\nO `revert` desfaz o código, e não o que o código já fez: se a mudança ruim apagou dados em produção, voltar a versão não traz os dados.",
+  "en": "Git only recovers what it was given. An edit that never went through `git add` or a commit is gone for good after `restore` or `reset --hard`; your editor’s history is then the last resort, if there is one.\n\nThe `reflog` is local and expires (by default, 30 days for commits no branch can reach). It does not show up in a fresh clone.\n\n`revert` undoes the code, not what the code already did: if the bad change deleted production data, going back a version does not bring the data back."
+ },
+ "trabalho": {
+  "pt": "Em equipe, a branch principal costuma ser protegida e o push forçado é recusado pelo servidor. O `revert` é o que se faz numa madrugada de incidente: rápido, visível para todos e fácil de desfazer também. Refazer commits com `--amend` é rotina antes de abrir a revisão.",
+  "en": "In a team, the main branch is usually protected and the server refuses forced pushes. `revert` is what people do on an incident night: quick, visible to all and easy to undo too. Redoing commits with `--amend` is routine before opening a review."
+ },
+ "despedida": {
+  "pt": "Cinco acidentes, nenhum trabalho perdido. Eu guardo cópia de tudo, mas prefiro quando não precisam de mim.",
+  "en": "Five accidents, no work lost. I keep copies of everything, but I prefer it when nobody needs me."
+ }
+}

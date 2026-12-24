@@ -69,6 +69,20 @@
     "en": "checking input, exit codes and cron"
    },
    "etapas": 6
+  },
+  {
+   "id": "t06",
+   "numero": 6,
+   "mundo": 5,
+   "titulo": {
+    "pt": "Desfazer sem pânico",
+    "en": "Undo without panic"
+   },
+   "tema": {
+    "pt": "restore, amend, revert, stash e reflog",
+    "en": "restore, amend, revert, stash and reflog"
+   },
+   "etapas": 5
   }
  ]
 }
