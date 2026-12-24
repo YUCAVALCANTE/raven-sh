@@ -1,0 +1,556 @@
+{
+ "id": "t01",
+ "mundo": 1,
+ "quem": "raven",
+ "titulo": {
+  "pt": "Onde foi que falhou?",
+  "en": "Where did it break?"
+ },
+ "tema": {
+  "pt": "ler log com grep e pipe",
+  "en": "reading logs with grep and pipes"
+ },
+ "abertura": {
+  "pt": "São 02:14 e o mapa dos sensores está mostrando dados velhos. O programa anotou tudo num arquivo, o log, com 195 linhas.\n\nNinguém lê 195 linhas de madrugada. Você vai fazer perguntas ao arquivo até sobrar a linha que importa.",
+  "en": "It is 02:14 and the sensor map is showing stale data. The program wrote everything down in a file, the log, with 195 lines.\n\nNobody reads 195 lines at that hour. You will ask the file questions until only the line that matters is left."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Um log é um diário: cada linha tem a hora, o nível (INFO, AVISO, ERRO), quem escreveu e o que aconteceu. As linhas estão em ordem de tempo, e isso é o que permite achar a causa: **a causa vem antes das consequências**.\n\nO final do arquivo mostra como o sistema está agora. O primeiro erro mostra onde o problema começou. Quase sempre são linhas diferentes, e quem conserta só a do final volta a ser acordado na mesma noite.",
+   "en": "A log is a diary: each line has the time, the level (INFO, AVISO for warning, ERRO for error), who wrote it and what happened. Lines are in time order, and that is what lets you find the cause: **the cause comes before its consequences**.\n\nThe end of the file shows how the system is now. The first error shows where the trouble began. They are almost always different lines, and whoever fixes only the last one gets woken up again the same night."
+  },
+  "blocos": [
+   {
+    "arquivo": "filtros.txt",
+    "titulo": {
+     "pt": "Filtrar e emendar comandos",
+     "en": "Filtering and joining commands"
+    },
+    "texto": {
+     "pt": "`grep ERRO app.log` mostra só as linhas que têm esse texto. A barra `|` liga dois comandos: a saída do primeiro vira a entrada do segundo. Assim cada comando faz uma coisa pequena, e você monta a pergunta aos poucos.\n\nNo exemplo, um portão registrou 5 linhas. Leia cada comando e confira com o arquivo.",
+     "en": "`grep ERRO app.log` shows only the lines with that text. The bar `|` joins two commands: the output of the first becomes the input of the second. Each command does one small thing, and you build the question bit by bit.\n\nIn the example, a gate logged 5 lines. Read each command and check it against the file."
+    },
+    "codigo": "$ cat portao.log\n08:00 INFO  portao aberto\n08:05 AVISO bateria em 9%\n08:06 ERRO  motor sem energia\n08:07 ERRO  portao parado no meio\n08:09 ERRO  portao parado no meio\n$ grep -c ERRO portao.log\n3\n$ grep ERRO portao.log | head -n 1\n08:06 ERRO  motor sem energia\n$ grep -B 1 \"motor\" portao.log\n08:05 AVISO bateria em 9%\n08:06 ERRO  motor sem energia",
+    "nota": {
+     "pt": "O portão está “parado no meio”, mas quem começou foi a bateria. `-c` conta, `head -n 1` fica com a primeira, `-B 1` traz também 1 linha de antes (`-A` traz as de depois). Outras opções úteis: `-i` ignora maiúsculas, `-n` mostra o número da linha e `-v` inverte, mostrando as linhas que **não** têm o texto.",
+     "en": "The gate is “stuck halfway”, but the battery started it. `-c` counts, `head -n 1` keeps the first, `-B 1` also brings 1 line from before (`-A` brings the ones after). Other useful options: `-i` ignores case, `-n` shows the line number and `-v` inverts, showing the lines that do **not** have the text."
+    }
+   },
+   {
+    "arquivo": "guardar.txt",
+    "titulo": {
+     "pt": "Guardar o que você achou",
+     "en": "Keeping what you found"
+    },
+    "texto": {
+     "pt": "`>` manda a saída para um arquivo e apaga o que havia nele. `>>` acrescenta no fim. O shell prepara o arquivo do `>` **antes** de rodar o comando, e esse detalhe já custou muito log a muita gente.\n\n`tail -n 5` mostra o fim do arquivo e `wc -l` conta linhas. No texto procurado, o ponto vale por qualquer letra e `[0-4]` vale por um algarismo de 0 a 4: `grep \"01:5[0-4]\"` acha de 01:50 a 01:54.",
+     "en": "`>` sends the output to a file and erases what was there. `>>` appends at the end. The shell prepares the `>` file **before** running the command, and that detail has cost many people many logs.\n\n`tail -n 5` shows the end of the file and `wc -l` counts lines. In the search text, a dot stands for any character and `[0-4]` for one digit from 0 to 4: `grep \"01:5[0-4]\"` finds 01:50 to 01:54."
+    },
+    "codigo": "$ grep ERRO portao.log > erros.txt\n$ wc -l erros.txt\n3 erros.txt\n$ echo \"chamei a manutencao\" >> erros.txt\n$ wc -l erros.txt\n4 erros.txt"
+   }
+  ],
+  "confira": {
+   "pergunta": {
+    "pt": "No `portao.log` acima, você roda `grep ERRO portao.log | tail -n 1`. O que essa linha conta para você?",
+    "en": "In the `portao.log` above, you run `grep ERRO portao.log | tail -n 1`. What does that line tell you?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "A causa do problema, porque é a última coisa que o programa disse",
+      "en": "The cause of the problem, because it is the last thing the program said"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "A última linha é a consequência mais nova. A causa está no começo da sequência.",
+      "en": "The last line is the newest consequence. The cause is at the start of the sequence."
+     }
+    },
+    {
+     "texto": {
+      "pt": "A última linha do arquivo, seja de que nível for",
+      "en": "The last line of the file, whatever its level"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O `grep` já deixou passar só as linhas com ERRO antes do `tail`.",
+      "en": "`grep` had already let only the ERRO lines through before `tail`."
+     }
+    },
+    {
+     "texto": {
+      "pt": "O erro mais recente",
+      "en": "The most recent error"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso: `tail` pega o fim, e o fim do log é o estado de agora.",
+      "en": "Yes: `tail` takes the end, and the end of the log is the state right now."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Quantos erros aconteceram até agora",
+      "en": "How many errors have happened so far"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Para contar é `grep -c` ou `| wc -l`. O `tail` mostra linhas.",
+      "en": "To count, use `grep -c` or `| wc -l`. `tail` shows lines."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "agora": "2026-03-10T02:14:00",
+  "cwd": "~/plantao",
+  "arquivos": {
+   "~/plantao/app.log": "2026-03-10 00:00:11 INFO fila: 12 leituras gravadas\n2026-03-10 00:01:11 INFO fila: 12 leituras gravadas\n2026-03-10 00:02:25 INFO fila: 12 leituras gravadas\n2026-03-10 00:03:30 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:04:43 INFO sensores: leitura recebida\n2026-03-10 00:05:57 INFO sensores: leitura recebida\n2026-03-10 00:06:55 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:07:51 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:08:46 INFO sensores: leitura recebida\n2026-03-10 00:09:54 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:11:05 INFO fila: 12 leituras gravadas\n2026-03-10 00:12:01 INFO fila: 12 leituras gravadas\n2026-03-10 00:13:05 INFO sensores: leitura recebida\n2026-03-10 00:14:17 INFO sensores: leitura recebida\n2026-03-10 00:15:28 INFO sensores: leitura recebida\n2026-03-10 00:16:23 INFO fila: 12 leituras gravadas\n2026-03-10 00:17:32 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:18:43 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:19:52 INFO sensores: leitura recebida\n2026-03-10 00:20:53 INFO sensores: leitura recebida\n2026-03-10 00:22:01 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:23:01 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:24:02 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:25:08 INFO sensores: leitura recebida\n2026-03-10 00:26:12 INFO fila: 12 leituras gravadas\n2026-03-10 00:27:15 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:28:26 INFO fila: 12 leituras gravadas\n2026-03-10 00:29:28 INFO fila: 12 leituras gravadas\n2026-03-10 00:30:34 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:31:40 INFO sensores: leitura recebida\n2026-03-10 00:31:40 AVISO relogio: atraso de 2 s corrigido\n2026-03-10 00:32:36 INFO fila: 12 leituras gravadas\n2026-03-10 00:33:41 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:34:41 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:35:37 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:36:36 INFO sensores: leitura recebida\n2026-03-10 00:37:48 INFO fila: 12 leituras gravadas\n2026-03-10 00:38:55 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:39:54 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:40:56 INFO fila: 12 leituras gravadas\n2026-03-10 00:42:04 INFO sensores: leitura recebida\n2026-03-10 00:43:02 INFO fila: 12 leituras gravadas\n2026-03-10 00:43:57 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:45:07 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:46:10 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:47:15 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:48:15 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:49:15 INFO fila: 12 leituras gravadas\n2026-03-10 00:50:11 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:51:19 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:52:17 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:53:17 INFO sensores: leitura recebida\n2026-03-10 00:54:21 INFO mapa: pedido de /mapa respondido\n2026-03-10 00:55:23 INFO sensores: leitura recebida\n2026-03-10 00:56:26 INFO sensores: leitura recebida\n2026-03-10 00:57:40 INFO mapa: redesenhado em 41 ms\n2026-03-10 00:58:46 INFO fila: 12 leituras gravadas\n2026-03-10 00:59:58 INFO fila: 12 leituras gravadas\n2026-03-10 01:01:12 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:02:11 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:03:13 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:04:18 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:05:28 INFO fila: 12 leituras gravadas\n2026-03-10 01:06:41 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:07:47 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:08:51 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:10:00 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:11:12 INFO sensores: leitura recebida\n2026-03-10 01:12:11 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:13:06 INFO sensores: leitura recebida\n2026-03-10 01:14:14 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:15:13 INFO fila: 12 leituras gravadas\n2026-03-10 01:16:13 INFO sensores: leitura recebida\n2026-03-10 01:17:20 INFO fila: 12 leituras gravadas\n2026-03-10 01:18:33 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:19:32 INFO fila: 12 leituras gravadas\n2026-03-10 01:20:03 AVISO fila: disco /dados em 94%\n2026-03-10 01:20:29 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:21:30 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:22:38 INFO sensores: leitura recebida\n2026-03-10 01:23:49 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:24:49 INFO fila: 12 leituras gravadas\n2026-03-10 01:25:53 INFO fila: 12 leituras gravadas\n2026-03-10 01:27:06 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:28:20 INFO sensores: leitura recebida\n2026-03-10 01:29:26 INFO fila: 12 leituras gravadas\n2026-03-10 01:30:24 INFO fila: 12 leituras gravadas\n2026-03-10 01:31:34 INFO fila: 12 leituras gravadas\n2026-03-10 01:32:30 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:33:34 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:34:45 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:35:43 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:36:44 INFO sensores: leitura recebida\n2026-03-10 01:37:43 INFO sensores: leitura recebida\n2026-03-10 01:38:53 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:39:59 INFO sensores: leitura recebida\n2026-03-10 01:41:02 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:42:05 INFO sensores: leitura recebida\n2026-03-10 01:43:04 INFO sensores: leitura recebida\n2026-03-10 01:44:10 INFO fila: 12 leituras gravadas\n2026-03-10 01:45:11 INFO fila: 12 leituras gravadas\n2026-03-10 01:46:08 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:47:05 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:48:02 INFO mapa: redesenhado em 41 ms\n2026-03-10 01:48:58 INFO fila: 12 leituras gravadas\n2026-03-10 01:50:01 INFO fila: 12 leituras gravadas\n2026-03-10 01:50:56 INFO sensores: leitura recebida\n2026-03-10 01:51:50 AVISO fila: disco /dados em 99%\n2026-03-10 01:51:51 INFO sensores: leitura recebida\n2026-03-10 01:52:07 ERRO fila: nao gravou em /dados/fila.db: sem espaco no disco\n2026-03-10 01:52:08 AVISO fila: fechada para novas leituras\n2026-03-10 01:52:15 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 01:52:35 ERRO sensores: leitura do sensor 4 perdida: fila fechada\n2026-03-10 01:52:47 ERRO sensores: leitura do sensor 3 perdida: fila fechada\n2026-03-10 01:53:01 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:53:16 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 01:53:36 ERRO mapa: mostrando dados velhos\n2026-03-10 01:53:54 ERRO sensores: leitura do sensor 8 perdida: fila fechada\n2026-03-10 01:54:06 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:54:19 ERRO sensores: leitura do sensor 10 perdida: fila fechada\n2026-03-10 01:54:37 ERRO sensores: leitura do sensor 6 perdida: fila fechada\n2026-03-10 01:54:48 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 01:55:06 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:55:17 ERRO mapa: mostrando dados velhos\n2026-03-10 01:55:29 ERRO sensores: leitura do sensor 4 perdida: fila fechada\n2026-03-10 01:55:42 ERRO sensores: leitura do sensor 4 perdida: fila fechada\n2026-03-10 01:55:59 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:56:15 ERRO sensores: leitura do sensor 11 perdida: fila fechada\n2026-03-10 01:56:31 ERRO sensores: leitura do sensor 11 perdida: fila fechada\n2026-03-10 01:56:47 ERRO sensores: leitura do sensor 2 perdida: fila fechada\n2026-03-10 01:57:04 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:57:20 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 01:57:38 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 01:57:55 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 01:58:14 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:58:28 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 01:58:43 ERRO sensores: leitura do sensor 11 perdida: fila fechada\n2026-03-10 01:59:03 ERRO mapa: mostrando dados velhos\n2026-03-10 01:59:23 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:59:42 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 01:59:53 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:00:04 ERRO sensores: leitura do sensor 8 perdida: fila fechada\n2026-03-10 02:00:15 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:00:35 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:00:54 ERRO mapa: mostrando dados velhos\n2026-03-10 02:01:13 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:01:28 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:01:40 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:01:51 ERRO sensores: leitura do sensor 5 perdida: fila fechada\n2026-03-10 02:02:04 ERRO sensores: leitura do sensor 6 perdida: fila fechada\n2026-03-10 02:02:22 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:02:40 ERRO mapa: mostrando dados velhos\n2026-03-10 02:03:00 ERRO sensores: leitura do sensor 5 perdida: fila fechada\n2026-03-10 02:03:19 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:03:35 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:03:47 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:04:03 ERRO sensores: leitura do sensor 2 perdida: fila fechada\n2026-03-10 02:04:16 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:04:28 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:04:42 ERRO sensores: leitura do sensor 4 perdida: fila fechada\n2026-03-10 02:04:58 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 02:05:14 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:05:34 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:05:54 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 02:06:10 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:06:21 ERRO mapa: mostrando dados velhos\n2026-03-10 02:06:33 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:06:48 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 02:07:05 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:07:17 ERRO sensores: leitura do sensor 10 perdida: fila fechada\n2026-03-10 02:07:35 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:07:53 ERRO sensores: leitura do sensor 10 perdida: fila fechada\n2026-03-10 02:08:08 ERRO mapa: mostrando dados velhos\n2026-03-10 02:08:19 ERRO sensores: leitura do sensor 3 perdida: fila fechada\n2026-03-10 02:08:36 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:08:53 ERRO sensores: leitura do sensor 6 perdida: fila fechada\n2026-03-10 02:09:10 ERRO sensores: leitura do sensor 3 perdida: fila fechada\n2026-03-10 02:09:23 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:09:42 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:10:02 ERRO mapa: mostrando dados velhos\n2026-03-10 02:10:13 ERRO sensores: leitura do sensor 5 perdida: fila fechada\n2026-03-10 02:10:27 ERRO sensores: leitura do sensor 10 perdida: fila fechada\n2026-03-10 02:10:46 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:10:58 ERRO sensores: leitura do sensor 3 perdida: fila fechada\n2026-03-10 02:11:10 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:11:24 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:11:44 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:11:57 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:12:17 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 02:12:34 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:12:50 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:13:09 ERRO sensores: leitura do sensor 8 perdida: fila fechada\n2026-03-10 02:13:25 ERRO sensores: leitura do sensor 10 perdida: fila fechada\n2026-03-10 02:13:41 ERRO mapa: mostrando dados velhos\n2026-03-10 02:13:53 INFO mapa: pedido de /mapa respondido\n",
+   "~/plantao/rascunho.log": "2026-03-10 01:58:28 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 01:58:43 ERRO sensores: leitura do sensor 11 perdida: fila fechada\n2026-03-10 01:59:03 ERRO mapa: mostrando dados velhos\n2026-03-10 01:59:23 INFO mapa: pedido de /mapa respondido\n2026-03-10 01:59:42 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 01:59:53 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:00:04 ERRO sensores: leitura do sensor 8 perdida: fila fechada\n2026-03-10 02:00:15 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:00:35 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:00:54 ERRO mapa: mostrando dados velhos\n2026-03-10 02:01:13 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:01:28 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:01:40 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:01:51 ERRO sensores: leitura do sensor 5 perdida: fila fechada\n2026-03-10 02:02:04 ERRO sensores: leitura do sensor 6 perdida: fila fechada\n2026-03-10 02:02:22 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:02:40 ERRO mapa: mostrando dados velhos\n2026-03-10 02:03:00 ERRO sensores: leitura do sensor 5 perdida: fila fechada\n2026-03-10 02:03:19 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:03:35 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:03:47 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:04:03 ERRO sensores: leitura do sensor 2 perdida: fila fechada\n2026-03-10 02:04:16 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:04:28 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:04:42 ERRO sensores: leitura do sensor 4 perdida: fila fechada\n2026-03-10 02:04:58 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 02:05:14 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:05:34 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:05:54 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 02:06:10 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:06:21 ERRO mapa: mostrando dados velhos\n2026-03-10 02:06:33 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:06:48 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 02:07:05 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:07:17 ERRO sensores: leitura do sensor 10 perdida: fila fechada\n2026-03-10 02:07:35 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:07:53 ERRO sensores: leitura do sensor 10 perdida: fila fechada\n2026-03-10 02:08:08 ERRO mapa: mostrando dados velhos\n2026-03-10 02:08:19 ERRO sensores: leitura do sensor 3 perdida: fila fechada\n2026-03-10 02:08:36 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:08:53 ERRO sensores: leitura do sensor 6 perdida: fila fechada\n2026-03-10 02:09:10 ERRO sensores: leitura do sensor 3 perdida: fila fechada\n2026-03-10 02:09:23 ERRO sensores: leitura do sensor 1 perdida: fila fechada\n2026-03-10 02:09:42 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:10:02 ERRO mapa: mostrando dados velhos\n2026-03-10 02:10:13 ERRO sensores: leitura do sensor 5 perdida: fila fechada\n2026-03-10 02:10:27 ERRO sensores: leitura do sensor 10 perdida: fila fechada\n2026-03-10 02:10:46 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:10:58 ERRO sensores: leitura do sensor 3 perdida: fila fechada\n2026-03-10 02:11:10 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:11:24 ERRO sensores: leitura do sensor 7 perdida: fila fechada\n2026-03-10 02:11:44 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:11:57 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:12:17 ERRO sensores: leitura do sensor 12 perdida: fila fechada\n2026-03-10 02:12:34 ERRO sensores: leitura do sensor 9 perdida: fila fechada\n2026-03-10 02:12:50 INFO mapa: pedido de /mapa respondido\n2026-03-10 02:13:09 ERRO sensores: leitura do sensor 8 perdida: fila fechada\n2026-03-10 02:13:25 ERRO sensores: leitura do sensor 10 perdida: fila fechada\n2026-03-10 02:13:41 ERRO mapa: mostrando dados velhos\n2026-03-10 02:13:53 INFO mapa: pedido de /mapa respondido\n",
+   "~/plantao/coletor/envio.log": "10/mar 03:00:02 [ok] envio 400 entregue\n10/mar 03:00:35 [ok] envio 401 entregue\n10/mar 03:01:06 [ok] envio 402 entregue\n10/mar 03:01:28 [ok] envio 403 entregue\n10/mar 03:01:54 [ok] envio 404 entregue\n10/mar 03:02:27 [ok] envio 405 entregue\n10/mar 03:02:54 [ok] envio 406 entregue\n10/mar 03:03:17 [ok] envio 407 entregue\n10/mar 03:03:50 [ok] envio 408 entregue\n10/mar 03:04:14 [ok] envio 409 entregue\n10/mar 03:04:43 [ok] envio 410 entregue\n10/mar 03:05:07 [ok] envio 411 entregue\n10/mar 03:05:32 [ok] envio 412 entregue\n10/mar 03:05:53 [ok] envio 413 entregue\n10/mar 03:06:27 [ok] envio 414 entregue\n10/mar 03:06:47 [ok] envio 415 entregue\n10/mar 03:07:07 [ok] envio 416 entregue\n10/mar 03:07:29 [ok] envio 417 entregue\n10/mar 03:07:49 [ok] envio 418 entregue\n10/mar 03:08:20 [ok] envio 419 entregue\n10/mar 03:08:47 [ok] revisao da hora: 0 falhas ate aqui\n10/mar 03:09:11 [ok] envio 421 entregue\n10/mar 03:09:31 [ok] envio 422 entregue\n10/mar 03:09:57 [ok] envio 423 entregue\n10/mar 03:10:19 [ok] envio 424 entregue\n10/mar 03:10:51 [ok] envio 425 entregue\n10/mar 03:11:11 [ok] envio 426 entregue\n10/mar 03:11:39 [ok] envio 427 entregue\n10/mar 03:12:03 [ok] envio 428 entregue\n10/mar 03:12:30 [ok] envio 429 entregue\n10/mar 03:12:51 [ok] envio 430 entregue\n10/mar 03:13:17 [ok] envio 431 entregue\n10/mar 03:13:39 [ok] envio 432 entregue\n10/mar 03:14:09 [ok] envio 433 entregue\n10/mar 03:14:29 [ok] envio 434 entregue\n10/mar 03:15:00 [ok] envio 435 entregue\n10/mar 03:15:24 [ok] envio 436 entregue\n10/mar 03:15:53 [ok] envio 437 entregue\n10/mar 03:16:22 [ok] envio 438 entregue\n10/mar 03:16:51 [ok] envio 439 entregue\n10/mar 03:17:13 [ok] envio 440 entregue\n10/mar 03:17:34 [ok] envio 441 entregue\n10/mar 03:17:57 [ok] envio 442 entregue\n10/mar 03:18:21 [ok] envio 443 entregue\n10/mar 03:18:41 [ok] envio 444 entregue\n10/mar 03:19:03 [ok] envio 445 entregue\n10/mar 03:19:31 [ok] envio 446 entregue\n10/mar 03:19:56 [ok] envio 447 entregue\n10/mar 03:20:18 [ok] envio 448 entregue\n10/mar 03:20:47 [ok] envio 449 entregue\n10/mar 03:21:21 [ok] envio 450 entregue\n10/mar 03:21:53 [ok] envio 451 entregue\n10/mar 03:22:15 [ok] envio 452 entregue\n10/mar 03:22:44 [ok] envio 453 entregue\n10/mar 03:23:15 [ok] envio 454 entregue\n10/mar 03:23:46 [ok] envio 455 entregue\n10/mar 03:24:06 [ok] envio 456 entregue\n10/mar 03:24:33 [ok] envio 457 entregue\n10/mar 03:24:57 [ok] envio 458 entregue\n10/mar 03:25:29 [ok] envio 459 entregue\n10/mar 03:25:53 [ok] revisao da hora: 0 falhas ate aqui\n10/mar 03:26:18 [ok] envio 461 entregue\n10/mar 03:26:52 [ok] envio 462 entregue\n10/mar 03:27:12 [ok] envio 463 entregue\n10/mar 03:27:36 [ok] envio 464 entregue\n10/mar 03:28:04 [ok] envio 465 entregue\n10/mar 03:28:35 [ok] envio 466 entregue\n10/mar 03:29:04 [ok] envio 467 entregue\n10/mar 03:29:31 [ok] envio 468 entregue\n10/mar 03:30:04 [ok] envio 469 entregue\n10/mar 03:30:33 [ok] envio 470 entregue\n10/mar 03:31:04 [ok] envio 471 entregue\n10/mar 03:31:34 [ok] envio 472 entregue\n10/mar 03:31:59 [ok] envio 473 entregue\n10/mar 03:32:26 [ok] envio 474 entregue\n10/mar 03:32:57 [ok] envio 475 entregue\n10/mar 03:33:31 [ok] envio 476 entregue\n10/mar 03:33:57 [ok] envio 477 entregue\n10/mar 03:34:18 [ok] envio 478 entregue\n10/mar 03:34:52 [ok] envio 479 entregue\n10/mar 03:35:15 [ok] envio 480 entregue\n10/mar 03:35:38 [ok] envio 481 entregue\n10/mar 03:36:03 [ok] envio 482 entregue\n10/mar 03:36:30 [ok] envio 483 entregue\n10/mar 03:36:56 [ok] envio 484 entregue\n10/mar 03:37:18 [ok] envio 485 entregue\n10/mar 03:37:42 [ok] envio 486 entregue\n10/mar 03:38:06 [ok] envio 487 entregue\n10/mar 03:38:29 [ok] certificado renovado, vale ate 08/mar\n10/mar 03:38:55 [Falha] central recusou a senha do coletor (401)\n10/mar 03:39:21 [ok] envio 490 entregue\n10/mar 03:39:53 [FALHA] envio 491 ficou na espera\n10/mar 03:40:21 [Falha] envio 492 ficou na espera\n10/mar 03:40:47 [ok] envio 493 entregue\n10/mar 03:41:11 [FALHA] envio 494 ficou na espera\n10/mar 03:41:42 [falha] envio 495 ficou na espera\n10/mar 03:42:16 [ok] envio 496 entregue\n10/mar 03:42:48 [Falha] envio 497 ficou na espera\n10/mar 03:43:18 [falha] envio 498 ficou na espera\n10/mar 03:43:43 [ok] envio 499 entregue\n10/mar 03:44:03 [falha] envio 500 ficou na espera\n10/mar 03:44:26 [FALHA] envio 501 ficou na espera\n10/mar 03:44:54 [ok] envio 502 entregue\n10/mar 03:45:26 [falha] envio 503 ficou na espera\n10/mar 03:45:49 [FALHA] envio 504 ficou na espera\n10/mar 03:46:20 [ok] envio 505 entregue\n10/mar 03:46:44 [FALHA] envio 506 ficou na espera\n10/mar 03:47:16 [Falha] envio 507 ficou na espera\n10/mar 03:47:47 [ok] envio 508 entregue\n10/mar 03:48:10 [FALHA] envio 509 ficou na espera\n10/mar 03:48:40 [falha] envio 510 ficou na espera\n10/mar 03:49:00 [ok] envio 511 entregue\n10/mar 03:49:24 [Falha] envio 512 ficou na espera\n10/mar 03:49:49 [falha] envio 513 ficou na espera\n10/mar 03:50:23 [ok] envio 514 entregue\n10/mar 03:50:49 [falha] envio 515 ficou na espera\n10/mar 03:51:23 [FALHA] envio 516 ficou na espera\n10/mar 03:51:55 [ok] envio 517 entregue\n10/mar 03:52:27 [falha] envio 518 ficou na espera\n10/mar 03:52:49 [FALHA] envio 519 ficou na espera\n10/mar 03:53:23 [ok] envio 520 entregue\n10/mar 03:53:49 [FALHA] envio 521 ficou na espera\n10/mar 03:54:23 [Falha] envio 522 ficou na espera\n10/mar 03:54:50 [ok] envio 523 entregue\n10/mar 03:55:22 [FALHA] envio 524 ficou na espera\n10/mar 03:55:54 [falha] envio 525 ficou na espera\n10/mar 03:56:26 [ok] envio 526 entregue\n10/mar 03:56:54 [Falha] envio 527 ficou na espera\n10/mar 03:57:27 [falha] envio 528 ficou na espera\n10/mar 03:57:52 [ok] envio 529 entregue\n10/mar 03:58:13 [falha] envio 530 ficou na espera\n10/mar 03:58:43 [FALHA] envio 531 ficou na espera\n10/mar 03:59:16 [ok] envio 532 entregue\n10/mar 03:59:42 [falha] envio 533 ficou na espera\n10/mar 04:00:04 [FALHA] envio 534 ficou na espera\n10/mar 04:00:34 [ok] envio 535 entregue\n10/mar 04:01:03 [FALHA] envio 536 ficou na espera\n10/mar 04:01:23 [Falha] envio 537 ficou na espera\n10/mar 04:01:56 [ok] envio 538 entregue\n10/mar 04:02:30 [FALHA] envio 539 ficou na espera\n10/mar 04:02:55 [falha] envio 540 ficou na espera\n10/mar 04:03:23 [ok] envio 541 entregue\n10/mar 04:03:50 [Falha] envio 542 ficou na espera\n10/mar 04:04:13 [falha] envio 543 ficou na espera\n10/mar 04:04:46 [ok] envio 544 entregue\n10/mar 04:05:08 [falha] envio 545 ficou na espera\n10/mar 04:05:28 [FALHA] envio 546 ficou na espera\n10/mar 04:05:51 [ok] envio 547 entregue\n10/mar 04:06:22 [falha] envio 548 ficou na espera\n10/mar 04:06:55 [FALHA] envio 549 ficou na espera\n10/mar 04:07:18 [ok] envio 550 entregue\n10/mar 04:07:51 [FALHA] envio 551 ficou na espera\n10/mar 04:08:14 [Falha] envio 552 ficou na espera\n10/mar 04:08:39 [ok] envio 553 entregue\n10/mar 04:09:04 [FALHA] envio 554 ficou na espera\n10/mar 04:09:25 [falha] envio 555 ficou na espera\n10/mar 04:09:46 [ok] envio 556 entregue\n10/mar 04:10:17 [Falha] envio 557 ficou na espera\n10/mar 04:10:46 [falha] envio 558 ficou na espera\n10/mar 04:11:07 [ok] envio 559 entregue\n"
+  }
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O tamanho do problema",
+    "en": "The size of the problem"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "Comece medindo. Grave em `contas.txt` duas linhas: na primeira, quantas linhas o `app.log` tem; na segunda, quantas são de ERRO. Olhe também as últimas linhas do log, para saber como o mapa está agora.",
+    "en": "Start by measuring. Write two lines to `contas.txt`: first, how many lines `app.log` has; second, how many of them are ERRO. Also look at the last lines of the log, to know how the map is now."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Ver o fim do `app.log`",
+      "en": "See the end of `app.log`"
+     },
+     "usou": "^(tail|less|cat)\\b.*app\\.log"
+    },
+    {
+     "texto": {
+      "pt": "A 1ª linha de `contas.txt` é o total de linhas do log",
+      "en": "Line 1 of `contas.txt` is the total number of log lines"
+     },
+     "prova": "cd ~/plantao; sed -n 1p contas.txt | grep -Eq '^ *195( |$)'"
+    },
+    {
+     "texto": {
+      "pt": "A 2ª linha é quantas são de ERRO",
+      "en": "Line 2 is how many are ERRO"
+     },
+     "prova": "cd ~/plantao; sed -n 2p contas.txt | grep -Eq '^ *64( |$)' && test $(wc -l < contas.txt) = 2"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`wc -l app.log` conta as linhas. Acrescente `> contas.txt` para guardar.",
+     "en": "`wc -l app.log` counts lines. Add `> contas.txt` to keep the answer."
+    },
+    {
+     "pt": "A segunda conta sai de `grep -c`. Para não apagar a primeira, use `>>`.",
+     "en": "The second count comes from `grep -c`. Use `>>` so you do not erase the first one."
+    }
+   ],
+   "solucao": [
+    "tail -n 5 app.log",
+    "wc -l app.log > contas.txt",
+    "grep -c ERRO app.log >> contas.txt",
+    "cat contas.txt"
+   ],
+   "avisos": [
+    {
+     "linha": ">\\s*app\\.log",
+     "diga": {
+      "pt": "Esse comando escreveu em cima do `app.log`. O resultado precisa ir para outro arquivo. Use o botão de reiniciar o laboratório para recuperar o log.",
+      "en": "That command wrote over `app.log`. The result must go to another file. Use the reset button to get the log back."
+     }
+    },
+    {
+     "linha": "grep.*[^>]>\\s*contas\\.txt",
+     "diga": {
+      "pt": "Com `>` o arquivo começou de novo e a primeira conta sumiu. Para acrescentar no fim é `>>`.",
+      "en": "With `>` the file started over and the first count is gone. To append at the end, use `>>`."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "195 linhas, 64 de erro. As últimas falam em dados velhos e fila fechada. Isso descreve o agora; falta saber como começou.",
+    "en": "195 lines, 64 of them errors. The last ones mention stale data and a closed queue. That describes now; how it started is still missing."
+   }
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "O filtro que apaga",
+    "en": "The filter that erases"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "Alguém quer deixar no `rascunho.log`, que é uma cópia, só as linhas de erro. O comando lê e grava no mesmo arquivo.",
+    "en": "Someone wants to keep only the error lines in `rascunho.log`, which is a copy. The command reads and writes the same file."
+   },
+   "comando": "grep ERRO rascunho.log > rascunho.log; wc -l rascunho.log",
+   "pergunta": {
+    "pt": "Quantas linhas o `rascunho.log` vai ter no fim?",
+    "en": "How many lines will `rascunho.log` have at the end?"
+   },
+   "explica": {
+    "pt": "O shell abre o arquivo do `>` e o esvazia antes de chamar o `grep`. Quando o `grep` vai ler, já não há nada (algumas versões do `grep` percebem e avisam, mas já é tarde). Grave sempre em outro arquivo e só depois troque com `mv`.",
+    "en": "The shell opens the `>` file and empties it before calling `grep`. By the time `grep` reads, there is nothing left (some versions of `grep` notice and complain, but it is too late). Always write to another file and only then swap it with `mv`."
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Só as linhas de ERRO, que era o que se queria",
+      "en": "Only the ERRO lines, which was the intention"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Nenhuma linha: o arquivo é esvaziado antes de o `grep` ler",
+      "en": "No lines: the file is emptied before `grep` reads it"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "As mesmas de antes, porque o shell recusa ler e gravar no mesmo arquivo",
+      "en": "The same as before, because the shell refuses to read and write the same file"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "As antigas e mais as de ERRO repetidas no fim do arquivo",
+      "en": "The old ones plus the ERRO ones repeated at the end of the file"
+     },
+     "ok": false
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "A primeira linha de erro",
+    "en": "The first error line"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "Agora ache onde começou. Deixe em `causa.txt` uma linha só: o primeiro ERRO do `app.log`. Depois mostre na tela essa linha junto com as 3 de antes, para ver se houve aviso.",
+    "en": "Now find where it began. Leave a single line in `causa.txt`: the first ERRO in `app.log`. Then show that line on screen along with the 3 before it, to see whether there was a warning."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "`causa.txt` tem só o primeiro ERRO",
+      "en": "`causa.txt` has only the first ERRO"
+     },
+     "prova": "cd ~/plantao; test \"$(cat causa.txt)\" = \"$(grep ERRO app.log | head -n 1)\" && test $(wc -l < app.log) = 195"
+    },
+    {
+     "texto": {
+      "pt": "Mostrar na tela o que veio logo antes dele",
+      "en": "Show on screen what came just before it"
+     },
+     "saida": "AVISO fila: disco /dados em 99%[\\s\\S]*sem espaco no disco"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "Filtre os erros e passe adiante: `grep ERRO app.log | …`. Qual comando fica com o começo?",
+     "en": "Filter the errors and pass them on: `grep ERRO app.log | …`. Which command keeps the beginning?"
+    },
+    {
+     "pt": "Para as linhas de antes, procure um pedaço do texto da causa, como `\"sem espaco\"`, com a opção `-B 3`.",
+     "en": "For the lines before, search for a piece of the cause, like `\"sem espaco\"`, with the `-B 3` option."
+    }
+   ],
+   "solucao": [
+    "grep ERRO app.log | head -n 1 > causa.txt",
+    "cat causa.txt",
+    "grep -B 3 \"sem espaco\" app.log"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/plantao; test \"$(cat causa.txt)\" = \"$(grep ERRO app.log | tail -n 1)\"",
+     "diga": {
+      "pt": "Você guardou o erro mais recente. Ele é consequência: procure o que está no começo da lista.",
+      "en": "You kept the most recent error. It is a consequence: look at the beginning of the list."
+     }
+    },
+    {
+     "prova": "cd ~/plantao; test $(wc -l < causa.txt) -gt 1",
+     "diga": {
+      "pt": "`causa.txt` tem mais de uma linha. Falta ficar só com a primeira.",
+      "en": "`causa.txt` has more than one line. You still need to keep just the first."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Às 01:52:07 a fila não conseguiu gravar: o disco encheu. E houve aviso, com 99% de uso, só 17 segundos antes.",
+    "en": "At 01:52:07 the queue could not write: the disk was full. And there was a warning, at 99% usage, only 17 seconds earlier."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Recortar uma janela de tempo",
+    "en": "Cutting out a time window"
+   },
+   "painel": [
+    "arquivos"
+   ],
+   "pedido": {
+    "pt": "A manutenção pediu o trecho do acidente, sem o ruído. Grave em `janela.txt` as linhas de 01:50 até 01:53 (o minuto 53 inteiro entra), menos as de nível INFO.",
+    "en": "Maintenance asked for the stretch around the accident, without the noise. Write to `janela.txt` the lines from 01:50 to 01:53 (all of minute 53 included), except the INFO ones."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Só linhas entre 01:50 e 01:53",
+      "en": "Only lines between 01:50 and 01:53"
+     },
+     "prova": "cd ~/plantao; test -s janela.txt && ! grep -v ' 01:5[0-3]:' janela.txt"
+    },
+    {
+     "texto": {
+      "pt": "Nenhuma linha INFO, e nenhuma outra faltando",
+      "en": "No INFO lines, and nothing else missing"
+     },
+     "prova": "cd ~/plantao; ! grep -q ' INFO ' janela.txt && test $(wc -l < janela.txt) = 9"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "São dois filtros emendados: um pela hora, outro pelo nível.",
+     "en": "It takes two joined filters: one by time, one by level."
+    },
+    {
+     "pt": "Para a hora, `\" 01:5[0-3]:\"`. Para tirar um nível, `grep -v`.",
+     "en": "For the time, `\" 01:5[0-3]:\"`. To drop a level, `grep -v`."
+    }
+   ],
+   "solucao": [
+    "grep \" 01:5[0-3]:\" app.log | grep -v INFO > janela.txt",
+    "cat janela.txt"
+   ],
+   "avisos": [
+    {
+     "prova": "cd ~/plantao; grep -q ' INFO ' janela.txt",
+     "diga": {
+      "pt": "A hora está certa, mas ainda há linhas INFO. Emende mais um filtro, com `grep -v`.",
+      "en": "The time is right, but there are still INFO lines. Join one more filter, with `grep -v`."
+     }
+    },
+    {
+     "linha": "grep.*ERRO.*janela",
+     "diga": {
+      "pt": "Filtrando por ERRO você perdeu os AVISOS, que também fazem parte da história. Tire só o INFO.",
+      "en": "By filtering for ERRO you lost the AVISO lines, which are part of the story too. Drop only INFO."
+     }
+    },
+    {
+     "prova": "cd ~/plantao; test -e janela.txt && test $(wc -l < janela.txt) -lt 9",
+     "diga": {
+      "pt": "Faltam linhas da janela. Confira os minutos: 50, 51, 52 e 53.",
+      "en": "Some lines of the window are missing. Check the minutes: 50, 51, 52 and 53."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Um recorte assim cabe numa mensagem. Quem recebe entende a história sem abrir o log inteiro.",
+    "en": "A cut like this fits in a message. Whoever gets it understands the story without opening the whole log."
+   }
+  },
+  {
+   "tipo": "escolha",
+   "titulo": {
+    "pt": "O que escrever para a equipe",
+    "en": "What to write to the team"
+   },
+   "pedido": {
+    "pt": "Pelo log: disco em 99% às 01:51:50, falha ao gravar às 01:52:07, fila fechada um segundo depois e, daí em diante, 63 erros de leitura perdida e dados velhos.",
+    "en": "From the log: disk at 99% at 01:51:50, write failure at 01:52:07, queue closed one second later and, from then on, 63 errors about lost readings and stale data."
+   },
+   "pergunta": {
+    "pt": "Qual mensagem ajuda mais quem vai consertar?",
+    "en": "Which message helps the person who will fix it the most?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "“O app.log tem 64 erros esta noite, quase todos do programa de sensores. Alguém pode olhar os sensores com urgência?”",
+      "en": "“app.log has 64 errors tonight, nearly all from the sensors program. Can someone look at the sensors urgently?”"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "A contagem é verdadeira, mas aponta para o lugar errado: os sensores só reclamam porque a fila fechou.",
+      "en": "The count is true, but it points to the wrong place: the sensors only complain because the queue closed."
+     }
+    },
+    {
+     "texto": {
+      "pt": "“O mapa está mostrando dados velhos. Reiniciei o mapa e continua igual, deve ser algum problema no próprio programa.”",
+      "en": "“The map is showing stale data. I restarted the map and nothing changed, it must be some problem in the program itself.”"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Descreve o que o usuário vê, que é o sintoma. O mapa responde aos pedidos; o que falta são leituras novas.",
+      "en": "It describes what the user sees, which is the symptom. The map answers requests; what is missing is new readings."
+     }
+    },
+    {
+     "texto": {
+      "pt": "“Segue o app.log completo em anexo. O problema aparece várias vezes nele, principalmente no fim do arquivo.”",
+      "en": "“The full app.log is attached. The problem shows up in it several times, mostly near the end of the file.”"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Isso devolve o trabalho para quem recebe. O recorte e a causa já estão com você.",
+      "en": "That hands the work back to the reader. You already have the cut and the cause."
+     }
+    },
+    {
+     "texto": {
+      "pt": "“O disco /dados encheu às 01:52 e a fila fechou. As leituras se perdem desde então. Precisamos liberar espaço.”",
+      "en": "“The /dados disk filled up at 01:52 and the queue closed. Readings have been lost since then. We need to free up space.”"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Tem a causa, a hora, o efeito e o próximo passo. Quem lê já sabe onde pôr a mão.",
+      "en": "It has the cause, the time, the effect and the next step. Whoever reads it knows where to start."
+     }
+    }
+   ]
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "O coletor da mata",
+   "en": "The forest collector"
+  },
+  "painel": [
+   "arquivos"
+  ],
+  "raiz": "~/plantao/coletor",
+  "pedido": {
+   "pt": "Outro programa, outro jeito de escrever. O `~/plantao/coletor/envio.log` marca o nível entre colchetes, e quem o escreveu não decidiu entre maiúsculas e minúsculas.\n\nEntregue `~/plantao/coletor/relato.txt` com exatamente três linhas: quantas linhas são de falha; a primeira linha de falha, inteira; a linha que veio logo antes dela, inteira.",
+   "en": "Another program, another way of writing. `~/plantao/coletor/envio.log` puts the level in square brackets, and its author never settled on upper or lower case ([falha] means failure).\n\nDeliver `~/plantao/coletor/relato.txt` with exactly three lines: how many lines are failures; the first failure line, whole; the line that came right before it, whole."
+  },
+  "objetivos": [
+   {
+    "texto": {
+     "pt": "1ª linha: quantas falhas",
+     "en": "Line 1: how many failures"
+    },
+    "prova": "cd ~/plantao/coletor; sed -n 1p relato.txt | grep -Eq '^ *47 *$'"
+   },
+   {
+    "texto": {
+     "pt": "2ª linha: a primeira falha",
+     "en": "Line 2: the first failure"
+    },
+    "prova": "cd ~/plantao/coletor; test \"$(sed -n 2p relato.txt)\" = \"$(sed -n 90p envio.log)\""
+   },
+   {
+    "texto": {
+     "pt": "3ª linha: o que veio logo antes",
+     "en": "Line 3: what came right before"
+    },
+    "prova": "cd ~/plantao/coletor; test \"$(sed -n 3p relato.txt)\" = \"$(sed -n 89p envio.log)\" && test $(wc -l < relato.txt) = 3"
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Olhe algumas linhas antes de filtrar. Há linhas boas que citam a palavra “falhas”.",
+    "en": "Look at a few lines before filtering. Some healthy lines mention the word “falhas”."
+   },
+   {
+    "pt": "No `grep`, colchete é especial. Para procurar o próprio colchete, escreva `\"\\[falha\\]\"`.",
+    "en": "In `grep`, square brackets are special. To search for the bracket itself, write `\"\\[falha\\]\"`."
+   }
+  ],
+  "solucao": [
+   "cd ~/plantao/coletor",
+   "grep -ci \"\\[falha\\]\" envio.log > relato.txt",
+   "grep -i \"\\[falha\\]\" envio.log | head -n 1 >> relato.txt",
+   "grep -i -B 1 \"\\[falha\\]\" envio.log | head -n 1 >> relato.txt",
+   "cat relato.txt"
+  ],
+  "avisos": [
+   {
+    "prova": "cd ~/plantao/coletor; sed -n 1p relato.txt | grep -qx \"$(grep -ci falha envio.log)\"",
+    "diga": {
+     "pt": "A contagem passou do certo: a revisão da hora diz “0 falhas” numa linha [ok]. Procure pelo nível, com os colchetes.",
+     "en": "The count is too high: the hourly review says “0 falhas” on an [ok] line. Search for the level, brackets included."
+    }
+   },
+   {
+    "prova": "cd ~/plantao/coletor; sed -n 1p relato.txt | grep -Eqx \"$(grep -c '\\[falha\\]' envio.log)|$(grep -c '\\[Falha\\]' envio.log)|$(grep -c '\\[FALHA\\]' envio.log)\"",
+    "diga": {
+     "pt": "Você contou só um dos jeitos de escrever. O nível aparece como falha, Falha e FALHA.",
+     "en": "You counted only one of the spellings. The level appears as falha, Falha and FALHA."
+    }
+   }
+  ],
+  "sucesso": {
+   "pt": "A central recusou a senha logo depois de o certificado ser renovado. As duas linhas lado a lado já dizem por onde começar a perguntar.",
+   "en": "The central refused the password right after the certificate was renewed. The two lines side by side already tell you where to start asking."
+  }
+ },
+ "conceitos": [
+  {
+   "termo": "|",
+   "def": {
+    "pt": "Liga a saída de um comando à entrada do seguinte.",
+    "en": "Joins the output of one command to the input of the next."
+   }
+  },
+  {
+   "termo": "grep -c -i -v -B",
+   "def": {
+    "pt": "Conta, ignora maiúsculas, inverte e traz as linhas de antes.",
+    "en": "Counts, ignores case, inverts and brings the lines before."
+   }
+  },
+  {
+   "termo": "> e >>",
+   "def": {
+    "pt": "O primeiro recomeça o arquivo; o segundo acrescenta no fim.",
+    "en": "The first starts the file over; the second appends at the end."
+   }
+  },
+  {
+   "termo": "head / tail",
+   "def": {
+    "pt": "O começo mostra onde a história iniciou; o fim, como está agora.",
+    "en": "The start shows where the story began; the end, how things are now."
+   }
+  }
+ ],
+ "limites": {
+  "pt": "Vir antes não prova que causou. O primeiro ERRO é o melhor ponto de partida, e você ainda precisa confirmar no sistema (o disco está cheio mesmo?). Além disso, nem todo programa usa o nível certo: às vezes a pista decisiva está escrita como AVISO, ou nem foi registrada.\n\nQuando a história passa por várias máquinas, cada uma com o seu log e o seu relógio, usar `grep` em um arquivo só não basta. É para isso que as empresas juntam os logs num lugar central.",
+  "en": "Coming first does not prove it was the cause. The first ERRO is the best starting point, and you still have to confirm it on the system (is the disk really full?). Also, not every program uses the right level: sometimes the decisive clue is logged as a warning, or not logged at all.\n\nWhen the story spans several machines, each with its own log and its own clock, using `grep` on a single file is not enough. That is why companies gather logs in one central place."
+ },
+ "trabalho": {
+  "pt": "É a primeira coisa que se faz num chamado: medir, achar o começo, recortar e avisar. Em entrevistas de suporte e operação, “você tem um log enorme e um sistema fora do ar, o que faz?” é uma pergunta comum, e a resposta é esta sequência.",
+  "en": "It is the first thing people do on a call: measure, find the start, cut out the stretch and tell the team. In support and operations interviews, “you have a huge log and a system that is down, what do you do?” is a common question, and the answer is this sequence."
+ },
+ "despedida": {
+  "pt": "Chamado entregue com causa e hora. O disco ainda está cheio, mas agora sabem disso.",
+  "en": "Call handed over with cause and time. The disk is still full, but now they know."
+ }
+}

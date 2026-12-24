@@ -1,0 +1,74 @@
+{
+ "chamados": [
+  {
+   "id": "t01",
+   "numero": 1,
+   "mundo": 1,
+   "titulo": {
+    "pt": "Onde foi que falhou?",
+    "en": "Where did it break?"
+   },
+   "tema": {
+    "pt": "ler log com grep e pipe",
+    "en": "reading logs with grep and pipes"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t02",
+   "numero": 2,
+   "mundo": 1,
+   "titulo": {
+    "pt": "As dez linhas que contam",
+    "en": "The ten lines that count"
+   },
+   "tema": {
+    "pt": "contar e ordenar com sort, uniq, cut e find",
+    "en": "counting and sorting with sort, uniq, cut and find"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t03",
+   "numero": 3,
+   "mundo": 2,
+   "titulo": {
+    "pt": "A pasta da equipe",
+    "en": "The team folder"
+   },
+   "tema": {
+    "pt": "dono, grupo e quem consegue entrar",
+    "en": "owner, group and who can get in"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t04",
+   "numero": 4,
+   "mundo": 3,
+   "titulo": {
+    "pt": "O serviço que não sobe",
+    "en": "The service that will not start"
+   },
+   "tema": {
+    "pt": "systemctl, journalctl, disco e porta",
+    "en": "systemctl, journalctl, disk and port"
+   },
+   "etapas": 5
+  },
+  {
+   "id": "t05",
+   "numero": 5,
+   "mundo": 4,
+   "titulo": {
+    "pt": "O script que falha direito",
+    "en": "The script that fails properly"
+   },
+   "tema": {
+    "pt": "conferir entrada, código de saída e cron",
+    "en": "checking input, exit codes and cron"
+   },
+   "etapas": 6
+  }
+ ]
+}

@@ -54,7 +54,7 @@ export class Leitor {
       const op = /^(:[-=?+]|[-=?+]|##?|%%?|\/\/|\/#|\/%|\/|\^\^?|,,?|:)/.exec(s.slice(this.i));
       if (!op) throw new ErroSintaxe('bad substitution');
       p.op = op[0]; this.i += p.op.length;
-      p.arg = this.ateChave(q, p.op[0] === '/');
+      p.arg = this.ateChave(q && !/^[#%\/^,]/.test(p.op), p.op[0] === '/'); // o padrão de ${x##*/} não herda as aspas de fora
       if (p.op[0] === '/' && s[this.i] === '/') { this.i++; p.arg2 = this.ateChave(q, false); }
     }
     if (s[this.i] !== '}') throw erroFim('}');

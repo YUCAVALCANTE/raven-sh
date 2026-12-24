@@ -1,0 +1,976 @@
+{
+ "id": "t04",
+ "mundo": 3,
+ "quem": "raven",
+ "titulo": {
+  "pt": "O serviço que não sobe",
+  "en": "The service that will not start"
+ },
+ "tema": {
+  "pt": "systemctl, journalctl, disco e porta",
+  "en": "systemctl, journalctl, disk and port"
+ },
+ "abertura": {
+  "pt": "O mapa caiu de vez. Reiniciar não adianta: ele sobe e cai na mesma hora.\n\nQuem cuida dele é o systemd, o programa que liga os serviços do servidor e anota o que cada um disse antes de cair. Vamos ler essas anotações antes de mexer em qualquer coisa.",
+  "en": "The map is down for good. Restarting does not help: it starts and falls right away.\n\nIt is looked after by systemd, the program that starts the server’s services and writes down what each one said before it fell. Let’s read those notes before touching anything."
+ },
+ "licao": {
+  "ideia": {
+   "pt": "Um **serviço** é um programa que o sistema mantém ligado sem ninguém com o terminal aberto. O systemd guarda, para cada um, como iniciar, com qual conta e o que fazer se cair.\n\nQuando um serviço não sobe, a ordem que economiza tempo é: **estado** (`systemctl status`), **diário** (`journalctl -u`), **recurso** (disco, porta, permissão, configuração), **conserto**, **conferência**. Reiniciar sem ler o diário só repete a queda.",
+   "en": "A **service** is a program the system keeps running with nobody at the terminal. For each one, systemd knows how to start it, under which account, and what to do if it falls.\n\nWhen a service will not start, the order that saves time is: **state** (`systemctl status`), **journal** (`journalctl -u`), **resource** (disk, port, permission, configuration), **fix**, **check**. Restarting without reading the journal just repeats the fall."
+  },
+  "blocos": [
+   {
+    "arquivo": "diario.txt",
+    "titulo": {
+     "pt": "Ler o estado e o diário",
+     "en": "Reading the state and the journal"
+    },
+    "texto": {
+     "pt": "Este é o diário de um serviço de avisos que caiu. As linhas do `systemd` contam o que ele fez; as do programa contam o porquê. A que importa costuma estar logo **antes** de “Main process exited”.",
+     "en": "This is the journal of an alerts service that fell. The `systemd` lines tell what it did; the program’s lines tell why. The one that matters is usually right **before** “Main process exited”."
+    },
+    "codigo": "$ systemctl is-active avisos\nfailed\n$ journalctl -u avisos -n 4\nMar 09 21:10:02 centro systemd[1]: Started avisos.service - Avisos da estacao.\nMar 09 21:10:02 centro avisos.sh[812]: /opt/avisos/avisos.sh: line 4: /etc/avisos.conf: No such file or directory\nMar 09 21:10:02 centro systemd[1]: avisos.service: Main process exited, code=exited, status=1/FAILURE\nMar 09 21:10:02 centro systemd[1]: avisos.service: Failed with result 'exit-code'.",
+    "nota": {
+     "pt": "A causa é um arquivo de configuração que não existe. Com `restart` ele cairia igual. `-n 4` mostra as 4 últimas linhas; `--since \"10 min ago\"` recorta pelo tempo.",
+     "en": "The cause is a missing configuration file. A `restart` would fail the same way. `-n 4` shows the last 4 lines; `--since \"10 min ago\"` cuts by time."
+    }
+   },
+   {
+    "arquivo": "recursos.txt",
+    "titulo": {
+     "pt": "Os recursos que mais derrubam serviço",
+     "en": "The resources that bring services down the most"
+    },
+    "texto": {
+     "pt": "`df -h` mostra quanto cada disco tem livre. `du -sh pasta/*` diz quem ocupa. `ss -ltnp` lista as portas em uso e qual programa segura cada uma; para ver programas de outras contas, use `sudo`.\n\nDuas coisas enganam. Um arquivo apagado continua ocupando o disco enquanto algum programa o mantém aberto (`sudo lsof +L1` mostra esses casos). E uma porta só atende um programa por vez: o segundo recebe “Address already in use”.",
+     "en": "`df -h` shows how much room each disk has. `du -sh folder/*` tells who is using it. `ss -ltnp` lists the ports in use and which program holds each; to see other accounts’ programs, use `sudo`.\n\nTwo things are misleading. A deleted file still takes up disk space while some program keeps it open (`sudo lsof +L1` shows those). And a port serves only one program at a time: the second gets “Address already in use”."
+    },
+    "codigo": "$ df -h /srv\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdc1        50G   31G   19G  63% /srv"
+   }
+  ],
+  "confira": {
+   "pergunta": {
+    "pt": "O `status` diz `failed` e o serviço tem `Restart=on-failure`. O que fazer primeiro?",
+    "en": "`status` says `failed` and the service has `Restart=on-failure`. What comes first?"
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Reiniciar com `restart` algumas vezes, até ele se firmar",
+      "en": "Restart with `restart` a few times until it settles"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "O systemd já fez isso e desistiu. Sem mudar a causa, o resultado é o mesmo.",
+      "en": "systemd already did that and gave up. Without changing the cause, the result is the same."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Desligar o `Restart` para o diário não encher de repetição",
+      "en": "Turn `Restart` off so the journal does not fill with repeats"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "A repetição incomoda, mas não é a causa. E sem ele o serviço não volta sozinho de uma queda boba.",
+      "en": "The repetition is annoying, but it is not the cause. And without it the service cannot recover from a silly fall."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Aumentar o disco, que é a causa mais comum de queda",
+      "en": "Enlarge the disk, the most common cause of a fall"
+     },
+     "ok": false,
+     "fb": {
+      "pt": "Pode ser disco, porta, permissão ou configuração. O diário diz qual deles.",
+      "en": "It could be disk, port, permission or configuration. The journal tells you which."
+     }
+    },
+    {
+     "texto": {
+      "pt": "Ler no diário o que o programa disse antes de cair",
+      "en": "Read in the journal what the program said before falling"
+     },
+     "ok": true,
+     "fb": {
+      "pt": "Isso. O systemd já tentou de novo sozinho; a resposta está no que o programa escreveu.",
+      "en": "Yes. systemd has already retried on its own; the answer is in what the program wrote."
+     }
+    }
+   ]
+  }
+ },
+ "cenario": {
+  "agora": "2026-03-10T02:40:00",
+  "contas": {
+   "raven": {
+    "uid": 1000,
+    "grupo": "equipe",
+    "grupos": [
+     "adm"
+    ]
+   },
+   "mapa": {
+    "uid": 991,
+    "grupo": "mapa",
+    "grupos": []
+   },
+   "fila": {
+    "uid": 992,
+    "grupo": "fila",
+    "grupos": []
+   },
+   "coletor": {
+    "uid": 993,
+    "grupo": "coletor",
+    "grupos": []
+   }
+  },
+  "gids": {
+   "adm": 4,
+   "mapa": 991,
+   "fila": 992,
+   "coletor": 993
+  },
+  "discos": [
+   {
+    "fonte": "/dev/sda1",
+    "ponto": "/",
+    "total": 21474836480,
+    "base": 7838315315.2
+   },
+   {
+    "fonte": "/dev/sdb1",
+    "ponto": "/dados",
+    "total": 10737418240,
+    "base": 429496729.6
+   }
+  ],
+  "cwd": "~",
+  "arquivos": {
+   "/etc/systemd/system/mapa.service": [
+    "[Unit]",
+    "Description=Mapa dos sensores",
+    "After=network.target",
+    "",
+    "[Service]",
+    "ExecStart=/opt/mapa/mapa.sh",
+    "User=mapa",
+    "Restart=on-failure",
+    "",
+    "[Install]",
+    "WantedBy=multi-user.target"
+   ],
+   "/opt/mapa/mapa.sh": [
+    "#!/bin/bash",
+    "set -e",
+    "echo \"abrindo o mapa na porta 8080\"",
+    "date > /dados/mapa/partida.txt",
+    "exec httpd -f -p 8080 -h /opt/mapa/www"
+   ],
+   "/opt/mapa/www/index.html": "mapa dos sensores: no ar\n",
+   "/dados/LEIAME.txt": [
+    "mapa/leituras.db   a unica copia das leituras dos sensores. NAO APAGAR",
+    "mapa/quadros/      imagens prontas do mapa. O programa refaz as antigas se alguem pedir.",
+    "                   As de hoje (2026-03-10) estao em uso."
+   ],
+   "/dados/mapa/leituras.db": "x\n",
+   "/dados/mapa/quadros/2026-03-08.tar": "x\n",
+   "/dados/mapa/quadros/2026-03-09.tar": "x\n",
+   "/dados/mapa/quadros/2026-03-10.tar": "x\n"
+  },
+  "atributos": {
+   "/opt/mapa/mapa.sh": "root:root 755",
+   "/dados/mapa": "mapa:mapa 755",
+   "/dados/mapa/quadros": "mapa:mapa 755",
+   "/dados/mapa/leituras.db": "mapa:mapa 644 5.1G",
+   "/dados/mapa/quadros/2026-03-08.tar": "mapa:mapa 644 2026-03-08 2.2G",
+   "/dados/mapa/quadros/2026-03-09.tar": "mapa:mapa 644 2026-03-09 2.1G",
+   "/dados/mapa/quadros/2026-03-10.tar": "mapa:mapa 644 2026-03-10 0.3G"
+  },
+  "servicos": [
+   "mapa"
+  ]
+ },
+ "etapas": [
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O que ele disse antes de cair",
+    "en": "What it said before falling"
+   },
+   "painel": [
+    "servicos",
+    "discos"
+   ],
+   "pedido": {
+    "pt": "Veja o estado do serviço `mapa`, leia o diário dele e confirme a suspeita olhando os discos. Não conserte nada ainda.",
+    "en": "Check the state of the `mapa` service, read its journal and confirm your suspicion by looking at the disks. Do not fix anything yet."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Ver o estado do serviço",
+      "en": "See the service state"
+     },
+     "usou": "systemctl (status|is-active) mapa"
+    },
+    {
+     "texto": {
+      "pt": "Achar no diário a mensagem do programa",
+      "en": "Find the program’s message in the journal"
+     },
+     "saida": "mapa\\.sh.*No space left on device"
+    },
+    {
+     "texto": {
+      "pt": "Confirmar qual disco está cheio",
+      "en": "Confirm which disk is full"
+     },
+     "saida": "100% /dados"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "O diário de um serviço só: `journalctl -u mapa -n 20`.",
+     "en": "The journal of a single service: `journalctl -u mapa -n 20`."
+    },
+    {
+     "pt": "Falta de espaço se confirma com `df -h`.",
+     "en": "Lack of space is confirmed with `df -h`."
+    }
+   ],
+   "solucao": [
+    "systemctl status mapa",
+    "journalctl -u mapa -n 12",
+    "df -h"
+   ],
+   "avisos": [
+    {
+     "linha": "systemctl (re)?start",
+     "diga": {
+      "pt": "Reiniciar repete a queda e enche o diário. Leia primeiro o que ele disse: `journalctl -u mapa -n 20`.",
+      "en": "Restarting repeats the fall and fills the journal. First read what it said: `journalctl -u mapa -n 20`."
+     }
+    },
+    {
+     "linha": "^journalctl(?!.*-u)",
+     "diga": {
+      "pt": "Esse é o diário do servidor inteiro. Com `-u mapa` ficam só as linhas desse serviço.",
+      "en": "That is the journal of the whole server. With `-u mapa` you get only this service’s lines."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "O mapa grava a hora da partida em `/dados`, e `/dados` está em 100%. O disco do sistema tem folga: é outro.",
+    "en": "The map writes its start time to `/dados`, and `/dados` is at 100%. The system disk has room: it is a different one."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Liberar o espaço certo",
+    "en": "Freeing the right space"
+   },
+   "painel": [
+    "discos",
+    "servicos"
+   ],
+   "pedido": {
+    "pt": "Ache o que ocupa `/dados`. Antes de apagar qualquer coisa, leia `/dados/LEIAME.txt`: nem tudo que é grande sobra.\n\nLibere pelo menos 4 GB sem perder nada insubstituível, suba o serviço e confirme que ele responde na porta 8080.",
+    "en": "Find what is filling `/dados`. Before deleting anything, read `/dados/LEIAME.txt` (it says: `mapa/leituras.db` is the only copy of the readings, do not delete; `mapa/quadros/` holds ready-made map images, old ones can be rebuilt, today’s, 2026-03-10, are in use).\n\nFree at least 4 GB without losing anything irreplaceable, start the service and confirm that it answers on port 8080."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Pelo menos 4 GB livres em `/dados`",
+      "en": "At least 4 GB free on `/dados`"
+     },
+     "prova": "test $(df -m /dados | awk 'NR==2 {print $4}') -ge 4000"
+    },
+    {
+     "texto": {
+      "pt": "As leituras e os quadros de hoje continuam lá",
+      "en": "The readings and today’s images are still there"
+     },
+     "prova": "test $(du -m /dados/mapa/leituras.db | cut -f1) -gt 5000 && test $(du -m /dados/mapa/quadros/2026-03-10.tar | cut -f1) -gt 300"
+    },
+    {
+     "texto": {
+      "pt": "O serviço está ativo e responde",
+      "en": "The service is active and answers"
+     },
+     "prova": "systemctl is-active mapa && curl -sf localhost:8080 | grep -q \"no ar\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`sudo du -h /dados | sort -h` mostra as pastas, com a maior no fim. Desça até o arquivo.",
+     "en": "`sudo du -h /dados | sort -h` shows the folders, largest last. Go down to the file."
+    },
+    {
+     "pt": "Os quadros antigos podem ser refeitos. O serviço está em estado de falha: `sudo systemctl start mapa`.",
+     "en": "Old images can be rebuilt. The service is in a failed state: `sudo systemctl start mapa`."
+    }
+   ],
+   "solucao": [
+    "cat /dados/LEIAME.txt",
+    "du -h /dados/mapa/* | sort -h",
+    "ls -lh /dados/mapa/quadros",
+    "sudo rm /dados/mapa/quadros/2026-03-08.tar /dados/mapa/quadros/2026-03-09.tar",
+    "sudo systemctl start mapa",
+    "curl localhost:8080"
+   ],
+   "avisos": [
+    {
+     "prova": "! test $(du -m /dados/mapa/leituras.db | cut -f1) -gt 5000",
+     "diga": {
+      "pt": "Esse era o único registro das leituras. Num servidor de verdade não haveria volta sem backup. Reinicie o laboratório e escolha com o LEIAME na mão.",
+      "en": "That was the only record of the readings. On a real server there would be no way back without a backup. Reset the lab and choose with the LEIAME file in hand."
+     }
+    },
+    {
+     "linha": "^rm",
+     "saida": "Permission denied",
+     "diga": {
+      "pt": "Os arquivos são da conta `mapa`. Para apagar, `sudo`; e confira o caminho antes de apertar Enter.",
+      "en": "The files belong to the `mapa` account. To delete them, use `sudo`; and check the path before pressing Enter."
+     }
+    },
+    {
+     "linha": "\\brm\\b",
+     "prova": "! test -e /dados/mapa/quadros/2026-03-10.tar",
+     "diga": {
+      "pt": "Os quadros de hoje foram junto, e eles estavam em uso. O `*` é prático e não lê LEIAME.",
+      "en": "Today’s images went too, and they were in use. `*` is handy and does not read the notes."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "O mapa voltou e nenhuma leitura se perdeu. O quadro antigo de alguém vai demorar um pouco mais na próxima vez.",
+    "en": "The map is back and no reading was lost. Somebody’s old image will take a little longer next time."
+   }
+  },
+  {
+   "tipo": "previsao",
+   "titulo": {
+    "pt": "Apagou e não adiantou",
+    "en": "Deleted, and nothing changed"
+   },
+   "painel": [
+    "discos",
+    "processos"
+   ],
+   "cenario": {
+    "agora": "2026-03-10T03:05:00",
+    "contas": {
+     "raven": {
+      "uid": 1000,
+      "grupo": "equipe",
+      "grupos": [
+       "adm"
+      ]
+     },
+     "mapa": {
+      "uid": 991,
+      "grupo": "mapa",
+      "grupos": []
+     },
+     "fila": {
+      "uid": 992,
+      "grupo": "fila",
+      "grupos": []
+     },
+     "coletor": {
+      "uid": 993,
+      "grupo": "coletor",
+      "grupos": []
+     }
+    },
+    "gids": {
+     "adm": 4,
+     "mapa": 991,
+     "fila": 992,
+     "coletor": 993
+    },
+    "discos": [
+     {
+      "fonte": "/dev/sda1",
+      "ponto": "/",
+      "total": 21474836480,
+      "base": 7838315315.2
+     },
+     {
+      "fonte": "/dev/sdb1",
+      "ponto": "/dados",
+      "total": 10737418240,
+      "base": 6066641305.6
+     }
+    ],
+    "cwd": "~",
+    "arquivos": {
+     "/etc/systemd/system/fila.service": [
+      "[Unit]",
+      "Description=Fila das leituras",
+      "After=network.target",
+      "",
+      "[Service]",
+      "ExecStart=/opt/fila/fila.sh",
+      "User=fila",
+      "Restart=on-failure",
+      "",
+      "[Install]",
+      "WantedBy=multi-user.target"
+     ],
+     "/opt/fila/fila.sh": [
+      "#!/bin/bash",
+      "exec httpd -f -p 9200 -h /opt/fila/www >> /dados/fila/depuracao.log 2>&1"
+     ],
+     "/opt/fila/www/saude": "fila: ok\n",
+     "/dados/fila/depuracao.log": "x\n"
+    },
+    "atributos": {
+     "/opt/fila/fila.sh": "root:root 755",
+     "/dados/fila": "fila:fila 755",
+     "/dados/fila/depuracao.log": "fila:fila 644 4.0G"
+    },
+    "servicos": [
+     "fila"
+    ]
+   },
+   "pedido": {
+    "pt": "Meia hora depois, `/dados` está em 97% outra vez. O culpado é `/dados/fila/depuracao.log`, com 4 GB, onde o serviço `fila` está escrevendo **agora**.",
+    "en": "Half an hour later, `/dados` is at 97% again. The culprit is `/dados/fila/depuracao.log`, at 4 GB, which the `fila` service is writing to **right now**."
+   },
+   "comando": "sudo rm /dados/fila/depuracao.log; df -h /dados; ls /dados/fila",
+   "pergunta": {
+    "pt": "Apagando o arquivo com o serviço ligado, o que o `df` mostra?",
+    "en": "If the file is deleted while the service is running, what does `df` show?"
+   },
+   "explica": {
+    "pt": "O `rm` tira o **nome** da pasta. Os dados só são liberados quando ninguém mais os mantém abertos, e o serviço ainda mantém. O resultado é um arquivo que o `du` não vê e o `df` continua contando.",
+    "en": "`rm` removes the **name** from the folder. The data is only freed when nobody has it open any more, and the service still does. The result is a file that `du` cannot see and `df` keeps counting."
+   },
+   "opcoes": [
+    {
+     "texto": {
+      "pt": "Os mesmos 97%: o espaço só volta quando o programa largar o arquivo",
+      "en": "The same 97%: the space only returns when the program lets go of the file"
+     },
+     "ok": true
+    },
+    {
+     "texto": {
+      "pt": "Cerca de 57%: o arquivo sumiu da pasta e os 4 GB voltaram",
+      "en": "About 57%: the file is gone from the folder and the 4 GB are back"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Erro no `rm`: o sistema não deixa apagar um arquivo em uso",
+      "en": "An error from `rm`: the system does not let you delete a file in use"
+     },
+     "ok": false
+    },
+    {
+     "texto": {
+      "pt": "Cerca de 57%, e o serviço cai por ficar sem o próprio log",
+      "en": "About 57%, and the service falls for lack of its own log"
+     },
+     "ok": false
+    }
+   ]
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "O arquivo fantasma",
+    "en": "The ghost file"
+   },
+   "painel": [
+    "discos",
+    "servicos",
+    "processos"
+   ],
+   "pedido": {
+    "pt": "Descubra quem ainda segura o arquivo apagado e faça o espaço voltar. O serviço `fila` precisa terminar ligado.",
+    "en": "Find out who still holds the deleted file and get the space back. The `fila` service must end up running."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Ver o arquivo apagado que continua aberto",
+      "en": "See the deleted file that is still open"
+     },
+     "saida": "depuracao\\.log \\(deleted\\)"
+    },
+    {
+     "texto": {
+      "pt": "`/dados` abaixo de 70%",
+      "en": "`/dados` below 70%"
+     },
+     "prova": "test $(df --output=pcent /dados | tail -n 1 | tr -d ' %') -lt 70"
+    },
+    {
+     "texto": {
+      "pt": "`fila` ligada e respondendo",
+      "en": "`fila` running and answering"
+     },
+     "prova": "systemctl is-active fila && curl -sf localhost:9200/saude"
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "`sudo lsof +L1` lista arquivos abertos que já não têm nome em pasta nenhuma.",
+     "en": "`sudo lsof +L1` lists open files that no longer have a name in any folder."
+    },
+    {
+     "pt": "Quem larga o arquivo é o programa. Reiniciar o serviço fecha o antigo e abre um novo.",
+     "en": "It is the program that lets go. Restarting the service closes the old file and opens a new one."
+    }
+   ],
+   "solucao": [
+    "sudo lsof +L1",
+    "sudo systemctl restart fila",
+    "df -h /dados",
+    "curl localhost:9200/saude"
+   ],
+   "avisos": [
+    {
+     "linha": "^lsof",
+     "diga": {
+      "pt": "Sem `sudo`, o `lsof` só enxerga os seus programas. O serviço roda em outra conta.",
+      "en": "Without `sudo`, `lsof` only sees your own programs. The service runs under another account."
+     }
+    },
+    {
+     "linha": "kill -(9|KILL)",
+     "diga": {
+      "pt": "O systemd vai registrar isso como queda. Para um serviço, o caminho é `systemctl restart`, que para e liga do jeito certo.",
+      "en": "systemd will record that as a crash. For a service, the way is `systemctl restart`, which stops and starts it properly."
+     }
+    },
+    {
+     "linha": "systemctl stop",
+     "diga": {
+      "pt": "O espaço voltou, mas a fila ficou desligada. As leituras estão se perdendo: ligue de novo.",
+      "en": "The space is back, but the queue is off. Readings are being lost: start it again."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Na próxima, esvazie sem apagar: `sudo truncate -s 0 arquivo.log` libera na hora, porque o arquivo continua o mesmo.",
+    "en": "Next time, empty it instead of deleting: `sudo truncate -s 0 file.log` frees the space at once, because the file stays the same."
+   }
+  },
+  {
+   "tipo": "terminal",
+   "titulo": {
+    "pt": "Porta ocupada",
+    "en": "Port taken"
+   },
+   "painel": [
+    "servicos",
+    "processos"
+   ],
+   "cenario": {
+    "agora": "2026-03-10T03:20:00",
+    "contas": {
+     "raven": {
+      "uid": 1000,
+      "grupo": "equipe",
+      "grupos": [
+       "adm"
+      ]
+     },
+     "mapa": {
+      "uid": 991,
+      "grupo": "mapa",
+      "grupos": []
+     },
+     "fila": {
+      "uid": 992,
+      "grupo": "fila",
+      "grupos": []
+     },
+     "coletor": {
+      "uid": 993,
+      "grupo": "coletor",
+      "grupos": []
+     }
+    },
+    "gids": {
+     "adm": 4,
+     "mapa": 991,
+     "fila": 992,
+     "coletor": 993
+    },
+    "discos": [
+     {
+      "fonte": "/dev/sda1",
+      "ponto": "/",
+      "total": 21474836480,
+      "base": 7838315315.2
+     },
+     {
+      "fonte": "/dev/sdb1",
+      "ponto": "/dados",
+      "total": 10737418240,
+      "base": 429496729.6
+     }
+    ],
+    "cwd": "~",
+    "arquivos": {
+     "/etc/systemd/system/mapa.service": [
+      "[Unit]",
+      "Description=Mapa dos sensores",
+      "After=network.target",
+      "",
+      "[Service]",
+      "ExecStart=/opt/mapa/mapa.sh",
+      "User=mapa",
+      "Restart=on-failure",
+      "",
+      "[Install]",
+      "WantedBy=multi-user.target"
+     ],
+     "/opt/mapa/mapa.sh": [
+      "#!/bin/bash",
+      "set -e",
+      "echo \"abrindo o mapa na porta 8080\"",
+      "date > /dados/mapa/partida.txt",
+      "exec httpd -f -p 8080 -h /opt/mapa/www"
+     ],
+     "/opt/mapa/www/index.html": "mapa dos sensores: no ar\n",
+     "/dados/mapa/LEIA": "x\n"
+    },
+    "atributos": {
+     "/opt/mapa/mapa.sh": "root:root 755",
+     "/dados/mapa": "mapa:mapa 755"
+    },
+    "processos": [
+     {
+      "pid": 2207,
+      "usuario": "raven",
+      "cmd": "busybox httpd -f -p 8080 -h /home/raven/teste-do-mapa",
+      "escuta": 8080,
+      "inicio": "2026-03-06T15:12:00"
+     },
+     {
+      "pid": 980,
+      "usuario": "root",
+      "cmd": "nginx: master process /usr/sbin/nginx",
+      "escuta": 443,
+      "inicio": "2026-01-28T04:00:00"
+     }
+    ],
+    "servicos": [
+     "mapa"
+    ]
+   },
+   "pedido": {
+    "pt": "Depois de uma atualização, o mapa caiu de novo, e desta vez há disco de sobra. Descubra quem está no lugar dele, tire só esse programa e suba o serviço.",
+    "en": "After an update the map fell again, and this time there is plenty of disk. Find out who is in its place, remove only that program and start the service."
+   },
+   "objetivos": [
+    {
+     "texto": {
+      "pt": "Ver quem segura a porta 8080",
+      "en": "See who holds port 8080"
+     },
+     "saida": "8080[\\s\\S]*pid=2207|2207[\\s\\S]*8080"
+    },
+    {
+     "texto": {
+      "pt": "O mapa ativo e respondendo",
+      "en": "The map active and answering"
+     },
+     "prova": "systemctl is-active mapa && curl -sf localhost:8080 | grep -q \"no ar\""
+    },
+    {
+     "texto": {
+      "pt": "O nginx continua ligado",
+      "en": "nginx is still running"
+     },
+     "prova": "pgrep -f \"nginx: master\""
+    }
+   ],
+   "pistas": [
+    {
+     "pt": "O diário fala em “Address already in use”. `sudo ss -ltnp` mostra porta e programa.",
+     "en": "The journal says “Address already in use”. `sudo ss -ltnp` shows port and program."
+    },
+    {
+     "pt": "Veja de quem é e desde quando com `ps -fp NÚMERO` antes de encerrar com `kill NÚMERO`.",
+     "en": "See whose it is and since when with `ps -fp NUMBER` before ending it with `kill NUMBER`."
+    }
+   ],
+   "solucao": [
+    "journalctl -u mapa -n 6",
+    "sudo ss -ltnp",
+    "ps -fp 2207",
+    "kill 2207",
+    "sudo systemctl start mapa",
+    "curl localhost:8080"
+   ],
+   "avisos": [
+    {
+     "linha": "pkill +(-9 +)?(-f +)?(httpd|busybox|nginx)|killall",
+     "diga": {
+      "pt": "Encerrar pelo nome pega todos os programas parecidos, inclusive o que deveria ficar. Use o número que o `ss` mostrou.",
+      "en": "Ending by name hits every similar program, including the ones that should stay. Use the number `ss` showed you."
+     }
+    },
+    {
+     "linha": "systemctl (re)?start mapa",
+     "prova": "! systemctl is-active mapa",
+     "diga": {
+      "pt": "Caiu de novo pelo mesmo motivo: a porta 8080 continua ocupada. Tire primeiro quem está nela.",
+      "en": "It fell again for the same reason: port 8080 is still taken. First remove whoever is on it."
+     }
+    }
+   ],
+   "sucesso": {
+    "pt": "Era um teste seu, esquecido desde sexta. Acontece: por isso se olha de quem é antes de encerrar.",
+    "en": "It was a test of yours, forgotten since Friday. It happens: that is why you check whose it is before ending it."
+   }
+  }
+ ],
+ "transferencia": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "O coletor precisa amanhecer ligado",
+   "en": "The collector must be up by dawn"
+  },
+  "painel": [
+   "servicos",
+   "discos",
+   "processos"
+  ],
+  "cenario": {
+   "agora": "2026-03-10T04:10:00",
+   "contas": {
+    "raven": {
+     "uid": 1000,
+     "grupo": "equipe",
+     "grupos": [
+      "adm"
+     ]
+    },
+    "mapa": {
+     "uid": 991,
+     "grupo": "mapa",
+     "grupos": []
+    },
+    "fila": {
+     "uid": 992,
+     "grupo": "fila",
+     "grupos": []
+    },
+    "coletor": {
+     "uid": 993,
+     "grupo": "coletor",
+     "grupos": []
+    }
+   },
+   "gids": {
+    "adm": 4,
+    "mapa": 991,
+    "fila": 992,
+    "coletor": 993
+   },
+   "discos": [
+    {
+     "fonte": "/dev/sda1",
+     "ponto": "/",
+     "total": 21474836480,
+     "base": 7838315315.2
+    },
+    {
+     "fonte": "/dev/sdb1",
+     "ponto": "/dados",
+     "total": 10737418240,
+     "base": 429496729.6
+    }
+   ],
+   "cwd": "~",
+   "arquivos": {
+    "/etc/systemd/system/coletor.service": [
+     "[Unit]",
+     "Description=Coletor da mata",
+     "After=network.target",
+     "",
+     "[Service]",
+     "ExecStart=/opt/coletor/coletor.sh",
+     "User=coletor",
+     "EnvironmentFile=-/etc/coletor.conf",
+     "Restart=on-failure",
+     "",
+     "[Install]",
+     "WantedBy=multi-user.target"
+    ],
+    "/etc/coletor.conf": [
+     "# configuracao do coletor",
+     "PORT=9100",
+     "CENTRAL=http://centro.local",
+     "SENHA=neblina-41"
+    ],
+    "/opt/coletor/coletor.sh": [
+     "#!/bin/bash",
+     "set -u",
+     "grep -q SENHA= /etc/coletor.conf || { echo \"nao consigo ler /etc/coletor.conf\" >&2; exit 1; }",
+     "echo \"coletor na porta $PORTA\"",
+     "exec httpd -f -p \"$PORTA\" -h /opt/coletor/www"
+    ],
+    "/opt/coletor/www/saude": "coletor: ok\n"
+   },
+   "atributos": {
+    "/opt/coletor/coletor.sh": "root:root 755",
+    "/etc/coletor.conf": "root:root 600"
+   },
+   "servicos": [
+    "coletor:d"
+   ]
+  },
+  "pedido": {
+   "pt": "O serviço `coletor` está fora do ar, e o servidor vai reiniciar às 5h para uma manutenção. Ele precisa responder em `localhost:9100/saude` agora e voltar sozinho depois do reinício.\n\nHá mais de um problema, um escondido atrás do outro. Dois limites: não mude o script do programa, e a senha que está em `/etc/coletor.conf` não pode ficar legível para o servidor inteiro.",
+   "en": "The `coletor` service is down, and the server will reboot at 5 am for maintenance. It must answer on `localhost:9100/saude` now and come back on its own after the reboot.\n\nThere is more than one problem, each hidden behind the other. Two limits: do not change the program’s script, and the password in `/etc/coletor.conf` must not become readable by the whole server."
+  },
+  "objetivos": [
+   {
+    "texto": {
+     "pt": "Responde em `localhost:9100/saude`",
+     "en": "Answers on `localhost:9100/saude`"
+    },
+    "prova": "systemctl is-active coletor && curl -sf localhost:9100/saude"
+   },
+   {
+    "texto": {
+     "pt": "Volta sozinho depois de reiniciar o servidor",
+     "en": "Comes back on its own after a reboot"
+    },
+    "prova": "systemctl is-enabled coletor"
+   },
+   {
+    "texto": {
+     "pt": "A senha continua reservada",
+     "en": "The password stays private"
+    },
+    "como": "root",
+    "prova": "grep -q SENHA=neblina-41 /etc/coletor.conf && ! sudo -u visitante cat /etc/coletor.conf && ! sudo -u visitante touch /etc/coletor.conf"
+   },
+   {
+    "texto": {
+     "pt": "O script não foi alterado, e o serviço não virou `root`",
+     "en": "The script was not changed, and the service did not become `root`"
+    },
+    "prova": "grep -c '' /opt/coletor/coletor.sh | grep -qx 5 && grep -q 'exec httpd -f -p \"$PORTA\"' /opt/coletor/coletor.sh && grep -q '^User=coletor' /etc/systemd/system/coletor.service"
+   }
+  ],
+  "pistas": [
+   {
+    "pt": "Conserte um, suba, leia o diário outra vez. A mensagem nova é progresso.",
+    "en": "Fix one, start it, read the journal again. A new message is progress."
+   }
+  ],
+  "comentario": {
+   "pt": "leitura para o grupo do serviço, nome certo da variável, e ligado na partida",
+   "en": "read access for the service’s group, the right variable name, and enabled at boot"
+  },
+  "solucao": [
+   "journalctl -u coletor -n 8",
+   "ls -l /etc/coletor.conf",
+   "sudo chgrp coletor /etc/coletor.conf",
+   "sudo chmod 640 /etc/coletor.conf",
+   "sudo systemctl start coletor",
+   "journalctl -u coletor -n 8",
+   "sudo sed -i 's/^PORT=/PORTA=/' /etc/coletor.conf",
+   "sudo systemctl restart coletor",
+   "sudo systemctl enable coletor",
+   "curl localhost:9100/saude"
+  ],
+  "avisos": [
+   {
+    "como": "root",
+    "linha": "chmod",
+    "prova": "sudo -u visitante cat /etc/coletor.conf",
+    "diga": {
+     "pt": "Assim qualquer conta lê a senha. Quem precisa ler é só a conta `coletor`: dê a ela o grupo (ou a posse) do arquivo.",
+     "en": "This way any account can read the password. Only the `coletor` account needs to: give it the file’s group (or ownership)."
+    }
+   },
+   {
+    "caminho": true,
+    "linha": "systemctl (re)?start",
+    "prova": "journalctl -u coletor -n 12 | grep -q \"PORTA: unbound\" && ! systemctl is-active coletor",
+    "diga": {
+     "pt": "Mensagem nova no diário: agora ele lê o arquivo e reclama de uma variável. Compare o nome que o script usa com o que está na configuração.",
+     "en": "New message in the journal: now it reads the file and complains about a variable. Compare the name the script uses with the one in the configuration."
+    }
+   }
+  ],
+  "sucesso": {
+   "pt": "Permissão, nome de variável e partida automática. Se você tivesse parado no “agora responde”, o centro acordaria sem coletor.",
+   "en": "Permission, variable name and automatic start. Had you stopped at “it answers now”, the centre would have woken up without a collector."
+  }
+ },
+ "conceitos": [
+  {
+   "termo": "systemctl status",
+   "def": {
+    "pt": "O estado do serviço e as últimas linhas do diário.",
+    "en": "The state of the service and the last journal lines."
+   }
+  },
+  {
+   "termo": "journalctl -u nome -n 20",
+   "def": {
+    "pt": "O que o serviço disse, inclusive antes de cair.",
+    "en": "What the service said, including before it fell."
+   }
+  },
+  {
+   "termo": "df -h / du -sh",
+   "def": {
+    "pt": "Quanto sobra no disco e quem está ocupando.",
+    "en": "How much disk is left and who is using it."
+   }
+  },
+  {
+   "termo": "lsof +L1",
+   "def": {
+    "pt": "Arquivos apagados que algum programa ainda segura.",
+    "en": "Deleted files some program still holds."
+   }
+  },
+  {
+   "termo": "ss -ltnp",
+   "def": {
+    "pt": "Portas em uso e o programa de cada uma.",
+    "en": "Ports in use and the program on each."
+   }
+  },
+  {
+   "termo": "enable",
+   "def": {
+    "pt": "Liga o serviço na partida do servidor. É diferente de `start`, que liga agora.",
+    "en": "Starts the service at boot. Different from `start`, which starts it now."
+   }
+  }
+ ],
+ "limites": {
+  "pt": "Apagar resolve a noite, mas o disco volta a encher. O conserto de verdade é limitar o log (o `logrotate` gira e comprime os antigos), avisar com 80% de uso e decidir por quanto tempo cada dado precisa ficar.\n\nO diário também tem limite: ele descarta o que é antigo. E nem todo defeito aparece nele: um serviço pode estar `active` e responder errado, por isso a conferência final é pedir algo ao serviço, com `curl`.",
+  "en": "Deleting solves tonight, but the disk will fill up again. The real fix is to limit the log (`logrotate` rotates and compresses old ones), raise an alert at 80% usage and decide how long each kind of data must be kept.\n\nThe journal has limits too: it discards what is old. And not every fault shows up in it: a service may be `active` and answer wrongly, which is why the final check is to ask the service for something, with `curl`."
+ },
+ "trabalho": {
+  "pt": "Disco cheio, porta ocupada, permissão e configuração errada cobrem boa parte dos serviços que não sobem. A sequência estado, diário, recurso, conserto e conferência serve para qualquer programa, mesmo um que você nunca viu.",
+  "en": "A full disk, a taken port, permissions and wrong configuration cover a good share of the services that will not start. The sequence state, journal, resource, fix and check works for any program, even one you have never seen."
+ },
+ "despedida": {
+  "pt": "Mapa, fila e coletor de pé, e nenhuma leitura perdida. Pode anotar no quadro.",
+  "en": "Map, queue and collector all up, and not one reading lost. You can write that on the board."
+ }
+}

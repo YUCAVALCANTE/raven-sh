@@ -164,7 +164,7 @@ export class Nucleo {
     else if (!somar) { no.conteudo = ''; delete no.tam; }
     const alvo = this.fs.get(abs), sh = this;
     alvo.mtime = this.agora;
-    return { w: { w(t) { if (!t) return; if (sh.cheio(abs)) { this.falhou = 'No space left on device'; return; } alvo.conteudo += t; if (alvo.tam) alvo.tam += bytes(t); if (alvo.conteudo.length > LIMITE_TEXTO) throw new Limite('file too big'); } } };
+    return { w: { arq: abs, w(t) { if (!t) return; if (sh.cheio(abs)) { this.falhou = 'No space left on device'; return; } alvo.conteudo += t; if (alvo.tam) alvo.tam += bytes(t); if (alvo.conteudo.length > LIMITE_TEXTO) throw new Limite('file too big'); } } };
   }
   grupoNovo(abs) { const d = this.fs.get(pai(abs)); return d && (d.modo & 0o2000) ? d.grupo : this.contas[this.usuario]?.grupo || this.usuario; } // setgid na pasta
 
@@ -432,7 +432,10 @@ export class Nucleo {
       }
       let volta = null;
       if (no.atrib.length) { volta = { vars: { ...this.vars }, exportadas: new Set(this.exportadas) }; for (const a of no.atrib) { this.atribuir(a); this.exportadas.add(a.nome); } }
-      try { const c = this.chamar(palavras, f); this.vars.PIPESTATUS = [String(c)]; return this.sair(c); } finally {
+      try { const c = this.chamar(palavras, f); this.vars.PIPESTATUS = [String(c)]; return this.sair(c); } catch (e) {
+        if (e instanceof Servindo) e.info.proc = { ...e.info.proc, abertos: [...new Set([...(e.info.proc?.abertos || []), f[1]?.arq, f[2]?.arq].filter(Boolean))] }; // o programa que ficou no ar segura o log aberto
+        throw e;
+      } finally {
         if (volta) for (const { nome: n } of no.atrib) { if (volta.vars[n] === undefined) delete this.vars[n]; else this.vars[n] = volta.vars[n]; if (!volta.exportadas.has(n)) this.exportadas.delete(n); }
       }
     } catch (e) {
@@ -474,7 +477,7 @@ export class Nucleo {
         case '-n': return x !== ''; case '-z': return x === '';
         case '-e': return !!no; case '-f': return no?.tipo === 'f'; case '-d': return no?.tipo === 'd'; case '-s': return !!no && this.tamanho(no) > 0;
         case '-r': case '-w': case '-x': return !!no && this.pode(no, op[1]);
-        case '-L': case '-h': return false; case '-v': return this.valorDe(x) !== undefined;
+        case '-g': return !!no && !!(no.modo & 0o2000); case '-k': return !!no && !!(no.modo & 0o1000); case '-u': return !!no && !!(no.modo & 0o4000); case '-L': case '-h': return false; case '-v': return this.valorDe(x) !== undefined;
       }
       throw new ErroExpansao(`[: ${op}: unary operator expected`);
     }

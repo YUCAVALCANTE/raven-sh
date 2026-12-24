@@ -248,11 +248,12 @@ export const ARQUIVOS = {
     return c;
   },
   df(a, io) {
-    const { o, r } = opcoes(a, 'hTikm', { 'human-readable': 'h' });
+    const { o, r } = opcoes(a, 'hikmO:', { 'human-readable': 'h', output: 'O' });
     const ds = r.length ? [...new Set(r.map(p => this.discoDe(this.caminho(p))))] : this.discos;
     if (o.i) { io.sai('Filesystem      Inodes  IUsed   IFree IUse% Mounted on'); for (const d of ds) io.sai(`${d.fonte.padEnd(14)} 1310720 ${String(98213).padStart(6)} 1212507    8% ${d.ponto}`); return; }
-    const L = ds.map(d => { const u = Math.min(d.total, this.usado(d)), l = d.total - u; const f = n => o.h ? humano(n) : String(Math.round(n / 1024)); return [d.fonte, f(d.total), f(u), f(l), `${Math.ceil(u / d.total * 100)}%`, d.ponto]; });
-    const cab = ['Filesystem', o.h ? 'Size' : '1K-blocks', 'Used', o.h ? 'Avail' : 'Available', 'Use%', 'Mounted on'], w = cab.map((x, i) => Math.max(x.length, ...L.map(l => l[i].length), i === 0 ? 14 : o.h && i < 4 ? [0, 5, 5, 5][i] : 0));
+    const L = ds.map(d => { const u = Math.min(d.total, this.usado(d)), l = d.total - u; const f = n => o.h ? humano(n) : String(o.m ? Math.ceil(n / 2 ** 20) : Math.round(n / 1024)); return [d.fonte, f(d.total), f(u), f(l), `${Math.ceil(u / d.total * 100)}%`, d.ponto]; });
+    const cab = ['Filesystem', o.h ? 'Size' : o.m ? '1M-blocks' : '1K-blocks', 'Used', o.h ? 'Avail' : 'Available', 'Use%', 'Mounted on'], w = cab.map((x, i) => Math.max(x.length, ...L.map(l => l[i].length), i === 0 ? 14 : o.h && i < 4 ? [0, 5, 5, 5][i] : 0));
+    if (o.O) { cab[3] = 'Avail'; const q = o.O.split(',').map(x => ['source', 'size', 'used', 'avail', 'pcent', 'target'].indexOf(x)); if (q.includes(-1)) return io.erro('df: this lab knows --output=source,size,used,avail,pcent,target'); const t = [cab, ...L].map(l => q.map(i => l[i])), lg = q.map((i, k) => Math.max(...t.map(l => l[k].length))); for (const l of t) io.sai(l.map((x, k) => q[k] === 0 || q[k] === 5 ? (k === q.length - 1 ? x : x.padEnd(lg[k])) : x.padStart(lg[k])).join(' ')); return; }
     for (const l of [cab, ...L]) io.sai(l.map((x, i) => i === 0 ? x.padEnd(w[0]) : i === 5 ? x : x.padStart(w[i])).join(' '));
   },
   find(a, io) {
