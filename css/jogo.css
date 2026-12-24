@@ -726,3 +726,6 @@ a.ala-caixa:focus-visible { outline-offset: -5px; z-index: 2; }
 .luz.falha { color: var(--erro); }
 .medidor { display: block; height: 6px; margin: 3px 0; background: rgba(178, 213, 130, .16); border-radius: 3px; overflow: hidden; }
 .medidor i { display: block; height: 100%; background: var(--fosforo); } .falha .medidor i { background: var(--erro); } .espera .medidor i { background: var(--ambar); }
+.lista-texto { margin: 0 0 .7em; padding-left: 1.2em; } .lista-texto li { margin: 2px 0; } .lista-texto li::marker { color: var(--ambar); }
+strong { font-weight: 600; color: var(--fosforo-forte); }
+@media (max-width: 420px) { .tmux-status { gap: 8px; padding: 0 8px; font-size: .74rem; } .tmux-status .tmux-sessao { margin-left: -8px; padding: 0 6px; } }

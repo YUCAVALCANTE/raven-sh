@@ -51,19 +51,27 @@ export const retrato = (quem, classe = '') => retratoVivo(quem, classe);
 
 export function fala(quem, ...conteudo) {
   return h('div', { class: `fala fala-${quem}` }, retrato(quem),
-    h('div', { class: 'fala-balao' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo.map(c => typeof c === 'string' ? h('p', {}, c) : c)));
+    h('div', { class: 'fala-balao' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo.map(c => typeof c === 'string' ? h('p', {}, rico(c)) : c)));
 }
 
 export function retorno(tipo, titulo, ...texto) {
   return h('div', { class: `retorno retorno-${tipo}`, role: tipo === 'nao' ? 'alert' : 'status' },
-    h('p', { class: 'retorno-titulo' }, titulo), ...texto.filter(Boolean).map(x => typeof x === 'string' ? h('p', {}, x) : x));
+    h('p', { class: 'retorno-titulo' }, titulo), ...texto.filter(Boolean).map(x => typeof x === 'string' ? h('p', {}, rico(x)) : x));
 }
 
 // Texto com `trechos de código` marcados entre crases vira <code>.
+// e trecho entre ** ** vira <strong> (com código dentro, se houver).
 export function rico(texto) {
-  const partes = String(texto).split(/`([^`]+)`/);
-  return partes.map((p, i) => i % 2 ? h('code', { class: 'cod' }, p) : p);
+  const out = []; let fim = 0; const t = String(texto);
+  for (const m of t.matchAll(/`([^`]+)`|\*\*(?=\S)((?:`[^`]*`|[^`])+?)\*\*/g)) {
+    if (m.index > fim) out.push(t.slice(fim, m.index));
+    out.push(m[1] != null ? h('code', { class: 'cod' }, m[1]) : h('strong', {}, rico(m[2]))); fim = m.index + m[0].length;
+  }
+  if (fim < t.length) out.push(t.slice(fim));
+  return out;
 }
+// parágrafos separados por linha em branco; linhas que começam com "- " viram lista
+export const paragrafos = texto => String(texto).split('\n\n').map(b => /^- /.test(b) ? h('ul', { class: 'lista-texto' }, b.split('\n').map(l => h('li', {}, rico(l.replace(/^- /, ''))))) : h('p', {}, rico(b)));
 export const p = (texto, attrs = {}) => h('p', attrs, rico(texto));
 
 // Escolha acessível: um grupo de botões; cada um mostra o retorno da alternativa.

@@ -155,7 +155,7 @@ export function criarPainel(sh, { quais = null, raiz: raizPedida = null } = {}) 
   const el = h('aside', { class: 'painel', 'aria-label': L('Estado do laboratório', 'Lab state') }, blocosEl);
   let vistos = null;
   function bloco(titulo, corpo) { return h('section', { class: 'painel-bloco' }, h('h2', {}, titulo), h('div', { class: 'painel-corpo' }, corpo)); }
-  function desenhar() {
+  function desenhar() { requestAnimationFrame(() => { rolaveis.unobserve(blocosEl); rolaveis.observe(blocosEl); }); // o tamanho de fora pode não mudar: mede de novo
     const snap = sh.instantaneo();
     const tem = k => quais ? quais.includes(k) : true;
     const blocos = [];
@@ -169,6 +169,9 @@ export function criarPainel(sh, { quais = null, raiz: raizPedida = null } = {}) 
     blocosEl.replaceChildren(...blocos);
     vistos = new Set(sh.fs.keys());
   }
+  // bloco que não coube e rola precisa ser alcançado pelo teclado
+  const rolaveis = new ResizeObserver(() => blocosEl.querySelectorAll('.painel-corpo').forEach(c => { if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) { c.tabIndex = 0; c.setAttribute('role', 'group'); c.setAttribute('aria-label', c.previousElementSibling.textContent); } else { c.removeAttribute('tabindex'); c.removeAttribute('role'); c.removeAttribute('aria-label'); } }));
+  rolaveis.observe(blocosEl);
   desenhar();
   return { el, desenhar, trocarShell: novo => { sh = novo; vistos = null; desenhar(); } };
 }

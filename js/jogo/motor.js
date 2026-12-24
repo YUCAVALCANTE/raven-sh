@@ -6,7 +6,7 @@
 //  - ordenar: pôr passos na ordem certa (botões subir/descer, acessível por teclado).
 // No fim, a transferência (um caso novo, sem copiar) e a comemoração.
 import { tx, L, t } from './i18n.js';
-import { h, limpar, anunciar, fala, retorno, escolha, codigo, rico, janela, monitorCom } from './ui.js';
+import { h, limpar, anunciar, fala, retorno, escolha, codigo, rico, paragrafos, janela, monitorCom } from './ui.js';
 import * as E from './estado.js';
 import { shellPara, prepararEtapa, checarEtapa, marcaDe, avisoPara } from './laboratorio.js';
 import { criarTerminal } from './terminal.js';
@@ -25,7 +25,6 @@ const salaDe = m => (m.final ? 11 : m.numero);
 // nas missões do turno da noite o lugar chama "chamado", não "console"
 const lugar = (def, m) => def.turno ? L(`Chamado ${dois(def.numero)} · ${tx(m.nome)}`, `Call ${dois(def.numero)} · ${tx(m.nome)}`) : L(`Console ${dois(m.numero)} · ${tx(m.nome)}`, `Console ${dois(m.numero)} · ${tx(m.nome)}`);
 const maquina = (def, m) => def.turno ? `turno-${dois(def.numero)}` : `console-${dois(m.numero)}`;
-const paragrafos = t => tx(t).split('\n\n').map(x => h('p', {}, rico(x)));
 const NOMES_NIVEL = () => [null, L('Reconhecer', 'Recognise'), L('Aplicar', 'Apply'), L('Transferir', 'Transfer')];
 
 // ---------- lição ----------
@@ -52,8 +51,8 @@ export function mostrarLicao(C, id, raiz, { aoComecar }) {
     h('p', { class: 'etapa-rotulo' }, lugar(def, m)),
     h('h1', { tabindex: '-1' }, tx(def.titulo)),
     fala(def.quem || 'raven', ...tx(def.abertura).split('\n\n')),
-    janela(L('a-ideia.txt', 'the-idea.txt'), h('h2', {}, L('A ideia', 'The idea')), ...tx(l.ideia).split('\n\n').map(x => h('p', {}, rico(x)))),
-    ...(l.blocos || []).map(b => janela(b.arquivo, h('h2', {}, tx(b.titulo)), paragrafos(b.texto), b.codigo ? codigo(tx(b.codigo)) : null, b.nota ? paragrafos(b.nota) : null)),
+    janela(L('a-ideia.txt', 'the-idea.txt'), h('h2', {}, L('A ideia', 'The idea')), ...paragrafos(tx(l.ideia))),
+    ...(l.blocos || []).map(b => janela(b.arquivo, h('h2', {}, tx(b.titulo)), paragrafos(tx(b.texto)), b.codigo ? codigo(tx(b.codigo)) : null, b.nota ? paragrafos(tx(b.nota)) : null)),
     !l.exemplo ? null : janela(L('exemplo-resolvido.sh', 'worked-example.sh'), h('h2', {}, L('Exemplo resolvido', 'Worked example')), codigo(tx(l.exemplo)), l.nota ? h('p', { class: 'small' }, rico(tx(l.nota))) : null, l.real ? codigo(l.real) : null),
     janela(L('confira.txt', 'check.txt'), h('h2', {}, L('Confira se ficou claro', 'Check you got it')), h('p', { class: 'pergunta' }, rico(tx(l.confira.pergunta))), grupo, ret)));
   barra.append(comecar, h('button', { class: 'btn alt', type: 'button', onclick: () => { E.marcarLicao(id); aoComecar(); } }, L('Já sei, pular', 'I know this, skip')));
@@ -95,10 +94,10 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
     return [
       h('div', { class: 'missao-topo' },
         h('p', { class: 'etapa-rotulo' }, `${def.turno ? L('Chamado', 'Call') : 'Console'} ${dois(def.turno ? def.numero : m.numero)} · ${tx(def.titulo)} · ${rot}`),
-        h('h1', { tabindex: '-1' }, tx(e.titulo || def.titulo))),
+        h('h1', { tabindex: '-1' }, rico(tx(e.titulo || def.titulo)))),
       e.transf ? h('div', { class: 'transf-aviso' }, h('h2', {}, L('Um caso novo', 'A new case')),
         h('p', {}, def.turno ? L('Sem passo a passo. O que vale é o estado em que você deixa as coisas, e há mais de um caminho certo.', 'No step by step. What counts is the state you leave things in, and there is more than one right way.') : L('Um pedido parecido, num laboratório diferente. É aqui que dá para ver se a ideia ficou: tente sem abrir o exemplo completo.', 'A similar request in a different lab. This is where you can tell whether the idea stuck: try without opening the full example.'))) : null,
-      fala(e.quem || def.quem || 'raven', ...tx(e.pedido).split('\n\n').map(x => h('p', {}, rico(x)))),
+      fala(e.quem || def.quem || 'raven', ...paragrafos(tx(e.pedido))),
     ].filter(Boolean);
   }
   // A estação de trabalho: o personagem pousado em cima de um monitor CRT, falando num balão; dentro da tela,
@@ -365,8 +364,8 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
           : L('Você fez tudo e ainda aplicou a ideia num caso novo.', 'You did it all and applied the idea to a new case.')),
       conceitos.length ? janela(L('caderno.txt', 'notebook.txt'), h('h2', {}, L('Para o caderno', 'For your notebook')),
         h('dl', { class: 'resumo' }, conceitos.map(c => [h('dt', {}, h('b', {}, h('code', { class: 'cod' }, tx(c.termo)))), h('dd', { style: 'margin:0 0 8px' }, rico(tx(c.def)))]))) : null,
-      def.limites ? janela(L('limites.txt', 'limits.txt'), h('h2', {}, L('Até onde isso vai', 'How far this goes')), paragrafos(def.limites)) : null,
-      def.trabalho ? janela(L('no-trabalho.txt', 'at-work.txt'), h('h2', {}, L('No trabalho', 'At work')), paragrafos(def.trabalho)) : null,
+      def.limites ? janela(L('limites.txt', 'limits.txt'), h('h2', {}, L('Até onde isso vai', 'How far this goes')), paragrafos(tx(def.limites))) : null,
+      def.trabalho ? janela(L('no-trabalho.txt', 'at-work.txt'), h('h2', {}, L('No trabalho', 'At work')), paragrafos(tx(def.trabalho))) : null,
       novas.length ? h('div', { class: 'retorno retorno-info', role: 'status' }, h('p', { class: 'retorno-titulo' }, L('Conquista nova!', 'New achievement!')), novas.map(c => h('p', {}, h('b', {}, tx(c.nome)), ' · ', tx(c.desc)))) : null,
       null));
     limpar(barra).append(
