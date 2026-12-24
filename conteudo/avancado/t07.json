@@ -617,9 +617,8 @@
     "~/estufa/pacotes/grafico/lib/a.js": "gerado\n",
     "~/estufa/regar.log": "ligou\n",
     "~/estufa/estufa.pem": [
-     "-----BEGIN PRIVATE KEY-----",
-     "MIIBVQIBADANBgkq",
-     "-----END PRIVATE KEY-----"
+     "# chave do servidor da estufa",
+     "MIIBVQIBADANBgkq"
     ],
     "~/estufa/LEIAME.txt": [
      "Estufa do centro",
@@ -656,7 +655,7 @@
      "pt": "Nenhum segredo em nenhum commit",
      "en": "No secret in any commit"
     },
-    "prova": "cd ~/estufa; git log --oneline | grep -q . && ! git log -p --all | grep -Eq \"samambaia|PRIVATE KEY\""
+    "prova": "cd ~/estufa; git log --oneline | grep -q . && ! git log -p --all | grep -Eq \"samambaia|MIIBVQIB\""
    },
    {
     "texto": {
@@ -686,7 +685,7 @@
   "avisos": [
    {
     "linha": "commit|push",
-    "prova": "cd ~/estufa; git log -p --all | grep -Eq \"samambaia|PRIVATE KEY\"",
+    "prova": "cd ~/estufa; git log -p --all | grep -Eq \"samambaia|MIIBVQIB\"",
     "diga": {
      "pt": "Um segredo entrou num commit. Tirar num commit seguinte não adianta: ele fica no anterior. Aqui dá para recomeçar o histórico, porque nada foi usado por ninguém ainda; reinicie e confira o `git status` antes.",
      "en": "A secret went into a commit. Removing it in a later commit does not help: it stays in the earlier one. Here you can start the history over, because nobody has used it yet; reset the lab and check `git status` first."

@@ -12,15 +12,16 @@ export function sha256(m) {
   for (let p = 0; p < t; p += 64) { const w = []; for (let i = 0; i < 64; i++) w[i] = i < 16 ? dv.getInt32(p + i * 4) : (w[i - 16] + (R(w[i - 15], 7) ^ R(w[i - 15], 18) ^ w[i - 15] >>> 3) + w[i - 7] + (R(w[i - 2], 17) ^ R(w[i - 2], 19) ^ w[i - 2] >>> 10)) | 0; let [a, x, c, d, e, f, g, y] = h; for (let i = 0; i < 64; i++) { const t1 = (y + (R(e, 6) ^ R(e, 11) ^ R(e, 25)) + (e & f ^ ~e & g) + K[i] + w[i]) | 0, t2 = ((R(a, 2) ^ R(a, 13) ^ R(a, 22)) + (a & x ^ a & c ^ x & c)) | 0; y = g; g = f; f = e; e = d + t1 | 0; d = c; c = x; x = a; a = t1 + t2 | 0; } h = [a, x, c, d, e, f, g, y].map((v, i) => v + h[i] | 0); }
   return Uint8Array.from(h.flatMap(v => [v >>> 24, v >>> 16 & 255, v >>> 8 & 255, v & 255]));
 }
-// chaves no formato do OpenSSH. Os números são de brinquedo (saem de um texto): servem para o laboratório, não para o mundo.
+// chaves com o miolo no formato do OpenSSH, sem o cabeçalho de chave privada: nenhum arquivo do repositório ou do jogo se passa por chave de verdade.
+// Os números são de brinquedo (saem de um texto): servem para o laboratório, não para o mundo.
 const s4 = x => { const b = typeof x === 'string' ? enc.encode(x) : x, r = new Uint8Array(4 + b.length); new DataView(r.buffer).setUint32(0, b.length); r.set(b, 4); return r; }, junta = (...p) => { const r = new Uint8Array(p.reduce((s, x) => s + x.length, 0)); let k = 0; for (const x of p) { r.set(x, k); k += x.length; } return r; };
 export function parDeChaves(semente, coment) {
   const h = t => Uint8Array.from((sha1(enc.encode(t)) + sha1(enc.encode(t + '.'))).slice(0, 64).match(/../g).map(x => parseInt(x, 16))), priv = h('p' + semente), pub = h('P' + semente), blob = junta(s4('ssh-ed25519'), s4(pub));
   const chk = h('c' + semente).slice(0, 4); let dentro = junta(chk, chk, s4('ssh-ed25519'), s4(pub), s4(junta(priv, pub)), s4(coment)); for (let i = 1; dentro.length % 8; i++) dentro = junta(dentro, Uint8Array.of(i));
   const tudo = junta(enc.encode('openssh-key-v1\0'), s4('none'), s4('none'), s4(''), Uint8Array.of(0, 0, 0, 1), s4(blob), s4(dentro));
-  return { privada: `-----BEGIN OPENSSH PRIVATE KEY-----\n${b64(tudo).match(/.{1,70}/g).join('\n')}\n-----END OPENSSH PRIVATE KEY-----\n`, publica: `ssh-ed25519 ${b64(blob)} ${coment}\n` };
+  return { privada: `# chave de brinquedo do Raven.sh: so vale neste laboratorio\n${b64(tudo).match(/.{1,70}/g).join('\n')}\n`, publica: `ssh-ed25519 ${b64(blob)} ${coment}\n` };
 }
-export function publicaDe(privada) { try { const b = deB64(privada.replace(/-----[^-]+-----/g, '').replace(/\s/g, '')), t = b64(b.slice(15 + 8 + 8 + 4 + 4 + 4, 15 + 8 + 8 + 4 + 4 + 4 + 51)); return b.length > 100 ? 'ssh-ed25519 ' + t : null; } catch { return null; } }
+export function publicaDe(privada) { try { const b = deB64(privada.replace(/^#.*$/gm, '').replace(/\s/g, '')), t = b64(b.slice(15 + 8 + 8 + 4 + 4 + 4, 15 + 8 + 8 + 4 + 4 + 4 + 51)); return b.length > 100 ? 'ssh-ed25519 ' + t : null; } catch { return null; } }
 const digital = l => { const p = l.trim().split(/\s+/); try { return 'SHA256:' + b64(sha256(deB64(p[1]))).replace(/=+$/, ''); } catch { return null; } };
 const ABERTA = (p, m) => `@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions ${m} for '${p}' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key "${p}": bad permissions`;
 function config(sh, alvo) { // ~/.ssh/config: o primeiro valor encontrado vale

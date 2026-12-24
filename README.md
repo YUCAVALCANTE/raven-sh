@@ -89,7 +89,7 @@ python3 -m http.server 8000
 # abra http://localhost:8000/
 ```
 
-Verificações (também rodam no GitHub Actions, job "conteudo" e job "acessibilidade"):
+Verificações (também rodam no GitHub Actions, jobs "conteudo", "laboratorio" e "acessibilidade"):
 
 ```sh
 node testes/verificar.mjs          # traduções, links locais, CSP e manifesto
