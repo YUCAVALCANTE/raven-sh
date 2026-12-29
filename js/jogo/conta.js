@@ -21,6 +21,8 @@ const TABELA = 'progresso_sh';
 const CHAVE_SESSAO = 'sb-mssudkzjvzbbdnlwnxso-auth-token';
 
 let sb = null, U = null, ativos = null, situacao = 'fora', envioT = null, naNuvem = null, aoMudar = () => {}, carregadoPara = null;
+// lido: o progresso da nuvem já foi lido e juntado nesta sessão. Sem isso, nada é gravado por cima dele.
+let lido = false;
 // situacao: 'fora' | 'carregando' | 'dentro' | 'erro'
 
 export const usuario = () => U;
@@ -75,23 +77,25 @@ function limparEndereco() {
 async function entrou(ses) {
   if (!ses) { U = null; carregadoPara = null; situacao = 'fora'; aoMudar(); return; }
   if (carregadoPara === ses.user.id) return; // o mesmo login chega por mais de um caminho
-  carregadoPara = ses.user.id;
+  carregadoPara = ses.user.id; lido = false; naNuvem = null; E.apagouAgora(); // o que foi apagado antes de entrar não vale para esta conta
   U = ses.user; situacao = 'dentro';
   limparEndereco();
   const { data, error } = await sb.from(TABELA).select('dados').eq('user_id', U.id).maybeSingle();
   if (error) { situacao = 'erro'; aoMudar(); return; }
-  E.juntarProgresso(data?.dados); naNuvem = data?.dados || null; E.voltarTurno(U.id);
+  lido = true; E.juntarProgresso(data?.dados); naNuvem = data?.dados || null; E.voltarTurno(U.id);
   await enviar(false);
   aoMudar();
 }
 
 // Lê antes de gravar: a linha é trocada inteira, e o que outro aparelho pôs lá não pode sumir. Só ao fechar a página não dá tempo de ler.
+// Se a leitura da abertura falhou, lê sempre: sem saber o que está na conta, não dá para gravar por cima.
 async function enviar(ler = true) {
   if (!sb || !U) return;
+  if (!lido) ler = true;
   const quem = U.id, zerou = E.apagouAgora(); let error = null, dados = naNuvem;
   if (zerou) dados = null; else if (ler) { const r = await sb.from(TABELA).select('dados').eq('user_id', quem).maybeSingle(); if (U?.id !== quem) return; error = r.error; dados = r.data?.dados;
     if (dados && !dados.avancado && naNuvem?.avancado) dados = { ...dados, avancado: naNuvem.avancado }; } // só uma versão antiga do jogo grava sem o turno: vale o último que vimos lá
-  if (!error) { const novo = E.progressoCom(dados); ({ error } = await sb.from(TABELA).upsert({ user_id: quem, dados: novo, atualizado: new Date().toISOString() })); if (!error) naNuvem = novo; }
+  if (!error) { const novo = E.progressoCom(dados); ({ error } = await sb.from(TABELA).upsert({ user_id: quem, dados: novo, atualizado: new Date().toISOString() })); if (!error) { naNuvem = novo; lido = true; } }
   if (error && zerou) E.apagouAgora(true); // tenta de novo na próxima
   const antes = situacao;
   situacao = error ? 'erro' : 'dentro';
