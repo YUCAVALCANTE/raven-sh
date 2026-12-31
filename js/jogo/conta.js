@@ -103,7 +103,9 @@ function vigiar(ev) {
   pedida = location.hash;
   history.replaceState(history.state, '', location.pathname + location.search + telaAtual);
   ev?.stopImmediatePropagation();
-  if (ev) pedirParaEntrar(); else setTimeout(pedirParaEntrar, 600); // na abertura, espera a tela inicial aparecer
+  if (ev) pedirParaEntrar(); else { // na abertura, espera a tela inicial aparecer: ao ser desenhada, ela fecha as janelas abertas
+    const espera = setInterval(() => { if (document.querySelector('.conta-btn')) { clearInterval(espera); setTimeout(pedirParaEntrar, 300); } }, 100);
+  }
 }
 function pedirParaEntrar() { if (!U && !document.querySelector('dialog.conta')) abrirConta('', true); }
 addEventListener('hashchange', vigiar);
