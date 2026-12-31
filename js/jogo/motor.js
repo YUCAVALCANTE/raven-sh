@@ -5,6 +5,7 @@
 //  - terminal: um pedido com objetivos que se marcam sozinhos enquanto a pessoa usa o laboratório;
 //  - ordenar: pôr passos na ordem certa (botões subir/descer, acessível por teclado).
 // No fim, a transferência (um caso novo, sem copiar) e a comemoração.
+import { oiDaTela } from './espera.js';
 import { tx, L, t } from './i18n.js';
 import { h, limpar, anunciar, fala, retorno, escolha, codigo, rico, paragrafos, janela, monitorCom } from './ui.js';
 import * as E from './estado.js';
@@ -34,6 +35,7 @@ export function mostrarLicao(C, id, raiz, { aoComecar }) {
   const palco = h('div', { class: 'foco-palco envelope-estreito' });
   const barra = h('div', { class: 'barra-acao' });
   limpar(raiz).append(h('article', { class: def.turno ? 'foco licao do-turno' : 'foco licao' }, fundoSala(salaDe(m), def.turno), cab, palco, barra));
+  oiDaTela(raiz.firstChild, () => [...raiz.querySelectorAll('.personagem')], b => reagir(b, 'feliz'));
   ev('licao_inicio', { licao: id });
 
   const ret = h('div', { 'aria-live': 'polite' });
@@ -74,6 +76,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
   const palco = h('div', { class: 'foco-palco envelope' });
   const barra = h('div', { class: 'barra-acao' });
   limpar(raiz).append(h('article', { class: def.turno ? 'foco missao do-turno' : 'foco missao' }, fundoSala(salaDe(m), def.turno), cab, palco, barra));
+  oiDaTela(raiz.firstChild, () => [...raiz.querySelectorAll('.personagem')], b => reagir(b, 'feliz'));
   ev('licao_inicio', { licao: id });
 
   function pintarPassos() {
