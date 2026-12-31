@@ -20,9 +20,7 @@ const TABELA = 'progresso_sh';
 // Mesma chave de sessão dos outros jogos (mesmo domínio): quem entrou lá já chega conectado aqui.
 const CHAVE_SESSAO = 'sb-mssudkzjvzbbdnlwnxso-auth-token';
 
-let sb = null, U = null, ativos = null, situacao = 'fora', envioT = null, naNuvem = null, aoMudar = () => {}, carregadoPara = null;
-// lido: o progresso da nuvem já foi lido e juntado nesta sessão. Sem isso, nada é gravado por cima dele.
-let lido = false;
+let sb = null, U = null, ativos = null, situacao = 'fora', envioT = null, aoMudar = () => {}, carregadoPara = null;
 // situacao: 'fora' | 'carregando' | 'dentro' | 'erro'
 
 export const usuario = () => U;
@@ -132,36 +130,61 @@ function limparEndereco() {
 async function entrou(ses) {
   if (!ses) { U = null; carregadoPara = null; situacao = 'fora'; aoMudar(); return; }
   if (carregadoPara === ses.user.id) return; // o mesmo login chega por mais de um caminho
-  carregadoPara = ses.user.id; lido = false; naNuvem = null; E.apagouAgora(); // o que foi apagado antes de entrar não vale para esta conta
+  carregadoPara = ses.user.id;
   U = ses.user; situacao = 'dentro';
   limparEndereco();
-  const { data, error } = await sb.from(TABELA).select('dados').eq('user_id', U.id).maybeSingle();
-  if (error) { situacao = 'erro'; aoMudar(); return; }
-  lido = true; E.juntarProgresso(data?.dados); naNuvem = data?.dados || null; E.voltarTurno(U.id);
-  await enviar(false);
+  turnoGuardado = true;
+  await enviar();
   aoMudar(); irParaPedida();
 }
 
-// Lê antes de gravar: a linha é trocada inteira, e o que outro aparelho pôs lá não pode sumir. Só ao fechar a página não dá tempo de ler.
-// Se a leitura da abertura falhou, lê sempre: sem saber o que está na conta, não dá para gravar por cima.
-async function enviar(ler = true) {
-  if (!sb || !U) return;
-  if (!lido) ler = true;
-  const quem = U.id, zerou = E.apagouAgora(); let error = null, dados = naNuvem;
-  if (zerou) dados = null; else if (ler) { const r = await sb.from(TABELA).select('dados').eq('user_id', quem).maybeSingle(); if (U?.id !== quem) return; error = r.error; dados = r.data?.dados;
-    if (dados && !dados.avancado && naNuvem?.avancado) dados = { ...dados, avancado: naNuvem.avancado }; } // só uma versão antiga do jogo grava sem o turno: vale o último que vimos lá
-  if (!error) { const novo = E.progressoCom(dados); ({ error } = await sb.from(TABELA).upsert({ user_id: quem, dados: novo, atualizado: new Date().toISOString() })); if (!error) { naNuvem = novo; lido = true; } }
-  if (error && zerou) E.apagouAgora(true); // tenta de novo na próxima
-  const antes = situacao;
-  situacao = error ? 'erro' : 'dentro';
-  if (antes !== situacao) aoMudar();
+// Lê a linha da pessoa e junta com o que está no aparelho. Se falhar, nada é gravado.
+let turnoGuardado = false; // na primeira leitura depois de entrar, devolve o turno guardado ao sair
+async function ler() {
+  const quem = U.id;
+  const { data, error } = await sb.from(TABELA).select('dados').eq('user_id', quem).maybeSingle();
+  if (error || U?.id !== quem) return false;
+  // só uma versão antiga do jogo, aberta em outro aparelho, grava a linha sem o turno: a cópia deste aparelho o devolve
+  E.juntarProgresso(data?.dados, quem);
+  if (turnoGuardado) { turnoGuardado = false; E.voltarTurno(quem); }
+  return true;
 }
+
+// Antes de cada gravação a conta é lida de novo: outro aparelho pode ter gravado enquanto este estava aberto. Um envio espera o
+// outro terminar. Devolve true só quando a conta confirmou; se falhar, tenta de novo sozinho algumas vezes.
+let fila = Promise.resolve(false), falhas = 0;
+const ate = (ms, tarefa) => Promise.race([tarefa, new Promise(ok => { setTimeout(ok, ms, false); })]);
+function enviar() { return (fila = fila.then(enviarJa, enviarJa)); }
+async function lerEGravar() {
+  if (!await ler()) return false;
+  const { error } = await sb.from(TABELA).upsert({ user_id: U.id, dados: E.progresso(), atualizado: new Date().toISOString() });
+  return !error;
+}
+async function enviarJa() {
+  envioT = null;
+  if (!sb || !U) return false;
+  const ok = await ate(20000, lerEGravar().catch(() => false));
+  if (!U) return false;
+  if (ok) falhas = 0;
+  else if (!envioT && falhas < 4) envioT = setTimeout(enviar, [5, 15, 45, 120][falhas++] * 1000);
+  const antes = situacao;
+  situacao = ok ? 'dentro' : 'erro';
+  if (antes !== situacao) aoMudar();
+  return ok;
+}
+
+// Telas só de consulta podem ser refeitas quando chega progresso da conta ou de outra aba. As de exercício, não.
+export const telaDeConsulta = () => { const [, tela] = /^#\/([\w-]+)/.exec(location.hash) || []; return !tela || ABERTAS.includes(tela); };
 
 // Chamado na abertura do jogo. Só conecta se já houver sessão (daqui ou de outro jogo) ou se a pessoa está voltando do login.
 export async function iniciarConta(quandoMudar) {
   aoMudar = quandoMudar || aoMudar;
   E.quandoSalvar(() => { if (sb && U) { clearTimeout(envioT); envioT = setTimeout(enviar, 800); } });
-  addEventListener('pagehide', () => { if (envioT && U) { clearTimeout(envioT); enviar(false); } });
+  // ao trocar de aba ou fechar, o que falta subir sobe logo; se não der tempo, continua no aparelho e sobe na próxima abertura
+  const jaVai = () => { if (envioT && U) { clearTimeout(envioT); enviar(); } };
+  addEventListener('pagehide', jaVai);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) jaVai(); });
+  addEventListener('online', () => { if (sb && U) { clearTimeout(envioT); falhas = 0; enviar(); } });
   if (!temSessao()) { avisarErroDaVolta(); return; }
   situacao = 'carregando';
   try {
@@ -186,13 +209,20 @@ async function entrar(p) {
   if (error) throw error;
 }
 
-async function sair() {
+// Sair só esvazia o aparelho depois que a conta confirmou a gravação. Sem confirmação em 6 segundos, devolve false e nada muda;
+// com ficar = true a pessoa sai assim mesmo, e o progresso continua no aparelho.
+async function sair(ficar = false) {
   clearTimeout(envioT);
-  if (sb && U) { E.guardarTurno(U.id); await enviar(); }
-  U = null; naNuvem = null; carregadoPara = null; situacao = 'fora';
-  E.limparProgresso(); E.apagouAgora();
-  if (sb) await sb.auth.signOut().catch(() => {});
+  const subiu = !ficar && await ate(6000, enviar());
+  if (!subiu && !ficar) return false;
+  clearTimeout(envioT);
+  const quem = U?.id;
+  U = null; carregadoPara = null; situacao = 'fora';
+  if (subiu) { E.guardarTurno(quem); E.limparProgresso(); }
+  const r = await sb?.auth.signOut().catch(e => ({ error: e }));
+  if (r?.error) { try { localStorage.removeItem(CHAVE_SESSAO); } catch { /* sem armazenamento */ } } // sem internet, a biblioteca guardaria a sessão
   aoMudar(); conferirTela(false);
+  return true;
 }
 
 function baixarDados() {
@@ -211,8 +241,8 @@ async function apagarConta() {
   const { error } = await sb.rpc('apagar_minha_conta');
   if (error) return false;
   clearTimeout(envioT); E.esquecerTurno(U.id);
-  U = null; naNuvem = null; carregadoPara = null; situacao = 'fora';
-  E.limparProgresso(); E.apagouAgora();
+  U = null; carregadoPara = null; situacao = 'fora';
+  E.limparProgresso();
   await sb.auth.signOut().catch(() => {});
   return true;
 }
@@ -282,6 +312,13 @@ export function abrirConta(erro = '', pedir = false) {
     const estado = h('p', { class: 'small', role: 'status' }, situacao === 'erro'
       ? L('Não deu para sincronizar agora. O progresso continua salvo neste aparelho.', 'Could not sync right now. Your progress is still saved on this device.')
       : L('Progresso sincronizado com a conta.', 'Progress synced with your account.'));
+    let semEnvio = false;
+    const bSair = h('button', { class: 'btn alt mini', type: 'button', onclick: async () => {
+      bSair.disabled = true; const saiu = await sair(semEnvio); bSair.disabled = false;
+      if (saiu) { anunciar(L('Você saiu.', 'You signed out.')); fechar(); return; }
+      semEnvio = true; bSair.textContent = L('Sair e manter o progresso aqui', 'Sign out and keep progress here'); bSair.focus();
+      estado.textContent = L('A conta não respondeu, então o último progresso ainda não subiu. Se sair agora, ele continua neste aparelho e sobe quando você entrar de novo.', 'The account did not respond, so your latest progress has not been uploaded yet. If you sign out now, it stays on this device and uploads when you sign in again.');
+    } }, L('Sair', 'Sign out'));
     const aviso = h('p', { class: 'small aviso-apagar', hidden: true }, L('Isto apaga a conta Code Fauna inteira, com o progresso de todos os jogos e os certificados. Não dá para desfazer.', 'This deletes the whole Code Fauna account, with progress in every game and the certificates. It cannot be undone.'));
     const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: async () => {
       if (!confirmar) { confirmar = true; apagar.textContent = L('Tem certeza? Clique de novo para apagar', 'Are you sure? Click again to delete'); aviso.hidden = false; return; }
@@ -293,7 +330,7 @@ export function abrirConta(erro = '', pedir = false) {
       h('p', {}, L('Conectado como', 'Signed in as'), ' ', h('b', {}, nomeUsuario() || '—'), U.app_metadata?.provider ? ` (${NOME_PROV[U.app_metadata.provider] || U.app_metadata.provider})` : ''),
       estado,
       h('div', { class: 'acoes esq' },
-        h('button', { class: 'btn alt mini', type: 'button', onclick: async () => { await sair(); anunciar(L('Você saiu.', 'You signed out.')); fechar(); } }, L('Sair', 'Sign out')),
+        bSair,
         h('button', { class: 'btn alt mini', type: 'button', onclick: baixarDados }, L('Baixar meus dados', 'Download my data'))),
       h('hr'), aviso, apagar);
     return;
