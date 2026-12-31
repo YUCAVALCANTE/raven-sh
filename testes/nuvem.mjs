@@ -47,7 +47,7 @@ nuvem.dados = await p.evaluate(async u => { const d = structuredClone((await imp
 const doOutro = d => !!d && ('dias' in d ? d.dias.includes(20000) : d.notas?.['outro-aparelho'] === 'guardada');
 ok(doOutro(nuvem.dados), 'o progresso do outro aparelho está na conta');
 // Salvar no aparelho dispara a gravação na nuvem, como ao concluir uma lição.
-const salvar = fechar => p.evaluate(async ([u, f]) => { const E = await import(u); E.juntarProgresso(E.progresso()); if (f) dispatchEvent(new Event('pagehide')); }, [estado, fechar]);
+const salvar = fechar => p.evaluate(async ([u, f]) => { const E = await import(u); E.salvar(); if (f) dispatchEvent(new Event('pagehide')); }, [estado, fechar]);
 
 // 1) a leitura falhou
 await p.waitForTimeout(500);

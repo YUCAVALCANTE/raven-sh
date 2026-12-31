@@ -83,6 +83,8 @@ jobs:
         run: node testes/e2e/jogar.mjs http://localhost:8000/
       - name: Progresso da conta protegido quando a leitura da nuvem falha
         run: node testes/nuvem.mjs http://localhost:8000/
+      - name: Duas abas, dois aparelhos e sair sem internet
+        run: node testes/aparelhos.mjs http://localhost:8000/
       - name: Primeira missão livre e login para continuar
         run: node testes/porta.mjs http://localhost:8000/
       - name: Turno da noite no navegador (os 14 chamados)
