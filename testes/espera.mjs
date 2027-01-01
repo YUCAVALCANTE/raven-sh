@@ -41,6 +41,43 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 
   const botao = p.locator('main a.primario').first(); await botao.waitFor(); const c = await botao.boundingBox();
   ok(c.y + c.height <= viewport.height, `botão de começar na primeira tela em ${viewport.width}x${viewport.height} (termina em ${Math.round(c.y + c.height)})`);
 }
+// o bicho vai pelo mapa até o mundo da vez, uma vez só; e os sons do jogo e a voz do bicho têm controles separados
+{
+  const abre = async (opcoes = {}, preparar) => {
+    const p = await (await b.newContext({ locale: 'pt-BR', viewport: { width: 1280, height: 800 }, ...opcoes })).newPage();
+    p.erros = []; p.on('pageerror', e => p.erros.push(e.message));
+    await p.addInitScript(() => { window.TOQUES = 0; for (const c of [OscillatorNode, AudioBufferSourceNode]) { const o = c.prototype.start; c.prototype.start = function (...x) { window.TOQUES++; return o.apply(this, x); }; } });
+    await p.goto(BASE); await p.locator('.personagem.raven:visible').first().waitFor(); if (preparar) await preparar(p); return p;
+  };
+  const { mundos } = await (await fetch(`${BASE}conteudo/mundos.json`)).json();
+  const ids = mundos[0].missoes, de = String(mundos[0].numero), ate = String(mundos[1].numero);
+  const chegou = async p => { await p.evaluate(async ([ids, de]) => { const E = await import('./js/jogo/estado.js'); ids.forEach(i => E.concluirMissao(i)); localStorage.setItem('raven-sh-caminho', de); }, [ids, de]); await p.evaluate(() => { location.hash = '#/mapa'; }); await p.reload(); await p.locator('.console.atual .console-poleiro').waitFor({ state: 'attached' }); };
+  const guardado = p => p.evaluate(() => localStorage.getItem('raven-sh-caminho')), ver = p => p.locator('.console.atual .console-poleiro').evaluate(e => e.parentElement.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    const p = await abre({ viewport }, chegou);
+    await p.evaluate(() => { window.LONGE = 0; const olha = () => { const e = document.querySelector('.console.atual .console-poleiro'); if (e?.matches('.andando')) { const m = new DOMMatrix(getComputedStyle(e).transform); window.LONGE = Math.max(window.LONGE, Math.hypot(m.e, m.f)); } requestAnimationFrame(olha); }; olha(); });
+    await ver(p); await p.waitForFunction(() => window.LONGE > 0, null, { timeout: 3000 }).catch(() => {});
+    const longe = await p.evaluate(() => window.LONGE); ok(longe > 15, `sai do mundo de antes (${Math.round(longe)} px, ${viewport.width})`);
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sem rolagem lateral no caminho (${viewport.width})`);
+    await p.waitForFunction(() => !document.querySelector('.andando'), null, { timeout: 8000 }); ok(await guardado(p) === ate, `chega e guarda o mundo novo (${viewport.width})`);
+    await p.reload(); await p.locator('.console.atual .console-poleiro').waitFor({ state: 'attached' }); await ver(p); await p.waitForTimeout(500); ok(await p.locator('.andando').count() === 0, `não repete (${viewport.width})`);
+    ok(!p.erros.length, `sem erro na página ${p.erros}`);
+  }
+  const q = await abre({ reducedMotion: 'reduce' }, chegou); await ver(q); await q.waitForTimeout(500); ok(await q.locator('.andando').count() === 0 && await guardado(q) === ate, 'com movimento reduzido, já aparece no lugar certo');
+
+  const p = await abre(); const toques = () => p.evaluate(() => window.TOQUES);
+  ok(await toques() === 0, 'nada toca antes do primeiro toque');
+  const fala = async () => { await p.waitForTimeout(950); await p.evaluate(() => { window.TOQUES = 0; }); await p.locator('.personagem.raven:visible').first().click({ force: true }); return toques(); };
+  const acerta = () => p.evaluate(async () => { window.TOQUES = 0; (await import('./js/jogo/som.js')).som('ok'); return window.TOQUES; });
+  const ajusta = async (nome, v) => { await p.getByRole('button', { name: 'Ajustes' }).first().click(); await p.getByLabel(nome).setChecked(v); await p.keyboard.press('Escape'); };
+  ok(await fala() > 0 && await acerta() > 0, 'clicar no bicho faz ele falar, e o acerto toca');
+  await ajusta('Sons do jogo', false); ok(await fala() > 0 && await acerta() === 0, 'só o som do bicho ligado');
+  await ajusta('Som do bicho', false); ok(await fala() === 0, 'os dois desligados: silêncio');
+  await p.reload(); await p.locator('.personagem.raven:visible').first().waitFor(); ok(await fala() === 0 && await acerta() === 0, 'a escolha fica guardada');
+  const topo = p.locator('.som-botao').first(); await topo.click(); ok(await fala() > 0 && await acerta() > 0, 'o botão do topo liga os dois');
+  await topo.click(); ok(await fala() === 0 && await acerta() === 0, 'o botão do topo cala os dois');
+  ok(!p.erros.length, `sem erro na página ${p.erros}`);
+}
 await b.close();
 console.log(`${oks} conferências ok, ${falhas} falharam`);
 process.exit(falhas ? 1 : 0);

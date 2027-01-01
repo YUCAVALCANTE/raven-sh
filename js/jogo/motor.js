@@ -17,6 +17,7 @@ import { personagem, prepararPersonagem, reagir, reagirTodos } from './mascote.j
 import { cabecaFoco, atualizarBarra, fundoSala } from './foco.js';
 import { confete } from './cena.js';
 import { som } from './som.js';
+import { vozDoBicho } from './voz.js';
 import { ev } from './metricas.js';
 import { mundoDe, mundoFeito } from './jornada.js';
 import { calcularConquistas } from './conquistas.js';
@@ -377,6 +378,7 @@ export function abrirMissao(C, id, raiz, { aoTerminar, aoProxima }) {
       h('button', { class: 'btn alt', type: 'button', onclick: aoTerminar }, def.turno ? L('Voltar ao turno', 'Back to the shift') : L('Voltar ao mapa', 'Back to the map')));
     som(novas.length ? 'conquista' : 'fim');
     setTimeout(() => reagir(raven, 'comemora'), 200);
+    setTimeout(() => { if (raven.isConnected) vozDoBicho(); }, 2000); // depois da música, o bicho comemora
     palco.querySelector('h1').focus();
     anunciar(palco.querySelector('h1').textContent);
     scrollTo(0, 0);

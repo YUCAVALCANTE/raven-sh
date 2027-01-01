@@ -5,18 +5,21 @@ import { L } from './i18n.js';
 import { h, icone } from './ui.js';
 import * as E from './estado.js';
 import { som } from './som.js';
+import { ligarVoz, vozLigada } from './voz.js';
 
+// este botão cala tudo; na roda dentada cada som tem o seu
+const algumSom = () => E.estado().ajustes.som !== false || vozLigada();
 export function botaoSom(classe = 'botao-icone som-botao') {
   const b = h('button', { class: classe, type: 'button' });
   const pintar = () => {
-    const on = E.estado().ajustes.som !== false;
+    const on = algumSom();
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', L('Sons', 'Sounds'));
     b.replaceChildren(icone(on ? 'som' : 'mudo')); b.classList.toggle('mudo', !on);
     b.title = on ? L('Sons ligados', 'Sounds on') : L('Sons desligados', 'Sounds off');
   };
   b.addEventListener('click', () => {
-    E.ajustar('som', E.estado().ajustes.som === false);
+    const v = !algumSom(); E.ajustar('som', v); E.ajustar('somBicho', v); ligarVoz(v);
     pintar();
     som('clique');
     document.querySelectorAll('.som-botao').forEach(x => { if (x !== b) x.dispatchEvent(new Event('repintar')); });

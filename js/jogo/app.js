@@ -14,6 +14,8 @@ import { telaCertificado, cursoCompleto } from './certificado.js';
 import { personagem, reagir, prepararPersonagem, olhosSeguemPonteiro } from './mascote.js';
 import { desenharCabo, digitar } from './cena.js';
 import { som } from './som.js';
+import { vozDoBicho, ligarVoz, vozLigada } from './voz.js';
+import { andarNoMapa } from './caminho.js';
 import { eChamado, aberto, carregarChamado, proximoChamado, entradaTurno, telaTurno, resolvidos } from './turno.js';
 import { botaoSom, voltarCF, cabecaFoco, fundoSala, atualizarBarra } from './foco.js';
 import { xpTotal, nivelJornada, sequencia, mundoDe, mundoFeito, desbloqueada, proximaMissao, temProgresso } from './jornada.js';
@@ -32,10 +34,13 @@ async function carregarConteudo() {
   return { mundos: mapa.mundos, atos: mapa.atos, ordem, missoes, diag: diag.mundos, cenarios: mapa.cenarios || {}, turno: turno.chamados };
 }
 
+// clicar no bicho, em qualquer tela, faz ele falar
+document.addEventListener('click', e => { if (e.target.closest?.('.personagem.raven')) vozDoBicho(); });
 function aplicarAjustes() {
   const a = E.estado().ajustes;
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const raizDoc = document.documentElement.classList;
+  ligarVoz(a.somBicho ?? a.som !== false); // quem já jogava sem som continua sem som
   raizDoc.toggle('texto-maior', !!a.textoMaior);
   raizDoc.toggle('alto-contraste', !!a.contraste);
   raizDoc.toggle('sem-movimento', a.animacoes === false || (a.animacoes == null && reduz));
@@ -97,7 +102,8 @@ function abrirAjustes() {
   const fechar = () => { dlg.close(); dlg.remove(); document.querySelectorAll('.som-botao').forEach(x => x.dispatchEvent(new Event('repintar'))); voltar?.focus?.(); };
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
     h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('fechar'), onclick: () => fechar() }, icone('fechar'))),
-    caixa(L('Sons', 'Sounds'), a.som !== false, v => E.ajustar('som', v)),
+    caixa(L('Sons do jogo', 'Game sounds'), a.som !== false, v => { E.ajustar('somBicho', vozLigada()); E.ajustar('som', v); }),
+    caixa(L('Som do bicho', 'Animal sounds'), vozLigada(), v => { E.ajustar('somBicho', v); ligarVoz(v); vozDoBicho(); }),
     caixa(L('Efeito de monitor antigo (linhas e brilho)', 'Old monitor effect (scanlines and glow)'), a.crt !== false, v => E.ajustar('crt', v)),
     caixa(L('Texto maior', 'Larger text'), !!a.textoMaior, v => E.ajustar('textoMaior', v)),
     caixa(L('Alto contraste', 'High contrast'), !!a.contraste, v => E.ajustar('contraste', v)),
@@ -258,6 +264,7 @@ function telaMapa() {
     cartaoRevisao(C),
     secaoConquistas(C, st));
   limpar(raiz).append(tela, rodape());
+  andarNoMapa(raiz.querySelector('.console.atual .console-poleiro'), [...raiz.querySelectorAll('.console[data-mundo]')].map(el => ({ id: el.dataset.mundo, el })), raiz.querySelector('.console.atual')?.dataset.mundo, { olha: -1 });
   const redesenhar = () => desenharCabo(centro);
   requestAnimationFrame(redesenhar);
   const ro = new ResizeObserver(redesenhar);
@@ -292,7 +299,7 @@ function consoleDe(m, st, prox, k = 0) {
   const caixa = aberto
     ? h('a', { class: 'console-caixa', href }, tela)
     : h('div', { class: 'console-caixa', 'aria-disabled': 'true' }, tela);
-  return h('li', { class: classe + (pousado ? ' com-ave' : ''), style: `--x:${ONDA[k % ONDA.length]}` },
+  return h('li', { class: classe + (pousado ? ' com-ave' : ''), 'data-mundo': m.numero, style: `--x:${ONDA[k % ONDA.length]}` },
     pousado ? h('div', { class: 'console-poleiro', 'aria-hidden': 'true' }, prepararPersonagem(personagem(pousado))) : null,
     caixa, h('div', { class: 'console-pe', 'aria-hidden': 'true' }, h('i')));
 }
