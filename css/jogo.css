@@ -764,3 +764,9 @@ strong { font-weight: 600; color: var(--fosforo-forte); }
 /* o Raven vai de um mundo para o outro no mapa; clicar nele faz ele falar */
 .console.atual { z-index: 3; }
 .personagem.raven { cursor: pointer; }
+
+/* conquista nova: a lâmpada do painel falha duas vezes e firma acesa; uma vez só */
+.fim-missao .lampada-nova::before { animation: lampada-firma 1.3s linear .35s both; }
+@keyframes lampada-firma { 0%, 12% { opacity: .12; } 13%, 20% { opacity: .9; } 21%, 44% { opacity: .15; } 45%, 52% { opacity: 1; } 53%, 64% { opacity: .3; } 65%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fim-missao .lampada-nova::before { animation: none; } }
+.sem-movimento .fim-missao .lampada-nova::before { animation: none; }
