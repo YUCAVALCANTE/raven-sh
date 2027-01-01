@@ -760,3 +760,7 @@ strong { font-weight: 600; color: var(--fosforo-forte); }
 
 /* em telas baixas, a sala cede altura para o botão de começar caber na primeira tela */
 @media (min-width: 761px) and (max-height: 860px) { .sala { min-height: 720px; padding-top: clamp(170px, calc(100svh - 590px), 270px); padding-bottom: 36px; } }
+
+/* o Raven vai de um mundo para o outro no mapa; clicar nele faz ele falar */
+.console.atual { z-index: 3; }
+.personagem.raven { cursor: pointer; }
