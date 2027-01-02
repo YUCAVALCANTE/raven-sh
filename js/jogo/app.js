@@ -1,6 +1,7 @@
 // Raven.sh: entrada do jogo. Carrega o conteúdo, aplica os ajustes e troca de tela pelo endereço:
 // #/ (a sala), #/mapa (os consoles), #/diagnostico, #/revisao, #/caderno, #/certificado,
 // #/turno (o turno da noite, nível avançado), #/licao/<missao>, #/missao/<missao>.
+import { aindaFechada } from './cuidados.js';
 import { t, tx, L, setLang, getLang } from './i18n.js';
 import { h, anunciar, limpar, escolha, retorno, rico, fala, monitorCom, icone, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
@@ -402,7 +403,7 @@ function rota() {
   document.body.classList.toggle('modo-foco', FOCO.has(tela));
   marcarMenu();
   if ((tela === 'licao' || tela === 'missao') && eChamado(id)) {
-    if (!aberto(C, id)) { location.replace('#/turno'); return; }
+    if (!aberto(C, id)) { aindaFechada(); location.replace('#/turno'); return; }
     if (tela === 'missao' && !E.viuLicao(id)) { location.replace(`#/licao/${id}`); return; }
     abrirChamado(tela, id); return;
   }
