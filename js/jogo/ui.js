@@ -39,6 +39,13 @@ export function anunciar(msg) {
   vivo.textContent = '';
   setTimeout(() => { vivo.textContent = msg; }, 50);
 }
+
+// Ação sem volta: o primeiro clique só pergunta e quem confirma é outro clique, separado.
+// Duplo clique, toque duplo e tecla segurada contam como um clique só.
+export function cliqueSeparado() {
+  let ultimo = -1e9;
+  return e => { const colado = e.detail > 1 || e.timeStamp - ultimo < 600; ultimo = e.timeStamp; return !colado; };
+}
 export const limpar = el => { el.replaceChildren(); return el; };
 
 export const NOMES = {
