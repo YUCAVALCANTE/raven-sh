@@ -85,6 +85,8 @@ jobs:
         run: node testes/nuvem.mjs http://localhost:8000/
       - name: Duas abas, dois aparelhos e sair sem internet
         run: node testes/aparelhos.mjs http://localhost:8000/
+      - name: Cuidados (duplo clique, aviso de armazenamento, missão fechada)
+        run: node testes/cuidados.mjs http://localhost:8000/
       - name: O gesto de quem espera e o botão de começar
         run: node testes/espera.mjs http://localhost:8000/
       - name: Primeira missão livre e login para continuar
