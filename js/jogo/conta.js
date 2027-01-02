@@ -8,7 +8,7 @@
 // A chave abaixo é a "publishable", feita para ficar no navegador; quem protege os dados são as regras de acesso
 // do banco (supabase/esquema.sql): cada pessoa só lê e grava a própria linha.
 import { t, L } from './i18n.js';
-import { h, anunciar, icone } from './ui.js';
+import { h, anunciar, icone, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
 
 const NUVEM = {
@@ -310,7 +310,7 @@ export function abrirConta(erro = '', pedir = false) {
   dlg.showModal();
 
   if (U) {
-    let confirmar = false;
+    let confirmar = false; const separado = cliqueSeparado();
     const estado = h('p', { class: 'small', role: 'status' }, situacao === 'erro'
       ? L('Não deu para sincronizar agora. O progresso continua salvo neste aparelho.', 'Could not sync right now. Your progress is still saved on this device.')
       : L('Progresso sincronizado com a conta.', 'Progress synced with your account.'));
@@ -322,7 +322,8 @@ export function abrirConta(erro = '', pedir = false) {
       estado.textContent = L('A conta não respondeu, então o último progresso ainda não subiu. Se sair agora, ele continua neste aparelho e sobe quando você entrar de novo.', 'The account did not respond, so your latest progress has not been uploaded yet. If you sign out now, it stays on this device and uploads when you sign in again.');
     } }, L('Sair', 'Sign out'));
     const aviso = h('p', { class: 'small aviso-apagar', hidden: true }, L('Isto apaga a conta Code Fauna inteira, com o progresso de todos os jogos e os certificados. Não dá para desfazer.', 'This deletes the whole Code Fauna account, with progress in every game and the certificates. It cannot be undone.'));
-    const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: async () => {
+    const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: async e => {
+      if (!separado(e)) return;
       if (!confirmar) { confirmar = true; apagar.textContent = L('Tem certeza? Clique de novo para apagar', 'Are you sure? Click again to delete'); aviso.hidden = false; return; }
       apagar.disabled = true;
       if (await apagarConta()) { anunciar(L('Conta apagada.', 'Account deleted.')); fechar(); aoMudar(); }

@@ -2,7 +2,7 @@
 // #/ (a sala), #/mapa (os consoles), #/diagnostico, #/revisao, #/caderno, #/certificado,
 // #/turno (o turno da noite, nível avançado), #/licao/<missao>, #/missao/<missao>.
 import { t, tx, L, setLang, getLang } from './i18n.js';
-import { h, anunciar, limpar, escolha, retorno, rico, fala, monitorCom, icone } from './ui.js';
+import { h, anunciar, limpar, escolha, retorno, rico, fala, monitorCom, icone, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
 import { mostrarLicao, abrirMissao } from './motor.js';
 import { nivel } from './logica.js';
@@ -94,8 +94,9 @@ function abrirAjustes() {
   const voltar = document.activeElement;
   const caixa = (rotulo, valor, aoMudar) => h('label', { class: 'ajuste' },
     h('input', { type: 'checkbox', checked: valor, onchange: e => { aoMudar(e.target.checked); aplicarAjustes(); } }), h('span', {}, rotulo));
-  let confirmar = false;
-  const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: () => {
+  let confirmar = false; const separado = cliqueSeparado();
+  const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: e => {
+    if (!separado(e)) return;
     if (!confirmar) { confirmar = true; apagar.textContent = L('Tem certeza? Clique de novo para apagar.', 'Are you sure? Click again to delete.'); return; }
     E.limparProgresso(usuario()?.id); E.esquecerTurno(); anunciar(L('Progresso apagado.', 'Progress deleted.')); fechar(); rota();
   } }, usuario() ? L('Apagar meu progresso neste aparelho e na conta', 'Delete my progress on this device and in the account') : L('Apagar meu progresso neste aparelho', 'Delete my progress on this device'));
