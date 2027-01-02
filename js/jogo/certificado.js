@@ -73,8 +73,8 @@ export function telaCertificado(C, raiz) {
       limpar(status).append(h('p', { class: 'ok' }, ok));
       anunciar(`${ok} ${cert.codigo}`);
     } catch (e) {
-      limpar(status).append(h('p', { class: 'erro' }, (MOTIVOS[e.motivo] || MOTIVOS.rede)(e)),
-        e.motivo === 'precisa_entrar' ? h('button', { class: 'btn alt mini', type: 'button', onclick: () => abrirConta() }, L('Entrar', 'Sign in')) : null);
+      limpar(status).append(h('p', { class: 'erro' }, e.texto || (MOTIVOS[e.motivo] || MOTIVOS.rede)(e)),
+        e.motivo === 'precisa_entrar' ? h('button', { class: 'btn alt mini', type: 'button', onclick: () => abrirConta() }, L('Entrar', 'Sign in')) : '');
     } finally { emitir.disabled = false; }
   } }, st.certificado?.codigo ? L('Emitir de novo (o código continua o mesmo)', 'Issue again (same code)') : L('Emitir com código', 'Issue with code'));
 
@@ -83,7 +83,7 @@ export function telaCertificado(C, raiz) {
         h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
         h('p', {}, L('O banco confere no progresso salvo na sua conta se todas as missões foram concluídas e gera um código único, com QR code.', 'The database checks the progress saved in your account for every mission and generates a unique code, with a QR code.')),
         h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo,
-          h('small', {}, L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome e mantém o código.', 'It can differ from the account name. Issuing again fixes the name and keeps the code.'))),
+          h('small', {}, L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome até 2 vezes, nos 7 dias depois da emissão, e mantém o código.', 'It can differ from the account name. Issuing again fixes the name up to 2 times, within 7 days of issue, and keeps the code.'))),
         h('div', { class: 'acoes esq' }, emitir), status)
     : h('section', { class: 'janela cert-emitir', style: 'padding:14px 16px' },
         h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
